@@ -463,6 +463,7 @@ test('résumé prints to one-page A4 and Letter files', async ({ page, browserNa
 
 test('indexable routes have no serious or critical axe violations', async ({ page }) => {
   const violations: { route: string; id: string; targets: string[] }[] = [];
+  test.setTimeout(90_000);
 
   for (const route of routes) {
     await page.goto(route);

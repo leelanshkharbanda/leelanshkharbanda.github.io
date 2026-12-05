@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/playground.css';
 import '../styles/dithering.css';
+import '../styles/polish.css';
 import Footer from '../components/Footer.astro';
 import DiagramInspector from '../components/DiagramInspector.astro';
 import Header from '../components/Header.astro';
@@ -46,6 +47,13 @@ const structuredData = {
     <link
       rel="preload"
       href="/fonts/source-sans-3-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/bricolage-grotesque-latin.woff2"
       as="font"
       type="font/woff2"
       crossorigin
@@ -100,6 +108,7 @@ const structuredData = {
     <div class="datum-rail" aria-hidden="true">
       <span>LEELANSH KHARBANDA</span>
       <span>PORTFOLIO / 2026</span>
+      <span class="datum-rail__progress" data-page-progress></span>
     </div>
     <Header />
     <DiagramInspector />
@@ -111,6 +120,8 @@ const structuredData = {
       import '../scripts/playground';
       import '../scripts/dithering-field';
       import '../scripts/folio-nav';
+      import '../scripts/page-reading';
+      import '../scripts/diagram-hud';
       void import('../scripts/diagram-inspector').then(({ initDiagramInspector }) => {
         initDiagramInspector();
       });

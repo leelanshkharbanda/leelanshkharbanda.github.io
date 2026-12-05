@@ -79,6 +79,7 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
     class={`project-visual__root${preview ? ' project-visual__root--preview' : ''}`}
     id={figureId}
     data-diagram={diagram}
+    data-diagram-hud
     data-project-title={projectTitle}
     data-project-credit={credit}
     aria-label={alt}
@@ -147,6 +148,15 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
     <noscript>
       <p class="project-visual__transcript">{descriptions[diagram]}</p>
     </noscript>
+
+    <span class="project-visual__hud" data-hud-layer aria-hidden="true">
+      <span class="project-visual__hud-x"></span>
+      <span class="project-visual__hud-y"></span>
+      <span class="project-visual__hud-target"></span>
+      <span class="project-visual__hud-readout" data-hud-readout>
+        idle
+      </span>
+    </span>
 
     <figcaption class="project-visual__caption">
       <span class="project-visual__caption-text">{caption}</span>

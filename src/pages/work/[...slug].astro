@@ -39,6 +39,10 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
 ---
 
 <BaseLayout title={pageTitle} description={description} viewTransitions>
+  <aside class="page-stage" aria-hidden="true">
+    <span class="page-stage__label">Reading</span>
+    <span data-page-stage>{pageTitle}</span>
+  </aside>
   <article class={`case-study case-study--${data.depth}`}>
     <header class="case-hero page-shell">
       <a class="back-link" href="/work/">
