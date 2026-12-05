@@ -82,7 +82,43 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       </div>
     </header>
 
+    <div class="case-progress" aria-hidden="true">
+      <span class="case-progress__bar" data-case-progress></span>
+    </div>
+
     <div class="page-shell case-body">
+      <nav class="case-rail" aria-label="Case study sections">
+        <p class="datum-label">ON THIS PAGE</p>
+        <ol>
+          {data.diagram !== 'none' && (
+            <li>
+              <a href={`#project-visual-case-${project.id}`} data-stage-link>
+                Diagram
+              </a>
+            </li>
+          )}
+          {project.id === 'chronos-dsp' && (
+            <li>
+              <a href="#trace-title" data-stage-link>
+                Signal path
+              </a>
+            </li>
+          )}
+          {data.results.length > 0 && (
+            <li>
+              <a href="#ledger-title" data-stage-link>
+                Results
+              </a>
+            </li>
+          )}
+          <li>
+            <a href="#case-prose" data-stage-link>
+              Notes
+            </a>
+          </li>
+        </ol>
+      </nav>
+
       {data.diagram !== 'none' && (
         <ProjectVisual
           id={`case-${project.id}`}
@@ -96,7 +132,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       )}
 
       {project.id === 'chronos-dsp' && (
-        <section class="trace-section" aria-labelledby="trace-title">
+        <section class="trace-section" aria-labelledby="trace-title" data-stage>
           <div class="trace-section__heading">
             <p class="datum-label">INTERACTIVE</p>
             <h2 id="trace-title">Signal path</h2>
@@ -144,7 +180,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       )}
 
       {data.results.length > 0 && (
-        <section class="evidence-ledger" aria-labelledby="ledger-title">
+        <section class="evidence-ledger" aria-labelledby="ledger-title" data-stage>
           <div class="evidence-ledger__heading">
             <p class="datum-label">HIGHLIGHTS</p>
             <h2 id="ledger-title">Results &amp; links</h2>
@@ -181,7 +217,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
         </section>
       )}
 
-      <div class="prose">
+      <div class="prose" id="case-prose" data-stage>
         <Content />
       </div>
     </div>

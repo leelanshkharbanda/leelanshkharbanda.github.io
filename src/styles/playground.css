@@ -1221,8 +1221,7 @@ h3 {
 .site-footer__bottom,
 .site-footer .text-button,
 .site-footer__label,
-.site-footer__status,
-.site-footer__links a {
+.site-footer__status {
   color: var(--dark-secondary);
 }
 
