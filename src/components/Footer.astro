@@ -5,26 +5,46 @@ import { site } from '../data/site';
 <footer class="site-footer">
   <div class="page-shell site-footer__inner">
     <div class="site-footer__top">
-      <div>
-        <p class="eyebrow">2026</p>
-        <p class="site-footer__statement">{site.name} · IIIT Delhi</p>
+      <div class="site-footer__signoff">
+        <p class="eyebrow">2026 · Open to signal, systems and software roles</p>
+        <p class="site-footer__statement">
+          Let's build the next <span>signal path.</span>
+        </p>
       </div>
       <a href={`mailto:${site.email}?subject=Portfolio`}>{site.email}</a>
     </div>
+    <div class="site-footer__grid">
+      <div class="site-footer__cell">
+        <p class="site-footer__label">Elsewhere</p>
+        <div class="site-footer__links">
+          <a href={site.github} target="_blank" rel="noreferrer noopener">
+            GitHub ↗
+          </a>
+          <a href={site.linkedin} target="_blank" rel="noreferrer noopener">
+            LinkedIn ↗
+          </a>
+          <a href="/resume/">Résumé</a>
+        </div>
+      </div>
+      <div class="site-footer__cell site-footer__cell--telemetry">
+        <p class="site-footer__label">Local time · IST</p>
+        <p class="site-footer__clock" data-ist-clock aria-live="off">
+          --:--:--
+        </p>
+        <p class="site-footer__status">
+          <span class="site-footer__pulse" aria-hidden="true"></span>
+          Available for new work
+        </p>
+      </div>
+    </div>
     <div class="site-footer__bottom">
       <p>© 2026 {site.name}</p>
-      <div class="site-footer__links">
-        <a href={site.github} target="_blank" rel="noreferrer noopener">
-          GitHub ↗
-        </a>
-        <a href={site.linkedin} target="_blank" rel="noreferrer noopener">
-          LinkedIn ↗
-        </a>
-        <a href="/resume/">Résumé</a>
-      </div>
       <button class="text-button motion-toggle" type="button" hidden>
         Reduce motion
       </button>
+      <a class="site-footer__top-link" href="#main-content">
+        Back to top ↑
+      </a>
     </div>
   </div>
 </footer>
@@ -66,4 +86,20 @@ import { site } from '../data/site';
 
   reducedMotion.addEventListener('change', syncMotionControl);
   syncMotionControl();
+
+  const clock = document.querySelector<HTMLElement>('[data-ist-clock]');
+  if (clock) {
+    const formatter = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+    const tick = () => {
+      clock.textContent = formatter.format(new Date());
+    };
+    tick();
+    window.setInterval(tick, 1000);
+  }
 </script>

@@ -1219,12 +1219,23 @@ h3 {
 
 .site-footer .eyebrow,
 .site-footer__bottom,
-.site-footer .text-button {
+.site-footer .text-button,
+.site-footer__label,
+.site-footer__status,
+.site-footer__links a {
   color: var(--dark-secondary);
 }
 
 .site-footer__top {
   border-bottom-color: var(--dark-secondary);
+}
+
+.site-footer__grid {
+  border-bottom-color: var(--dark-secondary);
+}
+
+.site-footer__cell + .site-footer__cell {
+  border-left-color: var(--dark-secondary);
 }
 
 .site-footer__top > a {
