@@ -1,0 +1,62 @@
+/* Dependency illumination for project diagrams.
+   Pointing at a node lights its connectors and the nodes they reach; pointing
+   at a connector lights it and both endpoints. Highlights stay under reduced
+   motion, where the travelling pulse is dropped. */
+
+/* Diagram labels are read, not pointed at, so they never capture the pointer
+   and a node stays reachable where its label sits over it. */
+.project-visual__node-label,
+.project-visual__micro {
+  pointer-events: none;
+}
+
+.project-visual__root [data-node],
+.project-visual__root [data-connector] {
+  transition:
+    opacity 160ms ease,
+    stroke 160ms ease;
+}
+
+.project-visual__root[data-instrument] [data-node]:not(.is-lit),
+.project-visual__root[data-instrument] [data-connector]:not(.is-lit) {
+  opacity: 0.35;
+}
+
+/* The highlight changes colour and opacity only: a wider stroke would grow a
+   shape's bounding box and shift the diagram. */
+.project-visual__root [data-node].is-lit,
+.project-visual__root [data-connector].is-lit {
+  stroke: var(--signal);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='reduced']) .project-visual__root[data-instrument] [data-connector].is-lit {
+    animation: instrument-trace 900ms ease-in-out infinite;
+    animation-delay: calc(var(--instrument-delay, 0) * 90ms);
+  }
+}
+
+@keyframes instrument-trace {
+  0%,
+  100% {
+    stroke-opacity: 0.5;
+  }
+
+  45% {
+    stroke-opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-visual__root [data-node],
+  .project-visual__root [data-connector] {
+    animation: none;
+    transition: none;
+  }
+}
+
+html[data-motion='reduced'] .project-visual__root [data-node],
+html[data-motion='reduced'] .project-visual__root [data-connector] {
+  animation: none;
+  transition: none;
+}

@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/playground.css';
 import '../styles/dithering.css';
+import '../styles/diagrams/instrument.css';
 import Footer from '../components/Footer.astro';
 import DiagramInspector from '../components/DiagramInspector.astro';
 import Header from '../components/Header.astro';
@@ -119,6 +120,7 @@ const structuredData = {
       import '../scripts/dithering-field';
       import '../scripts/folio-nav';
       import '../scripts/case-study-progress';
+      import '../scripts/diagram-instrument';
       void import('../scripts/diagram-inspector').then(({ initDiagramInspector }) => {
         initDiagramInspector();
       });
