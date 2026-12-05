@@ -1,0 +1,62 @@
+/* Hero entry choreography.
+   The hero type settles into place once on load: the kicker, then the headline
+   lines, the intro and the callout, each wiping in from its own edges. Only
+   clipping animates, so nothing moves or reflows and the settled state is the
+   page as written. Controls and the diagram stay whole from first paint, so
+   nothing is ever unclickable. Reduced motion shows the settled state. */
+
+.playground-hero .play-kicker,
+.playground-hero h1 span,
+.playground-hero .hero-intro,
+.playground-hero .hero-project-callout {
+  animation: hero-settle 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--hero-step, 0) * 45ms);
+}
+
+.playground-hero .play-kicker {
+  --hero-step: 0;
+}
+
+.playground-hero h1 span:first-child {
+  --hero-step: 1;
+}
+
+.playground-hero h1 span:last-child {
+  --hero-step: 2;
+}
+
+.playground-hero .hero-intro {
+  --hero-step: 3;
+}
+
+.playground-hero .hero-project-callout {
+  --hero-step: 4;
+}
+
+/* Only the visible region animates: a transform would move the element after
+   first paint and count as a layout shift. */
+@keyframes hero-settle {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playground-hero .play-kicker,
+  .playground-hero h1 span,
+  .playground-hero .hero-intro,
+  .playground-hero .hero-project-callout {
+    animation: none;
+  }
+}
+
+html[data-motion='reduced'] .playground-hero .play-kicker,
+html[data-motion='reduced'] .playground-hero h1 span,
+html[data-motion='reduced'] .playground-hero .hero-intro,
+html[data-motion='reduced'] .playground-hero .hero-project-callout {
+  animation: none;
+}
