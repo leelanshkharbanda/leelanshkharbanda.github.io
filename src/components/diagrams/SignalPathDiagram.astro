@@ -68,7 +68,10 @@ const stages = [
       data-connector="direct"
       data-from="tx"
       data-to="rx"
+      data-edge
+      data-deps="n1 n2"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 141 126 L 329 126" aria-hidden="true" />
     <path
       class="project-visual__path project-visual__path--dashed signal-path__path--reflected"
       d="M 141 122 L 216 104 L 408 104 L 329 122"
@@ -76,6 +79,14 @@ const stages = [
       data-connector="reflected"
       data-from="tx"
       data-to="rx"
+      data-edge
+      data-deps="n1 n2"
+    />
+    <path
+      class="diagram-pulse"
+      pathLength="100"
+      d="M 141 122 L 216 104 L 408 104 L 329 122"
+      aria-hidden="true"
     />
     <path
       class="project-visual__path project-visual__path--dotted signal-path__path--transmitted"
@@ -84,6 +95,8 @@ const stages = [
       data-connector="transmitted"
       data-from="tx"
       data-to="rx"
+      data-edge
+      data-deps="n1 n2"
     />
 
     <path class="project-visual__wall" d="M 216 104 L 216 174 M 408 104 L 408 174" />
@@ -97,7 +110,15 @@ const stages = [
       RECEIVER
     </text>
 
-    <circle class="project-visual__node-fill" cx="126" cy="126" r="15" data-node="tx" />
+    <circle
+      class="project-visual__node-fill"
+      cx="126"
+      cy="126"
+      r="15"
+      data-node="tx"
+      data-hnode="n1"
+      data-deps="n1 n2 n3"
+    />
     <text class="project-visual__node-label" x="126" y="131" text-anchor="middle">
       TX
     </text>
@@ -105,7 +126,15 @@ const stages = [
       SOURCE
     </text>
 
-    <circle class="project-visual__node-fill" cx="346" cy="126" r="15" data-node="rx" />
+    <circle
+      class="project-visual__node-fill"
+      cx="346"
+      cy="126"
+      r="15"
+      data-node="rx"
+      data-hnode="n2"
+      data-deps="n1 n2 n4"
+    />
     <text class="project-visual__node-label" x="346" y="131" text-anchor="middle">
       RX
     </text>
@@ -177,8 +206,13 @@ const stages = [
       PROCESS ORDER / LEFT TO RIGHT
     </text>
 
-    {stages.map((stage) => (
-      <g class="project-visual__stage" data-stage={stage.datum}>
+    {stages.map((stage, idx) => (
+      <g
+        class="project-visual__stage"
+        data-stage={stage.datum}
+        data-hnode={`n${idx + 3}`}
+        data-deps={`n${idx + 2} n${idx + 3} n${idx + 4}`}
+      >
         <rect
           class="project-visual__stage-box"
           x={stage.x}
@@ -207,7 +241,10 @@ const stages = [
       data-connector="source-channel"
       data-from="TS-01"
       data-to="TS-02"
+      data-edge
+      data-deps="n3 n4"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 212 325 L 258 325" aria-hidden="true" />
     <path
       class="project-visual__connector"
       d="M 432 325 L 478 325"
@@ -215,7 +252,10 @@ const stages = [
       data-connector="channel-receiver"
       data-from="TS-02"
       data-to="TS-03"
+      data-edge
+      data-deps="n4 n5"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 432 325 L 478 325" aria-hidden="true" />
     <path
       class="project-visual__connector"
       d="M 652 325 L 698 325"
@@ -223,7 +263,10 @@ const stages = [
       data-connector="receiver-output"
       data-from="TS-03"
       data-to="TS-04"
+      data-edge
+      data-deps="n5 n6"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 652 325 L 698 325" aria-hidden="true" />
 
     <polyline
       class="project-visual__wave"
@@ -268,7 +311,7 @@ const stages = [
 
     <path
       class="signal-path__compact-connector"
-      d="M 520 144 L 520 150"
+      d="M 420 144 L 420 150"
       marker-end={`url(#${arrowId})`}
       data-connector="compact-source-channel"
       data-from="TS-01"
@@ -276,7 +319,7 @@ const stages = [
     />
     <path
       class="signal-path__compact-connector"
-      d="M 520 220 L 520 226"
+      d="M 420 220 L 420 226"
       marker-end={`url(#${arrowId})`}
       data-connector="compact-channel-receiver"
       data-from="TS-02"
@@ -284,7 +327,7 @@ const stages = [
     />
     <path
       class="signal-path__compact-connector"
-      d="M 520 296 L 520 302"
+      d="M 420 296 L 420 302"
       marker-end={`url(#${arrowId})`}
       data-connector="compact-receiver-output"
       data-from="TS-03"

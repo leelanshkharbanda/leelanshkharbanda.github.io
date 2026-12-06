@@ -1,0 +1,127 @@
+import type { WorkCategory } from '../scripts/site-actions';
+
+export type ProjectCategory = Exclude<WorkCategory, 'all'>;
+
+export interface ProjectTechMeta {
+  category: ProjectCategory;
+  categoryLabel: string;
+  target: string;
+  metric: string;
+  stackCell: string;
+  heroSpecs: readonly { label: string; value: string }[];
+}
+
+export const projectTechMeta: Record<string, ProjectTechMeta> = {
+  'chronos-dsp': {
+    category: 'dsp',
+    categoryLabel: 'DSP / RF',
+    target: 'Elixir + Rust NIF',
+    metric: '459 + 41 + 6 tests',
+    stackCell: 'Elixir · Phoenix · Rust',
+    heroSpecs: [
+      { label: 'Target', value: '2D RF Scene · Elixir + Rust NIF' },
+      { label: 'Execution', value: 'Dirty CPU NIF · xorshift64*' },
+      { label: 'Key Result', value: '459 Elixir + 41 prop + 6 Rust tests' },
+      { label: 'Stack', value: 'Elixir · Phoenix · LiveView · Rust' },
+      { label: 'Release', value: 'v0.3.0 · Solo' },
+    ],
+  },
+  'life-os': {
+    category: 'systems',
+    categoryLabel: 'SYSTEMS',
+    target: 'Tauri 2 Desktop',
+    metric: 'SQLite + ONNX + Bandit',
+    stackCell: 'Rust · React 19 · TS',
+    heroSpecs: [
+      { label: 'Target', value: 'Local Desktop · Tauri 2' },
+      { label: 'Retrieval', value: 'ONNX Runtime · LanceDB' },
+      { label: 'Key Result', value: 'UCB & Thompson contextual bandit' },
+      { label: 'Stack', value: 'Rust · SQLx · SQLite · React 19' },
+      { label: 'Credit', value: 'Team project · 3 people' },
+    ],
+  },
+  'modulation-studio': {
+    category: 'dsp',
+    categoryLabel: 'DSP / RF',
+    target: 'Browser Canvas 2D',
+    metric: '66 Vitest tests',
+    stackCell: 'JS · FFT · Canvas 2D',
+    heroSpecs: [
+      { label: 'Target', value: 'Browser DSP · Zero Backend' },
+      { label: 'Schemes', value: 'AM/FM/PM · BPSK/QPSK/16-QAM' },
+      { label: 'Key Result', value: '66 Vitest tests · Live on Pages' },
+      { label: 'Stack', value: 'JavaScript · Canvas 2D · FFT' },
+      { label: 'Credit', value: 'Team project · 2 people' },
+    ],
+  },
+  'hpc-boost': {
+    category: 'vlsi',
+    categoryLabel: 'VLSI / ARCH',
+    target: 'x86-64 KVM PMU',
+    metric: '0.889 F1 · 4 PMUs',
+    stackCell: 'Python · XGBoost',
+    heroSpecs: [
+      { label: 'Target', value: 'x86-64 KVM · 4 PMU Counters' },
+      { label: 'Dataset', value: '45 binaries · 225 runs · 715 sets' },
+      { label: 'Key Result', value: '0.889 F1 · 0.886 bal. accuracy' },
+      { label: 'Stack', value: 'Python · PMU · XGBoost' },
+      { label: 'Status', value: 'Research · Measured traces' },
+    ],
+  },
+  'moe-memory-wall': {
+    category: 'vlsi',
+    categoryLabel: 'VLSI / ARCH',
+    target: 'H100 80 GB Sim',
+    metric: '1.27× vs LRU (sim)',
+    stackCell: 'C++ · LLMSimulator',
+    heroSpecs: [
+      { label: 'Target', value: '80 GB H100 Sim · C=64 HBM' },
+      { label: 'Latency', value: '16.65 vs 21.18 ms/tok (sim)' },
+      { label: 'Key Result', value: '1.27× TinyMoE-prose decode (sim)' },
+      { label: 'Stack', value: 'C++ · Python · LLMSimulator' },
+      { label: 'Credit', value: 'Group coursework · Simulation' },
+    ],
+  },
+  'riscv-simulator': {
+    category: 'vlsi',
+    categoryLabel: 'VLSI / ARCH',
+    target: 'RV32I Subset',
+    metric: '32 regs · 64 KB mem',
+    stackCell: 'Python · RV32I ISA',
+    heroSpecs: [
+      { label: 'Target', value: 'RV32I Subset · 32-bit Words' },
+      { label: 'Model', value: '32 Registers · 64 KB Memory' },
+      { label: 'Key Result', value: 'Two-pass assembler + trace' },
+      { label: 'Stack', value: 'Python · R/I/S/B/J encoding' },
+      { label: 'Credit', value: 'Team project · 4 people' },
+    ],
+  },
+  'university-erp': {
+    category: 'systems',
+    categoryLabel: 'SYSTEMS',
+    target: 'Java 17 + MySQL 8',
+    metric: '2-Schema Auth/ERP',
+    stackCell: 'Java Swing · Gradle',
+    heroSpecs: [
+      { label: 'Target', value: 'Desktop ERP · Java 17+' },
+      { label: 'Database', value: 'Separate Auth & ERP MySQL 8' },
+      { label: 'Key Result', value: 'Admin, instructor & student RBAC' },
+      { label: 'Stack', value: 'Java Swing · Gradle · MySQL' },
+      { label: 'Credit', value: 'Team project · 2 people' },
+    ],
+  },
+  tasveer: {
+    category: 'systems',
+    categoryLabel: 'SYSTEMS',
+    target: 'Static · Pages',
+    metric: 'Live Media Archive',
+    stackCell: 'HTML · CSS · GSAP',
+    heroSpecs: [
+      { label: 'Target', value: 'Static Web · GitHub Pages' },
+      { label: 'Structure', value: 'THE ROLL · THE CREW' },
+      { label: 'Key Result', value: 'Live IIITD media society archive' },
+      { label: 'Stack', value: 'HTML · CSS · JavaScript · GSAP' },
+      { label: 'Role', value: 'Event lead & coordinator' },
+    ],
+  },
+};

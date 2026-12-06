@@ -268,10 +268,13 @@ test('inspector keeps the detailed layout when the inline phone diagram is compa
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/chronos-dsp/');
-  const root = page.locator('.case-body > .project-visual__root');
+  await page.goto('/work/');
+  const root = page.locator('#project-chronos-dsp .project-visual__root');
   await expect(root.locator('[data-layout="compact"]')).toBeVisible();
-  await page.getByRole('button', { name: /Inspect/ }).click();
+  await page
+    .locator('#project-chronos-dsp')
+    .getByRole('button', { name: /Inspect/ })
+    .click();
   const inspectorSvg = page.locator('.diagram-inspector__svg');
   await expect(inspectorSvg.locator('[data-layout="full"]')).toBeVisible();
   await expect(inspectorSvg.locator('[data-layout="compact"]')).toBeHidden();

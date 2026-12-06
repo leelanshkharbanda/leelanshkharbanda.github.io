@@ -20,7 +20,7 @@ interface Props {
   diagram: ProjectDiagram;
   alt: string;
   caption: string;
-  preview?: boolean;
+  variant?: 'card' | 'hero';
   transitionName?: string;
   projectTitle?: string;
   credit?: string;
@@ -31,7 +31,7 @@ const {
   diagram,
   alt,
   caption,
-  preview = false,
+  variant = 'card',
   transitionName,
   projectTitle,
   credit,
@@ -76,7 +76,7 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
 
 {diagram !== 'none' && (
   <figure
-    class={`project-visual__root${preview ? ' project-visual__root--preview' : ''}`}
+    class={`project-visual__root project-visual__root--${variant}`}
     id={figureId}
     data-diagram={diagram}
     data-project-title={projectTitle}
@@ -85,7 +85,7 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
     style={transitionName ? `--visual-transition-name: ${transitionName};` : undefined}
   >
     <svg
-      class={`project-visual__svg project-visual__svg--${diagram}`}
+      class={`diagram-svg project-visual__svg project-visual__svg--${diagram}`}
       viewBox={viewBoxes[diagram]}
       width="960"
       height={
@@ -150,17 +150,19 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
 
     <figcaption class="project-visual__caption">
       <span class="project-visual__caption-text">{caption}</span>
-      <button
-        class="project-visual__inspect"
-        type="button"
-        data-diagram-inspect
-        aria-controls="diagram-inspector"
-        aria-haspopup="dialog"
-        aria-label={projectTitle ? `Inspect ${projectTitle} diagram` : 'Inspect diagram'}
-        hidden
-      >
-        Inspect <span aria-hidden="true">↗</span>
-      </button>
+      {variant === 'card' && (
+        <button
+          class="project-visual__inspect"
+          type="button"
+          data-diagram-inspect
+          aria-controls="diagram-inspector"
+          aria-haspopup="dialog"
+          aria-label={projectTitle ? `Inspect ${projectTitle} diagram` : 'Inspect diagram'}
+          hidden
+        >
+          Inspect <span aria-hidden="true">↗</span>
+        </button>
+      )}
     </figcaption>
   </figure>
 )}

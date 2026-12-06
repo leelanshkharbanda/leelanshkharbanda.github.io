@@ -1,0 +1,188 @@
+import { navigate } from 'astro:transitions/client';
+import { isMotionReduced, toggleMotionPreference } from './motion-lifecycle';
+import {
+  copyEmailAddress,
+  dispatchSignalPulse,
+  dispatchWorkFilter,
+  type WorkCategory,
+} from './site-actions';
+
+declare global {
+  interface Window {
+    __cmdConsoleBound?: boolean;
+  }
+}
+
+function initCommandConsole(): void {
+  const dialog = document.querySelector<HTMLDialogElement>('#cmd-console');
+  if (!dialog) return;
+
+  const input = dialog.querySelector<HTMLInputElement>('[data-cmd-input]');
+  const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-cmd-close]');
+  const status = dialog.querySelector<HTMLElement>('[data-cmd-status]');
+  const allRows = [...dialog.querySelectorAll<HTMLElement>('[data-cmd-row]')];
+  if (!input || allRows.length === 0) return;
+
+  let activeIdx = 0;
+
+  const visibleRows = () => allRows.filter((row) => !row.parentElement?.hidden);
+
+  const syncMotionHint = () => {
+    const motionRow = allRows.find((row) => row.dataset.cmdId === 'toggle-motion');
+    const hint = motionRow?.querySelector<HTMLElement>('.cmd-console__hint');
+    if (hint) {
+      hint.textContent = isMotionReduced() ? 'CURRENT: REDUCED' : 'CURRENT: FULL';
+    }
+  };
+
+  const setActive = (nextIdx: number) => {
+    const visible = visibleRows();
+    if (visible.length === 0) {
+      activeIdx = -1;
+      for (const row of allRows) {
+        row.classList.remove('is-active');
+        row.removeAttribute('aria-current');
+      }
+      return;
+    }
+    activeIdx = ((nextIdx % visible.length) + visible.length) % visible.length;
+    for (const row of allRows) {
+      row.classList.remove('is-active');
+      row.removeAttribute('aria-current');
+    }
+    const target = visible[activeIdx]!;
+    target.classList.add('is-active');
+    target.setAttribute('aria-current', 'true');
+    target.scrollIntoView({ block: 'nearest' });
+  };
+
+  const filterRows = () => {
+    const query = input.value.trim().toLowerCase();
+    for (const row of allRows) {
+      const hay = `${row.dataset.cmdKeywords ?? ''} ${row.textContent ?? ''}`.toLowerCase();
+      const hidden = query.length > 0 && !hay.includes(query);
+      if (row.parentElement) row.parentElement.hidden = hidden;
+    }
+    setActive(0);
+  };
+
+  const openConsole = () => {
+    if (dialog.open) return;
+    input.value = '';
+    if (status) status.textContent = '';
+    syncMotionHint();
+    filterRows();
+    dialog.showModal();
+    input.focus();
+  };
+
+  const closeConsole = () => {
+    if (dialog.open) dialog.close();
+  };
+
+  const executeRow = async (row: HTMLElement | undefined) => {
+    if (!row) return;
+    const action = row.dataset.cmdAction;
+    const target = row.dataset.cmdTarget ?? '';
+
+    if (action === 'navigate' && target) {
+      closeConsole();
+      void navigate(target);
+      return;
+    }
+
+    if (action === 'filter') {
+      const category = (target || 'all') as WorkCategory;
+      closeConsole();
+      if (
+        window.location.pathname.startsWith('/work') &&
+        document.querySelector('[data-work-grid]')
+      ) {
+        dispatchWorkFilter(category);
+      } else {
+        const nextUrl =
+          category === 'all' ? '/work/' : `/work/?category=${encodeURIComponent(category)}`;
+        void navigate(nextUrl);
+      }
+      return;
+    }
+
+    if (action === 'copy-email') {
+      const result = await copyEmailAddress(target);
+      if (status) {
+        status.textContent = result === 'copied' ? 'COPIED TO CLIPBOARD' : 'COPY FAILED';
+      }
+      window.setTimeout(closeConsole, 550);
+      return;
+    }
+
+    if (action === 'toggle-motion') {
+      const reduced = toggleMotionPreference();
+      syncMotionHint();
+      if (status) {
+        status.textContent = reduced ? 'MOTION: REDUCED' : 'MOTION: FULL';
+      }
+      return;
+    }
+
+    if (action === 'send-pulse') {
+      dispatchSignalPulse(8);
+      if (status) status.textContent = 'SIGNAL PULSE SENT';
+      window.setTimeout(closeConsole, 320);
+    }
+  };
+
+  if (!window.__cmdConsoleBound) {
+    window.__cmdConsoleBound = true;
+
+    document.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (dialog.open) closeConsole();
+        else openConsole();
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      const trigger = (event.target as Element | null)?.closest('[data-open-cmd]');
+      if (trigger) openConsole();
+    });
+
+    input.addEventListener('input', filterRows);
+
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        setActive(activeIdx + 1);
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        setActive(activeIdx - 1);
+      } else if (event.key === 'Enter') {
+        event.preventDefault();
+        void executeRow(visibleRows()[activeIdx]);
+      } else if (event.key === 'Escape') {
+        event.preventDefault();
+        closeConsole();
+      }
+    });
+
+    for (const row of allRows) {
+      row.addEventListener('pointerenter', () => {
+        const idx = visibleRows().indexOf(row);
+        if (idx >= 0) setActive(idx);
+      });
+      row.addEventListener('click', () => {
+        void executeRow(row);
+      });
+    }
+
+    closeBtn?.addEventListener('click', closeConsole);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  document.addEventListener('astro:page-load', initCommandConsole);
+  if (document.readyState !== 'loading') {
+    initCommandConsole();
+  }
+}

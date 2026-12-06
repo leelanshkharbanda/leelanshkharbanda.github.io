@@ -1,6 +1,5 @@
 ---
 import { getEntry } from 'astro:content';
-import ContactBlock from '../components/ContactBlock.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { homepageProjects } from '../data/curation';
@@ -168,10 +167,5 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
         <span class="sr-only"> (opens in a new tab)</span>
       </a>
     </div>
-  </section>
-
-  <section id="contact" class="contact-section page-shell" aria-labelledby="contact-title">
-    <SectionHeading id="05" headingId="contact-title" title="Contact" />
-    <ContactBlock />
   </section>
 </BaseLayout>

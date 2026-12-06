@@ -1,21 +1,17 @@
 ---
 import { getEntry } from 'astro:content';
-import ContactBlock from '../components/ContactBlock.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalToy from '../components/SignalToy.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { homepageProjects } from '../data/curation';
+import { archiveProjects, featuredProjects, homepageProjects } from '../data/curation';
+import { projectTechMeta } from '../data/project-meta';
 import { requireProjectEntries } from '../data/projects';
 import { site } from '../data/site';
 
 const entries = await Promise.all(homepageProjects.map((slug) => getEntry('projects', slug)));
 const projects = requireProjectEntries(homepageProjects, entries);
-const quickHooks: Record<string, string> = {
-  'chronos-dsp': '2D wireless channel simulator in Elixir and Rust.',
-  'life-os': 'Local desktop app with SQLite, embeddings, and a contextual bandit.',
-  'modulation-studio': 'Browser DSP lab for testing modulation, noise, and constellations.',
-};
+const totalCount = String(featuredProjects.length + archiveProjects.length).padStart(2, '0');
 const description =
   'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Signal processing, computer architecture, hardware telemetry, and software.';
 ---
@@ -23,8 +19,12 @@ const description =
 <BaseLayout title={site.name} description={description} viewTransitions>
   <section class="playground-hero page-shell" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="play-kicker">B.Tech ECE · IIIT Delhi</p>
-      <h1 id="hero-title">
+      <p class="play-kicker">
+        <span data-scramble data-scramble-text="B.Tech ECE · IIIT Delhi">
+          B.Tech ECE · IIIT Delhi
+        </span>
+      </p>
+      <h1 id="hero-title" data-hero-split>
         <span>Hey, I’m</span>
         <span class="hero-highlight">Leelansh.</span>
       </h1>
@@ -39,10 +39,22 @@ const description =
       </a>
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
-          Projects <span aria-hidden="true">↓</span>
+          <span>Projects</span>
+          <span class="arrow-slot" aria-hidden="true">
+            <span class="arrow-slot__pair">
+              <span>↓</span>
+              <span>↓</span>
+            </span>
+          </span>
         </a>
         <a class="button button--secondary" data-magnetic href="/about/">
-          About me <span aria-hidden="true">→</span>
+          <span>About me</span>
+          <span class="arrow-slot arrow-slot--right" aria-hidden="true">
+            <span class="arrow-slot__pair">
+              <span>→</span>
+              <span>→</span>
+            </span>
+          </span>
         </a>
       </div>
     </div>
@@ -53,13 +65,22 @@ const description =
     </div>
   </section>
 
-  <nav class="playground-comparison page-shell" aria-label="Featured projects">
-    {projects.map((project) => (
-      <a href={`/work/${project.id}/`}>
-        <span>{project.data.title.split(':')[0]}</span>
-        <strong>{quickHooks[project.id] ?? project.data.summary}</strong>
-      </a>
-    ))}
+  <nav class="home-ledger page-shell" aria-label="Featured projects">
+    {projects.map((project, index) => {
+      const meta = projectTechMeta[project.id];
+      const shortTitle = project.data.title.split(':')[0];
+      return (
+        <a class="home-ledger__cell" href={`/work/${project.id}/`}>
+          <span class="home-ledger__idx">0{index + 1}</span>
+          <span class="home-ledger__domain">{meta?.categoryLabel ?? 'BUILD'}</span>
+          <strong class="home-ledger__title">{shortTitle}</strong>
+        </a>
+      );
+    })}
+    <a class="home-ledger__cell home-ledger__cell--all" href="/work/">
+      <span class="home-ledger__idx">{totalCount}</span>
+      <strong class="home-ledger__title">All Projects →</strong>
+    </a>
   </nav>
 
   <section id="selected-work" class="work-section page-shell" aria-labelledby="work-title">
@@ -105,10 +126,5 @@ const description =
         </ul>
       </div>
     </div>
-  </section>
-
-  <section id="contact" class="contact-section page-shell" aria-labelledby="contact-title">
-    <SectionHeading id="03" headingId="contact-title" title="Contact" />
-    <ContactBlock />
   </section>
 </BaseLayout>

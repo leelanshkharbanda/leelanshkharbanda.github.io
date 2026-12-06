@@ -1,99 +1,45 @@
 import { expect, test } from '@playwright/test';
 
-test('work index tracks the current project and supports arrow keys', async ({ page }) => {
+test('work toolbar filters categories via URL and switches to dense datasheet view', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work/');
-  const nav = page.locator('[data-project-jump]');
-  const links = nav.locator('a');
-  await expect(links).toHaveCount(8);
 
-  await links.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(links.nth(1)).toBeFocused();
-  await page.keyboard.press('End');
-  await expect(links.last()).toBeFocused();
-  await page.keyboard.press('Home');
-  await expect(links.first()).toBeFocused();
+  const toolbar = page.locator('[data-work-toolbar]');
+  await expect(toolbar).toBeVisible();
+  const toolbarHeight = await toolbar.evaluate((el) => el.getBoundingClientRect().height);
+  expect(toolbarHeight).toBeLessThanOrEqual(54);
 
-  await links.nth(1).click();
-  await expect(page).toHaveURL(/#project-life-os$/);
-  await expect(links.nth(1)).toHaveAttribute('aria-current', 'true');
+  const dspBtn = page.locator('[data-work-filter="dsp"]');
+  await dspBtn.click();
+  await expect(dspBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\?category=dsp$/);
 
-  await page.locator('#project-hpc-boost').evaluate((element) => {
-    document.documentElement.style.scrollBehavior = 'auto';
-    element.scrollIntoView({ block: 'center' });
-  });
-  await expect(nav.locator('a[href="#project-hpc-boost"]')).toHaveAttribute('aria-current', 'true');
+  const visibleItems = page.locator('.work-item:not(.is-hidden)');
+  await expect(visibleItems).toHaveCount(2);
 
-  await nav.locator('a[href="#project-modulation-studio"]').click();
-  await expect(page).toHaveURL(/#project-modulation-studio$/);
-  await expect(nav.locator('a[href="#project-modulation-studio"]')).toHaveAttribute(
-    'aria-current',
-    'true',
-  );
+  await page.locator('[data-work-filter="all"]').click();
+  await expect(visibleItems).toHaveCount(8);
+
+  const indexBtn = page.locator('[data-view-btn="index"]');
+  await indexBtn.click();
+  await expect(indexBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'index');
+  await expect(page.locator('.work-index-header')).toBeVisible();
+  await expect(page.locator('.work-item__row').first()).toBeVisible();
 });
 
-test('work jump indicator is shaped, keyboard-visible, and motion-safe', async ({ page }) => {
-  await page.goto('/work/');
-  const nav = page.locator('[data-project-jump]');
-  const links = nav.locator('a');
-  const indicator = (index: number) =>
-    links.nth(index).evaluate((element) => {
-      const style = getComputedStyle(element, '::after');
-      return {
-        opacity: style.opacity,
-        width: Number.parseFloat(style.width),
-        height: Number.parseFloat(style.height),
-        radius: style.borderRadius,
-        background: style.backgroundColor,
-        durations: style.transitionDuration.split(',').map((value) => Number.parseFloat(value)),
-      };
-    });
+test('work toolbar slash shortcut focuses category controls and honors initial query param', async ({
+  page,
+}) => {
+  await page.goto('/work/?category=vlsi');
+  await expect(page.locator('[data-work-filter="vlsi"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.work-item:not(.is-hidden)')).toHaveCount(3);
 
-  expect((await indicator(0)).opacity).toBe('0');
-  const restingWidth = await links
-    .nth(1)
-    .evaluate((element) => element.getBoundingClientRect().width);
-  await links.nth(1).hover();
-  await expect(links.nth(1)).toHaveCSS('background-color', 'rgb(255, 220, 99)');
-  await links.first().focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(links.nth(1)).toHaveAttribute('aria-current', 'true');
-  await expect.poll(async () => (await indicator(1)).opacity).toBe('1');
-  expect(
-    await links.nth(1).evaluate((element) => element.getBoundingClientRect().width),
-  ).toBeCloseTo(restingWidth, 1);
-  expect((await indicator(1)).width).toBeGreaterThan(0);
-  expect((await indicator(1)).height).toBeCloseTo((await indicator(1)).width, 1);
-  expect((await indicator(1)).radius).toBe('50%');
-  expect((await indicator(1)).background).toBe('rgb(29, 30, 25)');
-  await expect(links.nth(1)).toHaveCSS('background-color', 'rgb(255, 220, 99)');
-
-  await page.keyboard.press('ArrowRight');
-  await expect(links.nth(2)).toHaveAttribute('aria-current', 'true');
-  await expect.poll(async () => (await indicator(1)).opacity).toBe('0');
-  await expect.poll(async () => (await indicator(2)).opacity).toBe('1');
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect((await indicator(2)).durations.every((duration) => duration <= 0.001)).toBe(true);
-  const linkDurations = await links.nth(2).evaluate((element) =>
-    getComputedStyle(element)
-      .transitionDuration.split(',')
-      .map((value) => Number.parseFloat(value)),
-  );
-  expect(linkDurations.every((duration) => duration <= 0.001)).toBe(true);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  const bounds = await nav.evaluate((element) => {
-    const navRect = element.getBoundingClientRect();
-    return {
-      clientWidth: element.clientWidth,
-      scrollWidth: element.scrollWidth,
-      outside: [...element.querySelectorAll('a')].filter((link) => {
-        const rect = link.getBoundingClientRect();
-        return rect.left < navRect.left - 1 || rect.right > navRect.right + 1;
-      }).length,
-    };
-  });
-  expect(bounds.scrollWidth).toBeLessThanOrEqual(bounds.clientWidth + 1);
-  expect(bounds.outside).toBe(0);
+  await page.keyboard.press('Slash');
+  await expect(page.locator('#cmd-console')).toBeVisible();
+  await expect(page.locator('#cmd-console-input')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cmd-console')).toBeHidden();
 });

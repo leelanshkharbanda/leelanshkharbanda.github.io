@@ -5,6 +5,7 @@ import ProjectVisual from '../../components/ProjectVisual.astro';
 import TraceInspector from '../../components/react/TraceInspector.tsx';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { archiveProjects, featuredProjects } from '../../data/curation';
+import { projectTechMeta } from '../../data/project-meta';
 import { SIGNAL_STAGES, formatSignalMetric } from '../../lib/signal-model';
 import { roleLabels, statusLabels } from '../../data/site';
 
@@ -22,7 +23,7 @@ interface Props {
 
 const { project } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
 const order = [...featuredProjects, ...archiveProjects];
 const currentIndex = order.indexOf(project.id as (typeof order)[number]);
 const nextSlug = order[(currentIndex + 1) % order.length];
@@ -36,6 +37,12 @@ const description = data.metaDescription;
 const pageTitle = data.title.includes(':') ? data.title.split(':')[0] : data.title;
 const projectDatum = `P-${String(Math.max(0, currentIndex) + 1).padStart(2, '0')}`;
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
+const meta = projectTechMeta[project.id];
+const tocLinks = [
+  ...(project.id === 'chronos-dsp' ? [{ slug: 'trace-title', text: 'Signal path' }] : []),
+  ...(data.results.length > 0 ? [{ slug: 'ledger-title', text: 'Results & links' }] : []),
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
+];
 ---
 
 <BaseLayout title={pageTitle} description={description} viewTransitions>
@@ -50,22 +57,20 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       <p class="eyebrow">
         {projectDatum} · {statusLabels[data.status]}
       </p>
-      <h1>{data.title}</h1>
+      <h1 data-hero-split>{data.title}</h1>
       <p class="case-hero__summary">{data.summary}</p>
 
-      <dl class="case-facts">
+      <dl class="spec-strip">
         <div>
           <dt>Team</dt>
           <dd>{credit}</dd>
         </div>
-        <div>
-          <dt>Status</dt>
-          <dd>{statusLabels[data.status]}</dd>
-        </div>
-        <div>
-          <dt>Stack</dt>
-          <dd>{data.stack.join(' · ')}</dd>
-        </div>
+        {meta?.heroSpecs.map((spec) => (
+          <div>
+            <dt>{spec.label}</dt>
+            <dd>{spec.value}</dd>
+          </div>
+        ))}
       </dl>
 
       <div class="case-links">
@@ -89,6 +94,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
           diagram={data.diagram}
           alt={data.diagramAlt}
           caption={data.diagramCaption}
+          variant="hero"
           transitionName={`project-${project.id}`}
           projectTitle={pageTitle}
           credit={credit}
@@ -96,7 +102,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       )}
 
       {project.id === 'chronos-dsp' && (
-        <section class="trace-section" aria-labelledby="trace-title">
+        <section class="trace-section case-breakout" aria-labelledby="trace-title">
           <div class="trace-section__heading">
             <p class="datum-label">INTERACTIVE</p>
             <h2 id="trace-title">Signal path</h2>
@@ -105,9 +111,11 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
               output.
             </p>
           </div>
-          <!-- html-validate-disable void-style -->
-          <TraceInspector client:idle />
-          <!-- html-validate-enable void-style -->
+          <div class="trace-inspector-shell">
+            <!-- html-validate-disable void-style -->
+            <TraceInspector client:idle />
+            <!-- html-validate-enable void-style -->
+          </div>
           <details class="trace-static-details">
             <summary>Stage table</summary>
             <div class="table-scroll" tabindex="0" aria-label="Signal stage table">
@@ -144,7 +152,7 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
       )}
 
       {data.results.length > 0 && (
-        <section class="evidence-ledger" aria-labelledby="ledger-title">
+        <section class="evidence-ledger case-breakout" aria-labelledby="ledger-title">
           <div class="evidence-ledger__heading">
             <p class="datum-label">HIGHLIGHTS</p>
             <h2 id="ledger-title">Results &amp; links</h2>
@@ -181,8 +189,22 @@ const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padSta
         </section>
       )}
 
-      <div class="prose">
-        <Content />
+      <div class="case-layout">
+        {tocLinks.length > 0 && (
+          <aside class="case-toc" aria-label="On this page">
+            <p class="case-toc__title">INDEX</p>
+            <ol>
+              {tocLinks.map((item) => (
+                <li>
+                  <a href={`#${item.slug}`}>{item.text}</a>
+                </li>
+              ))}
+            </ol>
+          </aside>
+        )}
+        <div class="prose">
+          <Content />
+        </div>
       </div>
     </div>
 

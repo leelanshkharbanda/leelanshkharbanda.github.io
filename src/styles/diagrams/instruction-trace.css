@@ -156,7 +156,7 @@
   letter-spacing: 0;
 }
 
-@container project-visual (max-width: 640px) {
+@container project-visual (max-width: 420px) {
   .project-visual__root .instruction-trace__layout--full {
     display: none;
   }

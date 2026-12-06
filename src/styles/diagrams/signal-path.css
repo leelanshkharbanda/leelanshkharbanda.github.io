@@ -142,7 +142,7 @@
   letter-spacing: 0.06em;
 }
 
-@container project-visual (max-width: 640px) {
+@container project-visual (max-width: 420px) {
   .project-visual__signal-path [data-layout='full'] {
     display: none;
   }

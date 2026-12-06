@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   FIXTURE_NOTICE,
   SIMULATION_LABEL,
@@ -6,6 +6,7 @@ import {
   clampStageIndex,
   formatSignalMetric,
   formatStagePosition,
+  generateConstellationPoints,
   getSignalSnapshot,
   projectConstellationPoint,
   resetSignalState,
@@ -15,14 +16,45 @@ export interface TraceInspectorProps {
   id?: string;
 }
 
+type AnomalyPresetId = 'default' | 'awgn' | 'isi' | 'cfo';
+
+const ANOMALY_PRESETS: readonly {
+  id: AnomalyPresetId;
+  label: string;
+  scatterScale: number;
+  rotationDelta: number;
+}[] = [
+  { id: 'awgn', label: 'Clean AWGN', scatterScale: 0.45, rotationDelta: 0 },
+  { id: 'isi', label: 'Multipath ISI', scatterScale: 1.35, rotationDelta: -0.15 },
+  { id: 'cfo', label: 'CFO Drift', scatterScale: 0.75, rotationDelta: 0.58 },
+];
+
 const CHRONOS_SOURCE_URL = 'https://github.com/leelanshkharbanda/Chronos-DSP';
 
 export default function TraceInspector({ id = 'chronos-trace-inspector' }: TraceInspectorProps) {
   const [stageIndex, setStageIndex] = useState(resetSignalState().stageIndex);
+  const [preset, setPreset] = useState<AnomalyPresetId>('default');
   const [isHydrated, setIsHydrated] = useState(false);
   const [announcement, setAnnouncement] = useState('Initial illustrative source stage.');
+  const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [pinnedIdx, setPinnedIdx] = useState<number | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+
   const snapshot = getSignalSnapshot({ stageIndex });
-  const { stage, points } = snapshot;
+  const { stage } = snapshot;
+  const activePreset = ANOMALY_PRESETS.find((item) => item.id === preset);
+  const points =
+    activePreset && stageIndex > 0
+      ? generateConstellationPoints(stage.id, {
+          seed: snapshot.state.seed,
+          count: snapshot.state.pointCount,
+          scatter: Math.min(0.75, stage.scatter * activePreset.scatterScale),
+          rotation: Math.max(
+            -Math.PI,
+            Math.min(Math.PI, stage.rotation + activePreset.rotationDelta),
+          ),
+        })
+      : snapshot.points;
 
   const safeId =
     id
@@ -40,19 +72,77 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
 
   useEffect(() => {
     setIsHydrated(true);
+    const param = new URLSearchParams(window.location.search).get('stage');
+    if (param !== null) {
+      const parsed = Number(param);
+      if (Number.isInteger(parsed)) {
+        setStageIndex(clampStageIndex(parsed));
+      }
+    }
   }, []);
+
+  function syncStageUrl(nextIndex: number) {
+    const url = new URL(window.location.href);
+    if (nextIndex === 0) url.searchParams.delete('stage');
+    else url.searchParams.set('stage', String(nextIndex));
+    window.history.replaceState(window.history.state, '', url);
+  }
 
   function moveToStage(nextIndex: number, announce = true) {
     const boundedIndex = clampStageIndex(nextIndex);
     const nextStage = SIGNAL_STAGES[boundedIndex]!;
     setStageIndex(boundedIndex);
+    syncStageUrl(boundedIndex);
     setAnnouncement(announce ? `${formatStagePosition(boundedIndex)}. ${nextStage.output}.` : '');
   }
 
   function resetTrace() {
     const defaults = resetSignalState();
     setStageIndex(defaults.stageIndex);
+    setPreset('default');
+    setPinnedIdx(null);
+    setHoveredIdx(null);
+    syncStageUrl(defaults.stageIndex);
     setAnnouncement('Reset to Stage 1 of 4 · Source.');
+  }
+
+  const inspectedIdx = hoveredIdx ?? pinnedIdx;
+  const inspectedPoint =
+    inspectedIdx !== null ? (points.find((pt) => pt.index === inspectedIdx) ?? null) : null;
+  const inspectedProjected = inspectedPoint ? projectConstellationPoint(inspectedPoint, 220) : null;
+  const inspectedEvm = inspectedPoint
+    ? (() => {
+        const err = Math.hypot(
+          inspectedPoint.x - inspectedPoint.idealX,
+          inspectedPoint.y - inspectedPoint.idealY,
+        );
+        const ref = Math.SQRT2;
+        return 20 * Math.log10(Math.max(0.001, err / ref));
+      })()
+    : null;
+
+  function handlePlotPointerMove(event: React.PointerEvent<SVGGElement>) {
+    const svg = svgRef.current;
+    if (!svg || !isHydrated) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const local = new DOMPoint(event.clientX, event.clientY).matrixTransform(ctm.inverse());
+    const plotX = local.x - 250;
+    const plotY = local.y - 132;
+    const scale = Math.hypot(ctm.a, ctm.b) || 1;
+    const snapRadius = 40 / scale;
+
+    let closestIdx: number | null = null;
+    let closestDist = snapRadius;
+    for (const point of points) {
+      const proj = projectConstellationPoint(point, 220);
+      const dist = Math.hypot(proj.x - plotX, proj.y - plotY);
+      if (dist <= closestDist) {
+        closestDist = dist;
+        closestIdx = point.index;
+      }
+    }
+    setHoveredIdx(closestIdx);
   }
 
   return (
@@ -63,6 +153,19 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
       data-stage={stage.id}
       data-active-stage={stage.id}
       data-hydrated={isHydrated ? 'true' : 'false'}
+      onKeyDown={(event) => {
+        if (!isHydrated) return;
+        if (event.target instanceof HTMLInputElement) return;
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          moveToStage(stageIndex - 1);
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          moveToStage(stageIndex + 1);
+        } else if (event.key === 'Enter' && hoveredIdx !== null) {
+          setPinnedIdx((prev) => (prev === hoveredIdx ? null : hoveredIdx));
+        }
+      }}
     >
       <header className="trace-inspector__header">
         <div>
@@ -126,6 +229,23 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
             onChange={(event) => moveToStage(Number(event.currentTarget.value), false)}
           />
         </label>
+        <div className="trace-inspector__presets" role="group" aria-label="Channel anomaly presets">
+          {ANOMALY_PRESETS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="trace-inspector__preset-btn"
+              aria-pressed={preset === item.id}
+              disabled={!isHydrated}
+              onClick={() => {
+                setPreset((prev) => (prev === item.id ? 'default' : item.id));
+                if (stageIndex === 0) moveToStage(1);
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {!isHydrated && (
@@ -143,6 +263,7 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
               key={row.id}
               aria-current={isActive ? 'step' : undefined}
               data-stage={row.id}
+              onClick={() => isHydrated && moveToStage(row.index)}
             >
               <span className="trace-inspector__stage-datum" aria-hidden="true">
                 {row.datum}
@@ -161,6 +282,13 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
 
       <p className="trace-inspector__status">
         {formatStagePosition(stageIndex)}. {stage.output}.
+        {inspectedPoint && inspectedEvm !== null && (
+          <span className="trace-inspector__hud">
+            {' '}
+            · Sym #{inspectedPoint.index} (I: {inspectedPoint.x.toFixed(2)}, Q:{' '}
+            {inspectedPoint.y.toFixed(2)}, EVM: {inspectedEvm.toFixed(1)} dB)
+          </span>
+        )}
       </p>
       <p
         className="sr-only"
@@ -221,6 +349,7 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
             horizontally.
           </span>
           <svg
+            ref={svgRef}
             className="trace-inspector__svg"
             viewBox="0 0 720 390"
             width="720"
@@ -298,6 +427,13 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
               className="trace-inspector__constellation"
               transform="translate(250 132)"
               aria-hidden="true"
+              onPointerMove={handlePlotPointerMove}
+              onPointerLeave={() => setHoveredIdx(null)}
+              onClick={() => {
+                if (hoveredIdx !== null) {
+                  setPinnedIdx((prev) => (prev === hoveredIdx ? null : hoveredIdx));
+                }
+              }}
             >
               <rect
                 className="trace-inspector__plot-frame"
@@ -314,14 +450,23 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
               <text className="trace-inspector__plot-label" x="118" y="20">
                 Q
               </text>
+              {inspectedProjected && (
+                <g className="trace-inspector__crosshair">
+                  <line x1={inspectedProjected.x} y1="12" x2={inspectedProjected.x} y2="208" />
+                  <line x1="12" y1={inspectedProjected.y} x2="208" y2={inspectedProjected.y} />
+                  <circle cx={inspectedProjected.x} cy={inspectedProjected.y} r="7" />
+                </g>
+              )}
               {points.map((point) => {
                 const projected = projectConstellationPoint(point, 220);
+                const isSelected = point.index === inspectedIdx;
                 return (
                   <circle
-                    className="trace-inspector__point"
-                    cx={projected.x}
-                    cy={projected.y}
-                    r="3.5"
+                    className={`trace-inspector__point${isSelected ? ' trace-inspector__point--selected' : ''}`}
+                    cx={0}
+                    cy={0}
+                    r={isSelected ? '5' : '3.5'}
+                    style={{ transform: `translate(${projected.x}px, ${projected.y}px)` }}
                     key={point.index}
                   />
                 );

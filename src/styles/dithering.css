@@ -1,210 +1,71 @@
-.dither-field {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100vw;
-  height: 100vh;
-  opacity: 0.34;
-  mix-blend-mode: multiply;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-
-main,
-.site-footer {
-  position: relative;
-  z-index: 1;
-}
-
-.resume-page,
-.work-section,
-.about-story,
-.about-threads,
-.leadership-section,
-.contact-section,
-.case-body {
-  position: relative;
-  z-index: 0;
-  background: var(--paper);
-}
-
-.resume-page::before,
-.work-section::before,
-.about-story::before,
-.about-threads::before,
-.leadership-section::before,
-.contact-section::before,
-.case-body::before {
-  position: absolute;
-  inset: 0 -100vmax;
-  z-index: -1;
-  background: var(--paper);
-  content: '';
-  pointer-events: none;
-}
-
-.project-jump a {
-  position: relative;
-  display: inline-flex;
-  min-height: 2.75rem;
-  align-items: center;
-  padding-inline: 0.55rem 0.95rem;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease;
-}
-
-.project-jump a::after {
-  position: absolute;
-  top: 50%;
-  right: 0.3rem;
-  width: 0.4rem;
-  height: 0.4rem;
-  border-radius: 50%;
-  background: var(--ink);
-  content: '';
-  opacity: 0;
-  transform: translateY(-50%) scale(0.6);
-  transition:
-    opacity 160ms ease,
-    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.project-jump a[aria-current='true'] {
-  background: var(--play-green);
-  box-shadow: 2px 2px 0 var(--ink);
-}
-
-.project-jump a[aria-current='true']::after {
-  opacity: 1;
-  transform: translateY(-50%) scale(1);
-}
-
-.project-jump a:hover,
-.project-jump a:focus-visible {
-  background: var(--play-yellow);
-}
-
-.project-card__stage .project-visual__root {
-  position: relative;
-  background-image: radial-gradient(rgb(246 242 231 / 16%) 1px, transparent 1.1px);
-  background-size: 6px 6px;
-  background-position: var(--dither-x, 0) var(--dither-y, 0);
-}
-
-.has-dither-motion .project-card__stage .project-visual__root::after {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background-image: radial-gradient(rgb(246 242 231 / 58%) 1px, transparent 1.2px);
-  background-size: 4px 4px;
-  content: '';
-  opacity: 0.3;
-  -webkit-mask-image: radial-gradient(
-    circle 7rem at var(--dither-lens-x, 50%) var(--dither-lens-y, 50%),
-    #000 0,
-    rgb(0 0 0 / 70%) 35%,
-    transparent 72%
-  );
-  mask-image: radial-gradient(
-    circle 7rem at var(--dither-lens-x, 50%) var(--dither-lens-y, 50%),
-    #000 0,
-    rgb(0 0 0 / 70%) 35%,
-    transparent 72%
-  );
-  pointer-events: none;
-}
-
-@media (max-width: 640px) {
-  .case-body .table-scroll {
-    overflow-x: visible;
-  }
-
-  .case-body table,
-  .case-body .trace-static-details table {
-    min-width: 0;
-  }
-
-  .case-body thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .case-body tbody,
-  .case-body tr,
-  .case-body th,
-  .case-body td {
+@layer dithering {
+  canvas.dither-field {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
     display: block;
-    width: 100%;
+    background-color: #f6f2e7;
+    image-rendering: pixelated;
+    contain: strict;
   }
 
-  .case-body tbody tr {
-    border-bottom: 1px solid var(--rule);
+  main,
+  .closing-instrument,
+  .site-footer {
+    position: relative;
+    z-index: 1;
+    overflow-x: clip;
   }
 
-  .case-body tbody th {
-    border-right: 0;
-    border-bottom: 0;
-  }
-
-  .case-body tbody td {
-    border-right: 0;
-    padding-top: 0.4rem;
-  }
-
-  .case-body tbody td::before {
-    display: block;
-    margin-bottom: 0.35rem;
-    color: var(--secondary);
-    content: attr(data-label);
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-  }
-
-  .trace-static-details tbody td::before {
-    color: var(--dark-secondary);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dither-field {
-    opacity: 0.22;
-  }
-}
-
-html[data-motion='reduced'] .dither-field {
-  opacity: 0.22;
-}
-
-@media print {
-  .dither-field {
-    display: none;
-  }
-
-  .resume-page,
   .work-section,
+  .resume-page,
   .about-story,
   .about-threads,
   .leadership-section,
-  .contact-section,
   .case-body {
-    background: transparent !important;
+    position: relative;
+    z-index: 0;
+    background: var(--paper);
   }
 
-  .resume-page::before,
   .work-section::before,
+  .resume-page::before,
   .about-story::before,
   .about-threads::before,
   .leadership-section::before,
-  .contact-section::before,
   .case-body::before {
-    display: none !important;
+    position: absolute;
+    inset: 0 -100vmax;
+    z-index: -1;
+    background: var(--paper);
+    content: '';
+    pointer-events: none;
+  }
+
+  @media print {
+    canvas.dither-field {
+      display: none;
+    }
+
+    .work-section,
+    .resume-page,
+    .about-story,
+    .about-threads,
+    .leadership-section,
+    .case-body {
+      background: transparent !important;
+    }
+
+    .work-section::before,
+    .resume-page::before,
+    .about-story::before,
+    .about-threads::before,
+    .leadership-section::before,
+    .case-body::before {
+      display: none !important;
+    }
   }
 }

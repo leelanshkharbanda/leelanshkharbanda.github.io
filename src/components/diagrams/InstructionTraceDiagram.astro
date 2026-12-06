@@ -22,7 +22,11 @@ const { arrowId } = Astro.props;
       FUNCTIONAL EXECUTION
     </text>
 
-    <g class="instruction-trace__stage instruction-trace__stage--assembly">
+    <g
+      class="instruction-trace__stage instruction-trace__stage--assembly"
+      data-hnode="n1"
+      data-deps="n1 n2"
+    >
       <rect
         class="project-visual__panel instruction-trace__panel"
         x="40"
@@ -83,8 +87,15 @@ const { arrowId } = Astro.props;
       data-connector="assembly-encoding"
       data-from="assembly"
       data-to="encoding"
+      data-edge
+      data-deps="n1 n2"
     />
-    <g class="instruction-trace__stage instruction-trace__stage--encoding">
+    <path class="diagram-pulse" pathLength="100" d="M 270 130 L 316 130" aria-hidden="true" />
+    <g
+      class="instruction-trace__stage instruction-trace__stage--encoding"
+      data-hnode="n2"
+      data-deps="n1 n2 n3"
+    >
       <rect
         class="project-visual__panel project-visual__panel--raised instruction-trace__panel"
         x="318"
@@ -222,8 +233,15 @@ const { arrowId } = Astro.props;
       data-connector="encoding-state"
       data-from="encoding"
       data-to="state"
+      data-edge
+      data-deps="n2 n3"
     />
-    <g class="instruction-trace__stage instruction-trace__stage--state">
+    <path class="diagram-pulse" pathLength="100" d="M 620 190 L 620 234" aria-hidden="true" />
+    <g
+      class="instruction-trace__stage instruction-trace__stage--state"
+      data-hnode="n3"
+      data-deps="n2 n3"
+    >
       <rect
         class="project-visual__panel instruction-trace__panel"
         x="318"

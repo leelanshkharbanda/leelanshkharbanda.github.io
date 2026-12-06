@@ -13,148 +13,185 @@
       READY
     </span>
   </div>
+
+  <div class="signal-toy__presets" role="group" aria-label="Channel regime presets" hidden>
+    <button type="button" class="signal-toy__preset-btn" data-toy-preset="los">
+      LOS Clean
+    </button>
+    <button type="button" class="signal-toy__preset-btn" data-toy-preset="null">
+      Destructive Null
+    </button>
+    <button type="button" class="signal-toy__preset-btn" data-toy-preset="multipath">
+      Strong Multipath
+    </button>
+  </div>
+
   <p id="signal-toy-keyboard-help" class="sr-only" hidden>
     Use Left/Right for X and Up/Down for Y. Home and End jump to the minimum and maximum.
   </p>
 
-  <svg
-    class="signal-toy__svg"
-    viewBox="0 0 480 270"
-    role="group"
-    aria-labelledby="signal-toy-title signal-toy-description"
-  >
-    <title id="signal-toy-title">A tiny signal-path sketch</title>
-    <desc id="signal-toy-description">
-      A transmitter and receiver compare a direct path with a reflected path. This is an original
-      visual sketch, not Chronos-DSP data or a physical radio measurement.
-    </desc>
-    <defs>
-      <pattern id="signal-toy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#45483d" stroke-width="1" />
-      </pattern>
-      <marker
-        id="signal-toy-arrow"
-        viewBox="0 0 10 10"
-        refX="8"
-        refY="5"
-        markerWidth="6"
-        markerHeight="6"
-        orient="auto-start-reverse"
+  <div class="signal-toy__chamber">
+    <canvas
+      class="signal-toy__fdtd"
+      data-toy-fdtd
+      width="120"
+      height="68"
+      aria-hidden="true"
+    ></canvas>
+    <svg
+      class="signal-toy__svg"
+      viewBox="0 0 480 270"
+      role="group"
+      aria-labelledby="signal-toy-title signal-toy-description"
+    >
+      <title id="signal-toy-title">A tiny signal-path sketch</title>
+      <desc id="signal-toy-description">
+        A transmitter and receiver compare a direct path with a reflected path. This is an original
+        visual sketch, not Chronos-DSP data or a physical radio measurement.
+      </desc>
+      <defs>
+        <pattern id="signal-toy-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#45483d" stroke-width="1" />
+        </pattern>
+        <marker
+          id="signal-toy-arrow"
+          viewBox="0 0 10 10"
+          refX="8"
+          refY="5"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#dfff68" />
+        </marker>
+      </defs>
+
+      <rect width="480" height="270" fill="#20231c" />
+      <rect width="480" height="270" fill="url(#signal-toy-grid)" />
+      <g class="signal-toy__legend" aria-hidden="true">
+        <circle cx="18" cy="18" r="4" fill="#dfff68" />
+        <text x="30" y="22" class="signal-toy__svg-label">
+          TX / SOURCE
+        </text>
+        <circle cx="160" cy="18" r="4" fill="#ff785a" />
+        <text x="172" y="22" class="signal-toy__svg-label">
+          RX / RECEIVER
+        </text>
+      </g>
+      <path data-signal-wall-base d="M 28 218 L 452 218" stroke="#f5f1e6" stroke-width="8" />
+      <path
+        data-signal-wall-dash
+        d="M 28 218 L 452 218"
+        stroke="#ff785a"
+        stroke-width="2"
+        stroke-dasharray="5 7"
+      />
+      <text data-signal-wall-label x="30" y="244" class="signal-toy__svg-label">
+        REFLECTING WALL
+      </text>
+      <text x="450" y="244" text-anchor="end" class="signal-toy__svg-label">
+        2D PATHS
+      </text>
+
+      <path
+        data-signal-path="direct"
+        d="M 104 104 L 370 82"
+        fill="none"
+        stroke="#dfff68"
+        stroke-width="3"
+        marker-end="url(#signal-toy-arrow)"
+      />
+      <path
+        data-signal-path="echo"
+        d="M 104 104 L 225.3 218 L 370 82"
+        fill="none"
+        stroke="#ff785a"
+        stroke-width="2"
+        stroke-dasharray="7 6"
+        marker-end="url(#signal-toy-arrow)"
+      />
+      <circle data-signal-bounce cx="225.3" cy="218" r="5" fill="#ff785a" />
+
+      <g class="signal-toy__pulse" data-signal-pulse="direct" aria-hidden="true">
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--trail"
+          data-pulse-offset="14"
+          r="2.5"
+        />
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--mid"
+          data-pulse-offset="7"
+          r="3.5"
+        />
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--core"
+          data-pulse-offset="0"
+          r="4.5"
+        />
+      </g>
+      <g class="signal-toy__pulse" data-signal-pulse="echo" aria-hidden="true">
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--trail"
+          data-pulse-offset="14"
+          r="2.5"
+        />
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--mid"
+          data-pulse-offset="7"
+          r="3.5"
+        />
+        <circle
+          class="signal-toy__pulse-dot signal-toy__pulse-dot--core"
+          data-pulse-offset="0"
+          r="4.5"
+        />
+      </g>
+
+      <g
+        class="signal-toy__handle"
+        aria-hidden="true"
+        data-signal-handle="transmitter"
+        data-x="104"
+        data-y="104"
+        transform="translate(104 104)"
       >
-        <path d="M 0 0 L 10 5 L 0 10 z" fill="#dfff68" />
-      </marker>
-    </defs>
+        <circle class="signal-toy__cue-ring" r="24" />
+        <circle r="25" fill="#dfff68" fill-opacity="0.15" />
+        <circle r="15" fill="#dfff68" stroke="#20231c" stroke-width="3" />
+        <circle r="4" fill="#20231c" />
+        <text y="43" text-anchor="middle" class="signal-toy__handle-label">
+          TX / SOURCE
+        </text>
+        <circle class="signal-toy__hit-area" r="48" />
+      </g>
 
-    <rect width="480" height="270" fill="#20231c" />
-    <rect width="480" height="270" fill="url(#signal-toy-grid)" />
-    <g class="signal-toy__legend" aria-hidden="true">
-      <circle cx="18" cy="18" r="4" fill="#dfff68" />
-      <text x="30" y="22" class="signal-toy__svg-label">
-        TX / SOURCE
-      </text>
-      <circle cx="160" cy="18" r="4" fill="#ff785a" />
-      <text x="172" y="22" class="signal-toy__svg-label">
-        RX / RECEIVER
-      </text>
-    </g>
-    <path d="M 28 218 L 452 218" stroke="#f5f1e6" stroke-width="8" />
-    <path d="M 28 218 L 452 218" stroke="#ff785a" stroke-width="2" stroke-dasharray="5 7" />
-    <text x="30" y="244" class="signal-toy__svg-label">
-      REFLECTING WALL
-    </text>
-    <text x="450" y="244" text-anchor="end" class="signal-toy__svg-label">
-      2D PATHS
-    </text>
+      <g
+        class="signal-toy__handle"
+        aria-hidden="true"
+        data-signal-handle="receiver"
+        data-x="370"
+        data-y="82"
+        transform="translate(370 82)"
+      >
+        <circle r="25" fill="#ff785a" fill-opacity="0.15" />
+        <circle r="15" fill="#ff785a" stroke="#20231c" stroke-width="3" />
+        <circle r="4" fill="#20231c" />
+        <circle class="signal-toy__receiver-ring" r="25" />
+        <text y="43" text-anchor="middle" class="signal-toy__handle-label">
+          RX / RECEIVER
+        </text>
+        <circle class="signal-toy__hit-area" r="48" />
+      </g>
+    </svg>
+  </div>
 
-    <path
-      data-signal-path="direct"
-      d="M 104 104 L 370 82"
-      fill="none"
-      stroke="#dfff68"
-      stroke-width="3"
-      marker-end="url(#signal-toy-arrow)"
-    />
-    <path
-      data-signal-path="echo"
-      d="M 104 104 L 225.3 218 L 370 82"
-      fill="none"
-      stroke="#ff785a"
-      stroke-width="2"
-      stroke-dasharray="7 6"
-      marker-end="url(#signal-toy-arrow)"
-    />
-    <circle data-signal-bounce cx="225.3" cy="218" r="5" fill="#ff785a" />
-
-    <g class="signal-toy__pulse" data-signal-pulse="direct" aria-hidden="true">
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--trail"
-        data-pulse-offset="14"
-        r="2.5"
-      />
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--mid"
-        data-pulse-offset="7"
-        r="3.5"
-      />
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--core"
-        data-pulse-offset="0"
-        r="4.5"
-      />
-    </g>
-    <g class="signal-toy__pulse" data-signal-pulse="echo" aria-hidden="true">
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--trail"
-        data-pulse-offset="14"
-        r="2.5"
-      />
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--mid"
-        data-pulse-offset="7"
-        r="3.5"
-      />
-      <circle
-        class="signal-toy__pulse-dot signal-toy__pulse-dot--core"
-        data-pulse-offset="0"
-        r="4.5"
-      />
-    </g>
-
-    <g
-      class="signal-toy__handle"
-      aria-hidden="true"
-      data-signal-handle="transmitter"
-      data-x="104"
-      data-y="104"
-      transform="translate(104 104)"
-    >
-      <circle r="25" fill="#dfff68" fill-opacity="0.15" />
-      <circle r="15" fill="#dfff68" stroke="#20231c" stroke-width="3" />
-      <circle r="4" fill="#20231c" />
-      <text y="43" text-anchor="middle" class="signal-toy__handle-label">
-        TX / SOURCE
-      </text>
-      <circle class="signal-toy__hit-area" r="48" />
-    </g>
-
-    <g
-      class="signal-toy__handle"
-      aria-hidden="true"
-      data-signal-handle="receiver"
-      data-x="370"
-      data-y="82"
-      transform="translate(370 82)"
-    >
-      <circle r="25" fill="#ff785a" fill-opacity="0.15" />
-      <circle r="15" fill="#ff785a" stroke="#20231c" stroke-width="3" />
-      <circle r="4" fill="#20231c" />
-      <circle class="signal-toy__receiver-ring" r="25" />
-      <text y="43" text-anchor="middle" class="signal-toy__handle-label">
-        RX / RECEIVER
-      </text>
-      <circle class="signal-toy__hit-area" r="48" />
-    </g>
-  </svg>
+  <canvas
+    class="signal-toy__scope"
+    data-toy-scope
+    width="480"
+    height="80"
+    aria-hidden="true"
+  ></canvas>
 
   <div class="signal-toy__readouts">
     <p>
@@ -230,21 +267,41 @@
         </label>
       </div>
     </div>
+  </div>
+
+  <div class="signal-toy__action-bar" hidden>
+    <div class="signal-toy__telemetry" data-toy-telemetry>
+      <span data-toy-delta>Δτ 32.7ns</span>
+      <span data-toy-gain>RX -2.4dB</span>
+    </div>
     <div class="signal-toy__actions">
       <button data-toy-pulse type="button">
         Send pulse
       </button>
       <button data-toy-reset type="button">
-        Reset ↺
+        <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path
+            d="M2.5 5.5A4.75 4.75 0 1 1 3.2 10M2.5 2.5v3h3"
+            stroke="currentColor"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <span>Reset</span>
+        <kbd aria-hidden="true">R</kbd>
+      </button>
+      <button data-toy-audio type="button" aria-pressed="false">
+        AUDIO: OFF
       </button>
     </div>
   </div>
+
   <p class="sr-only" data-toy-pulse-status role="status" aria-atomic="true"></p>
 </div>
 
 <script>
-  import { updateSignalToy } from '../scripts/signal-toy';
+  import { initSignalToys } from '../scripts/signal-toy';
 
-  const toy = document.querySelector<HTMLElement>('[data-signal-toy]');
-  if (toy) updateSignalToy(toy);
+  initSignalToys();
 </script>

@@ -4,6 +4,7 @@ import ProjectCard from '../../components/ProjectCard.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { archiveProjects, featuredProjects } from '../../data/curation';
+import { projectTechMeta } from '../../data/project-meta';
 import { requireProjectEntries } from '../../data/projects';
 import { site } from '../../data/site';
 
@@ -15,6 +16,14 @@ async function resolveProjects(slugs: readonly string[]) {
 const featured = await resolveProjects(featuredProjects);
 const archive = await resolveProjects(archiveProjects);
 const allProjects = [...featured, ...archive];
+const totalCount = String(allProjects.length).padStart(2, '0');
+const filterTabs = [
+  { id: 'all', label: `ALL (${totalCount})` },
+  { id: 'vlsi', label: 'VLSI / ARCH' },
+  { id: 'dsp', label: 'DSP / RF' },
+  { id: 'systems', label: 'SYSTEMS' },
+] as const;
+
 const description =
   'Projects by Leelansh Kharbanda: signal processing, computer architecture, hardware counters, and software.';
 ---
@@ -22,8 +31,10 @@ const description =
 <BaseLayout title="Work" description={description} viewTransitions>
   <section class="playground-page-hero page-shell" aria-labelledby="page-title">
     <div>
-      <p class="play-kicker">Work</p>
-      <h1 id="page-title">Projects</h1>
+      <p class="play-kicker">Work · {totalCount} builds</p>
+      <h1 id="page-title" data-hero-split>
+        Projects
+      </h1>
       <p class="playground-page-hero__intro">
         Personal builds, research experiments, and college coursework.
       </p>
@@ -47,43 +58,153 @@ const description =
     </div>
   </section>
 
-  <section class="work-section page-shell" aria-labelledby="featured-title">
-    <nav class="project-jump" aria-label="Jump to a project" data-project-jump>
-      <span>Jump to</span>
-      {allProjects.map((project, index) => (
-        <a href={`#project-${project.id}`}>
-          {String(index + 1).padStart(2, '0')} / {project.data.title.split(':')[0]}
-        </a>
-      ))}
-    </nav>
+  <div class="work-toolbar" data-work-toolbar>
+    <div class="page-shell work-toolbar__inner">
+      <div class="work-toolbar__filters" role="group" aria-label="Filter projects by domain">
+        <div class="work-filter-wrap" data-filter-wrap>
+          <div class="work-filter-list work-filter-list--base">
+            {filterTabs.map((tab) => (
+              <button
+                type="button"
+                class="work-filter-btn"
+                data-work-filter={tab.id}
+                aria-pressed={tab.id === 'all' ? 'true' : 'false'}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <div
+            class="work-filter-list work-filter-list--overlay"
+            aria-hidden="true"
+            data-filter-overlay
+          >
+            {filterTabs.map((tab) => (
+              <span class="work-filter-btn" data-filter-clone={tab.id}>
+                {tab.label}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
 
-    <SectionHeading id="01" headingId="featured-title" title="Featured" />
-    <div class="project-list">
-      {featured.map((project, index) => (
-        <ProjectCard
-          project={project}
-          index={index}
-          variant={index === 0 ? 'lead' : 'standard'}
-          showVisual={true}
-        />
-      ))}
-    </div>
-  </section>
-
-  <section class="archive-section" aria-labelledby="archive-title">
-    <div class="page-shell">
-      <SectionHeading id="02" headingId="archive-title" title="Earlier work" />
-      <div class="archive-grid">
-        {archive.map((project, index) => (
-          <ProjectCard
-            project={project}
-            index={index + featured.length}
-            variant="archive"
-            showVisual={false}
-          />
-        ))}
+      <div class="work-toolbar__right">
+        <div class="work-view-switch" role="group" aria-label="Layout mode">
+          <button type="button" class="work-view-btn" data-view-btn="cards" aria-pressed="true">
+            CARDS
+          </button>
+          <button type="button" class="work-view-btn" data-view-btn="index" aria-pressed="false">
+            INDEX
+          </button>
+        </div>
+        <button
+          type="button"
+          class="work-search-btn"
+          data-open-cmd
+          aria-label="Quick search projects"
+          title="Open command console (/ or ⌘K)"
+        >
+          <kbd>/</kbd>
+        </button>
       </div>
     </div>
+  </div>
+
+  <section class="work-section page-shell" aria-labelledby="featured-title">
+    <div class="work-grid" data-work-grid data-view="cards">
+      <div class="work-index-header" aria-hidden="true">
+        <span>ID</span>
+        <span>PROJECT</span>
+        <span>DOMAIN / STACK</span>
+        <span>KEY METRIC</span>
+        <span>ROUTE</span>
+      </div>
+
+      <div class="work-section-heading" data-work-section-heading="featured">
+        <SectionHeading id="01" headingId="featured-title" title="Featured" />
+      </div>
+
+      <div class="project-list" data-featured-list>
+        {featured.map((project, index) => {
+          const meta = projectTechMeta[project.id]!;
+          const datum = `P-${String(index + 1).padStart(2, '0')}`;
+          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
+          return (
+            <div
+              class="work-item"
+              data-work-item
+              data-flip-id={project.id}
+              data-category={meta.category}
+            >
+              <div class="work-item__card">
+                <ProjectCard
+                  project={project}
+                  index={index}
+                  variant={index === 0 ? 'lead' : 'standard'}
+                  showVisual={true}
+                />
+              </div>
+              <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
+                <span class="work-index__id">{datum}</span>
+                <span class="work-index__title">{shortTitle}</span>
+                <span class="work-index__stack">
+                  {meta.categoryLabel} · {meta.stackCell}
+                </span>
+                <span class="work-index__metric">{meta.metric}</span>
+                <span class="work-index__link">
+                  Case Study <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            </div>
+          );
+        })}
+      </div>
+
+      <div
+        class="work-section-heading work-section-heading--archive"
+        data-work-section-heading="archive"
+      >
+        <SectionHeading id="02" headingId="archive-title" title="Earlier work" />
+      </div>
+
+      <div class="archive-grid" data-archive-list>
+        {archive.map((project, index) => {
+          const globalIndex = index + featured.length;
+          const meta = projectTechMeta[project.id]!;
+          const datum = `P-${String(globalIndex + 1).padStart(2, '0')}`;
+          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
+          return (
+            <div
+              class="work-item"
+              data-work-item
+              data-flip-id={project.id}
+              data-category={meta.category}
+            >
+              <div class="work-item__card">
+                <ProjectCard
+                  project={project}
+                  index={globalIndex}
+                  variant="archive"
+                  showVisual={false}
+                />
+              </div>
+              <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
+                <span class="work-index__id">{datum}</span>
+                <span class="work-index__title">{shortTitle}</span>
+                <span class="work-index__stack">
+                  {meta.categoryLabel} · {meta.stackCell}
+                </span>
+                <span class="work-index__metric">{meta.metric}</span>
+                <span class="work-index__link">
+                  Case Study <span aria-hidden="true">→</span>
+                </span>
+              </a>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+    <p class="sr-only" data-work-status role="status" aria-live="polite"></p>
   </section>
 
   <section class="work-contact page-shell" aria-labelledby="work-contact-title">

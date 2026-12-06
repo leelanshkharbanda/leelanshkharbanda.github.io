@@ -3,7 +3,15 @@ import AxeBuilder from '@axe-core/playwright';
 
 test('diagram inspector preserves geometry, focus, zoom, and cleanup', async ({ page }) => {
   await page.goto('/work/chronos-dsp/');
-  const trigger = page.getByRole('button', { name: /Inspect/ }).first();
+  await expect(
+    page.locator('.case-body > .project-visual__root button[data-diagram-inspect]'),
+  ).toHaveCount(0);
+
+  await page.goto('/work/');
+  const trigger = page
+    .locator('#project-chronos-dsp')
+    .getByRole('button', { name: /Inspect/ })
+    .first();
   await trigger.scrollIntoViewIfNeeded();
   await expect(trigger).toBeVisible();
   await trigger.click();
@@ -15,7 +23,7 @@ test('diagram inspector preserves geometry, focus, zoom, and cleanup', async ({ 
   await expect(page.getByRole('button', { name: /Close/ })).toBeFocused();
   await expect(page.locator('body')).toHaveCSS('overflow', 'hidden');
   await expect(svg).toHaveCount(1);
-  await expect(page.locator('.case-body > .project-visual__root svg')).toHaveCount(1);
+  await expect(page.locator('#project-chronos-dsp .project-visual__root svg')).toHaveCount(1);
   await expect(page.locator('#diagram-inspector-title')).toHaveText('Chronos-DSP');
   await expect(page.locator('#diagram-inspector-caption')).toContainText(
     'Solo · Scene geometry to multipath rays and QPSK IQ/BER.',
@@ -75,8 +83,11 @@ test('diagram inspector preserves geometry, focus, zoom, and cleanup', async ({ 
 });
 
 test('diagram inspector clamps zoom and keeps focus inside the dialog', async ({ page }) => {
-  await page.goto('/work/chronos-dsp/');
-  await page.getByRole('button', { name: /Inspect/ }).click();
+  await page.goto('/work/');
+  await page
+    .locator('#project-chronos-dsp')
+    .getByRole('button', { name: /Inspect/ })
+    .click();
   const dialog = page.locator('#diagram-inspector');
   for (let step = 0; step < 6; step += 1) {
     await page.getByRole('button', { name: 'Zoom in' }).click();
@@ -99,13 +110,12 @@ test('diagram inspector retains credit and fits long titles at 200% mobile text'
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
-  for (const slug of ['life-os', 'moe-memory-wall', 'riscv-simulator']) {
-    await page.goto(`/work/${slug}/`);
+  for (const slug of ['life-os', 'moe-memory-wall', 'hpc-boost']) {
+    await page.goto('/work/');
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-    const expectedTitle = (await page.locator('.case-hero h1').textContent())!
-      .split(':')[0]!
-      .trim();
-    const trigger = page.getByRole('button', { name: /Inspect/ });
+    const card = page.locator(`#project-${slug}`);
+    const expectedTitle = (await card.locator('h3').textContent())!.split(':')[0]!.trim();
+    const trigger = card.getByRole('button', { name: /Inspect/ });
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
     await expect(page.locator('#diagram-inspector-title')).toHaveText(expectedTitle!.trim());
@@ -166,8 +176,10 @@ test('diagram inspector opens and closes with touch input', async ({ browser }) 
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('/work/modulation-studio/');
-  const trigger = page.getByRole('button', { name: /Inspect/ });
+  await page.goto('/work/');
+  const trigger = page
+    .locator('#project-modulation-studio')
+    .getByRole('button', { name: /Inspect/ });
   await trigger.scrollIntoViewIfNeeded();
   await trigger.tap();
   await expect(page.locator('#diagram-inspector')).toBeVisible();
@@ -198,8 +210,11 @@ test('touch panning moves the enlarged diagram viewport', async ({ browser, brow
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('/work/chronos-dsp/');
-  await page.getByRole('button', { name: /Inspect/ }).tap();
+  await page.goto('/work/');
+  await page
+    .locator('#project-chronos-dsp')
+    .getByRole('button', { name: /Inspect/ })
+    .tap();
   const canvas = page.locator('[data-diagram-inspector-canvas]');
   const box = await canvas.boundingBox();
   expect(box).not.toBeNull();
@@ -224,10 +239,12 @@ test('touch panning moves the enlarged diagram viewport', async ({ browser, brow
 test('diagram inspector stays optional without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
+  await page.goto('/work/');
+  await expect(page.locator('#project-chronos-dsp .project-visual__root svg')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Inspect/ }).first()).toBeHidden();
+  await expect(page.locator('#diagram-inspector')).toBeHidden();
   await page.goto('/work/chronos-dsp/');
   await expect(page.locator('.case-body > .project-visual__root svg')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Inspect/ })).toBeHidden();
-  await expect(page.locator('#diagram-inspector')).toBeHidden();
   await context.close();
 });
 
@@ -259,8 +276,8 @@ test('diagram stages and plots respond to hover without layout shifts', async ({
 
 test('diagram inspector respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/work/chronos-dsp/');
-  const trigger = page.getByRole('button', { name: /Inspect/ });
+  await page.goto('/work/');
+  const trigger = page.locator('#project-chronos-dsp').getByRole('button', { name: /Inspect/ });
   await trigger.scrollIntoViewIfNeeded();
   expect(
     Number.parseFloat(

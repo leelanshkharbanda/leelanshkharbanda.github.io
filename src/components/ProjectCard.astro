@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { projectTechMeta } from '../data/project-meta';
 import { roleLabels, statusLabels } from '../data/site';
 import ProjectVisual from './ProjectVisual.astro';
 
@@ -10,24 +11,22 @@ interface Props {
   showVisual?: boolean;
 }
 
-const projectNotes: Record<string, { preview: string; color: string }> = {
-  'chronos-dsp': { preview: 'geometry → IQ', color: 'var(--play-blue)' },
-  'life-os': { preview: 'SQLite → embeddings → bandit', color: 'var(--play-green)' },
-  'modulation-studio': { preview: 'signal → noise → recovery', color: 'var(--play-yellow)' },
-  'hpc-boost': { preview: '4 PMU counters → XGBoost', color: 'var(--play-coral)' },
-  'moe-memory-wall': { preview: 'experts → HBM cache', color: 'var(--play-lilac)' },
-  'riscv-simulator': { preview: 'assembly → registers', color: 'var(--play-blue)' },
-  'university-erp': { preview: 'auth + ERP schemas', color: 'var(--play-green)' },
-  tasveer: { preview: 'campus media archive', color: 'var(--play-yellow)' },
+const cardColors: Record<string, string> = {
+  'chronos-dsp': 'var(--play-blue)',
+  'life-os': 'var(--play-green)',
+  'modulation-studio': 'var(--play-yellow)',
+  'hpc-boost': 'var(--play-coral)',
+  'moe-memory-wall': 'var(--play-lilac)',
+  'riscv-simulator': 'var(--play-blue)',
+  'university-erp': 'var(--play-green)',
+  tasveer: 'var(--play-yellow)',
 };
 
 const { project, index, variant = 'standard', showVisual = true } = Astro.props;
 const data = project.data;
 const shortTitle = data.title.split(':')[0];
-const note = projectNotes[project.id] ?? {
-  preview: 'project notes',
-  color: 'var(--play-yellow)',
-};
+const cardColor = cardColors[project.id] ?? 'var(--play-yellow)';
+const meta = projectTechMeta[project.id];
 const datum = `P-${String(index + 1).padStart(2, '0')}`;
 const credit = data.creditLabel
   ? data.creditLabel
@@ -43,10 +42,10 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
   class={`project-card project-card--${variant}`}
   data-project-card
   data-project={project.id}
-  style={`--card-color: ${note.color}`}
+  style={`--card-color: ${cardColor}`}
 >
   <div class="project-card__content">
-    <div class="project-card__datum">
+    <div class="project-card__datum" data-scramble data-scramble-text={datum}>
       <span class="sr-only">Project </span>
       {datum}
     </div>
@@ -84,20 +83,33 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
 
   {showVisual && data.diagram !== 'none' && (
     <div class="project-card__stage">
-      <div class="project-card__stage-bar" aria-hidden="true">
-        <span class="project-card__preview-label">DIAGRAM</span>
-        <span class="project-card__preview-note">{note.preview}</span>
-      </div>
       <ProjectVisual
         id={`card-${project.id}`}
         diagram={data.diagram}
         alt={data.diagramAlt}
         caption={data.diagramCaption}
-        preview={true}
+        variant="card"
         transitionName={`project-${project.id}`}
         projectTitle={shortTitle}
         credit={credit}
       />
     </div>
+  )}
+
+  {meta && (
+    <dl class="project-card__spec-strip">
+      <div>
+        <dt>Target</dt>
+        <dd>{meta.target}</dd>
+      </div>
+      <div>
+        <dt>Key metric</dt>
+        <dd>{meta.metric}</dd>
+      </div>
+      <div>
+        <dt>Stack</dt>
+        <dd>{meta.stackCell}</dd>
+      </div>
+    </dl>
   )}
 </article>

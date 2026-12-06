@@ -32,6 +32,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       y="70"
       width="310"
       data-node="predictor"
+      data-hnode="n1"
+      data-deps="n1 n3"
       height="76"
       rx="2"
     />
@@ -48,6 +50,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       data-connector="predictor-cache"
       data-from="predictor"
       data-to="cache"
+      data-edge
+      data-deps="n1 n3"
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--predicted"
@@ -63,6 +67,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       x="40"
       y="200"
       data-node="experts"
+      data-hnode="n2"
+      data-deps="n2 n3"
       width="288"
       height="196"
       rx="3"
@@ -97,6 +103,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       data-connector="experts-cache-prefetch"
       data-from="experts"
       data-to="cache"
+      data-edge
+      data-deps="n2 n3"
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--predicted"
@@ -116,6 +124,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       data-connector="experts-cache-demand"
       data-from="experts"
       data-to="cache"
+      data-edge
+      data-deps="n2 n3"
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--demand"
@@ -131,6 +141,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       x="430"
       y="200"
       data-node="cache"
+      data-hnode="n3"
+      data-deps="n1 n2 n3 n4"
       width="330"
       height="196"
       rx="3"
@@ -206,6 +218,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       data-connector="cache-decode"
       data-from="cache"
       data-to="decode"
+      data-edge
+      data-deps="n3 n4"
     />
     <text class="memory-grid__path-label" x="789" y="282" text-anchor="middle">
       READ
@@ -216,6 +230,8 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       y="226"
       width="100"
       data-node="decode"
+      data-hnode="n4"
+      data-deps="n3 n4"
       height="154"
       rx="2"
     />

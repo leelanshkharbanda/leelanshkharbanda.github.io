@@ -15,7 +15,7 @@ const meanChannelDifference = async (first: Buffer, second: Buffer) => {
   return difference / firstPixels.length;
 };
 
-test('dither field renders and responds without covering project content', async ({ page }) => {
+test('dither field renders and persists without covering project content', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
@@ -28,51 +28,41 @@ test('dither field renders and responds without covering project content', async
     'pixelated',
   );
 
-  const card = page.locator('#project-chronos-dsp');
-  await card.hover({ position: { x: 40, y: 40 } });
-  await expect
-    .poll(() => card.evaluate((element) => element.style.getPropertyValue('--dither-x')))
-    .not.toBe('');
-  const visual = card.locator('.project-visual__root');
-  await expect
-    .poll(() => visual.evaluate((element) => element.style.getPropertyValue('--dither-lens-x')))
-    .not.toBe('');
+  await page.mouse.move(420, 320, { steps: 4 });
+  await page.evaluate(() => {
+    (window as unknown as { __ditherCanvas?: Element | null }).__ditherCanvas =
+      document.querySelector('[data-dither-field]');
+  });
+  await page.locator('.desktop-nav .nav-list--base a[href="/work/"]').click();
+  await page.waitForURL('**/work/');
+  expect(
+    await page.evaluate(
+      () =>
+        document.querySelector('[data-dither-field]') ===
+        (window as unknown as { __ditherCanvas?: Element | null }).__ditherCanvas,
+    ),
+  ).toBe(true);
+
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   expect(errors).toEqual([]);
 });
 
-test('dither lens tracks pointer coordinates on project visuals', async ({ page }) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
+test('dither field updates bitmap frames smoothly on pointer input', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await page.addStyleTag({
-    content:
-      '.project-card, .project-card__stage { transform: none !important; transition: none !important; }',
-  });
-  const visual = page.locator('#project-chronos-dsp .project-visual__root');
-  await visual.scrollIntoViewIfNeeded();
-  const bounds = await visual.boundingBox();
-  expect(bounds).not.toBeNull();
-  await page.mouse.move(bounds!.x + 120, bounds!.y + 100);
-  await expect
-    .poll(async () =>
-      Number.parseFloat(
-        await visual.evaluate((element) => element.style.getPropertyValue('--dither-lens-x')),
-      ),
-    )
-    .toBeGreaterThan(0);
-  const firstLensX = Number.parseFloat(
-    await visual.evaluate((element) => element.style.getPropertyValue('--dither-lens-x')),
-  );
-
-  await page.mouse.move(bounds!.x + 220, bounds!.y + 100);
-  await expect
-    .poll(async () => {
-      const lensX = Number.parseFloat(
-        await visual.evaluate((element) => element.style.getPropertyValue('--dither-lens-x')),
-      );
-      return Math.abs(lensX - firstLensX - 100) < 2;
-    })
-    .toBe(true);
+  await page.evaluate(() => document.fonts.ready);
+  const canvas = page.locator('[data-dither-field]');
+  await expect(canvas).toHaveAttribute('data-ready', 'true');
+  const hero = page.locator('.playground-hero');
+  const before = await hero.screenshot();
+  await page.mouse.move(720, 420, { steps: 10 });
+  await page.waitForTimeout(120);
+  const after = await hero.screenshot();
+  expect(await meanChannelDifference(before, after)).toBeGreaterThan(0.05);
+  const box = await canvas.evaluate((el) => el.getBoundingClientRect());
+  expect(box.width).toBeGreaterThanOrEqual(1400);
+  expect(box.height).toBeGreaterThanOrEqual(880);
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
 test('reduced motion keeps the dither field static', async ({ page }) => {

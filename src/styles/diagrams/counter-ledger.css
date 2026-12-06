@@ -131,7 +131,7 @@
   }
 }
 
-@container project-visual (max-width: 640px) {
+@container project-visual (max-width: 420px) {
   .project-visual__counter-ledger [data-layout='full'] {
     display: none;
   }

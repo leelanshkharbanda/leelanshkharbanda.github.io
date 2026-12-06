@@ -107,7 +107,7 @@
   stroke-width: 2.5;
 }
 
-@container project-visual (max-width: 640px) {
+@container project-visual (max-width: 420px) {
   .project-visual__local-system [data-layout='full'] {
     display: none;
   }

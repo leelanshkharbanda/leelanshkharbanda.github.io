@@ -16,6 +16,15 @@ export default defineConfig({
   vite: {
     build: {
       sourcemap: false,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('astro/dist/transitions')) {
+              return 'astro-router';
+            }
+          },
+        },
+      },
     },
   },
 });

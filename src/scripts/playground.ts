@@ -1,119 +1,170 @@
-const finePointer = window.matchMedia('(pointer: fine)');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const cursor = document.querySelector<HTMLElement>('.playground-cursor');
-const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')];
-const cards = [...document.querySelectorAll<HTMLElement>('[data-project-card]')];
+import { gsap } from 'gsap';
+import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 
-const motionAllowed = () =>
-  finePointer.matches &&
-  !reducedMotion.matches &&
-  document.documentElement.dataset.motion !== 'reduced';
+registerRouteLifecycle((signal) => {
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const cursor = document.querySelector<HTMLElement>('.playground-cursor');
+  const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')];
 
-const resetMagnets = () => {
-  for (const magnet of magnets) {
-    magnet.style.setProperty('--magnet-x', '0px');
-    magnet.style.setProperty('--magnet-y', '0px');
+  let lastX = -1;
+  let lastY = -1;
+  let hoveredCard: HTMLElement | null = null;
+
+  const motionAllowed = () => fineHover.matches && !isMotionReduced();
+
+  const magnetSetters = magnets.map((magnet) => {
+    const proxy = { x: 0, y: 0 };
+    const setX = gsap.quickTo(proxy, 'x', {
+      duration: 0.35,
+      ease: 'power3.out',
+      onUpdate: () => magnet.style.setProperty('--magnet-x', `${proxy.x.toFixed(2)}px`),
+    });
+    const setY = gsap.quickTo(proxy, 'y', {
+      duration: 0.35,
+      ease: 'power3.out',
+      onUpdate: () => magnet.style.setProperty('--magnet-y', `${proxy.y.toFixed(2)}px`),
+    });
+    return { magnet, setX, setY };
+  });
+
+  const resetMagnets = () => {
+    for (const item of magnetSetters) {
+      item.setX(0);
+      item.setY(0);
+    }
+  };
+
+  const clearHoveredCard = () => {
+    if (hoveredCard) {
+      hoveredCard.classList.remove('is-hovered');
+      hoveredCard = null;
+    }
+  };
+
+  const syncPointerTarget = () => {
+    if (!motionAllowed() || lastX < 0 || lastY < 0) return;
+    const hit = document.elementFromPoint(lastX, lastY);
+    if (cursor) {
+      cursor.classList.toggle(
+        'is-active',
+        Boolean(hit?.closest('a, button, summary, [role="slider"]')),
+      );
+    }
+    const nextCard = hit?.closest<HTMLElement>('[data-project-card]') ?? null;
+    if (nextCard !== hoveredCard) {
+      hoveredCard?.classList.remove('is-hovered');
+      hoveredCard = nextCard;
+      hoveredCard?.classList.add('is-hovered');
+    }
+  };
+
+  const syncMotion = () => {
+    const allowed = motionAllowed();
+    document.documentElement.classList.toggle('has-playground-motion', allowed);
+    if (!allowed) {
+      resetMagnets();
+      clearHoveredCard();
+      cursor?.classList.remove('is-visible', 'is-active', 'is-pressed');
+    }
+  };
+
+  for (const item of magnetSetters) {
+    const { magnet, setX, setY } = item;
+    magnet.addEventListener(
+      'pointermove',
+      (event) => {
+        if (!motionAllowed()) return;
+        const bounds = magnet.getBoundingClientRect();
+        const rawX = (event.clientX - bounds.left - bounds.width / 2) * 0.16;
+        const rawY = (event.clientY - bounds.top - bounds.height / 2) * 0.16;
+        setX(Math.max(-9, Math.min(9, rawX)));
+        setY(Math.max(-7, Math.min(7, rawY)));
+      },
+      { passive: true, signal },
+    );
+    const resetItem = () => {
+      setX(0);
+      setY(0);
+    };
+    magnet.addEventListener('pointerleave', resetItem, { signal });
+    magnet.addEventListener('blur', resetItem, { signal });
   }
-};
 
-const resetCards = () => {
-  for (const card of cards) {
-    card.style.setProperty('--tilt-x', '0deg');
-    card.style.setProperty('--tilt-y', '0deg');
-    card.style.setProperty('--card-x', '0px');
-    card.style.setProperty('--card-y', '0px');
-  }
-};
-
-const syncMotion = () => {
-  document.documentElement.classList.toggle('has-playground-motion', motionAllowed());
-  if (!motionAllowed()) {
-    resetMagnets();
-    resetCards();
-    cursor?.classList.remove('is-visible', 'is-active', 'is-pressed');
-  }
-};
-
-for (const magnet of magnets) {
-  magnet.addEventListener('pointermove', (event) => {
-    if (!motionAllowed()) return;
-    const bounds = magnet.getBoundingClientRect();
-    const x = (event.clientX - bounds.left - bounds.width / 2) * 0.16;
-    const y = (event.clientY - bounds.top - bounds.height / 2) * 0.16;
-    magnet.style.setProperty('--magnet-x', `${Math.max(-9, Math.min(9, x))}px`);
-    magnet.style.setProperty('--magnet-y', `${Math.max(-7, Math.min(7, y))}px`);
-  });
-  magnet.addEventListener('pointerleave', () => {
-    magnet.style.setProperty('--magnet-x', '0px');
-    magnet.style.setProperty('--magnet-y', '0px');
-  });
-  magnet.addEventListener('blur', () => {
-    magnet.style.setProperty('--magnet-x', '0px');
-    magnet.style.setProperty('--magnet-y', '0px');
-  });
-}
-
-for (const card of cards) {
-  card.addEventListener('pointermove', (event) => {
-    if (!motionAllowed()) return;
-    const bounds = card.getBoundingClientRect();
-    const horizontal = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const vertical = (event.clientY - bounds.top) / bounds.height - 0.5;
-    card.style.setProperty('--tilt-x', `${(-vertical * 2.4).toFixed(2)}deg`);
-    card.style.setProperty('--tilt-y', `${(horizontal * 2.4).toFixed(2)}deg`);
-    card.style.setProperty('--card-x', `${(horizontal * 4).toFixed(2)}px`);
-    card.style.setProperty('--card-y', `${(vertical * -4).toFixed(2)}px`);
-  });
-  card.addEventListener('pointerleave', resetCards);
-  card.addEventListener('focusout', (event) => {
-    if (!card.contains(event.relatedTarget as Node | null)) resetCards();
-  });
-}
-
-if (cursor) {
   document.addEventListener(
     'pointermove',
     (event) => {
+      lastX = event.clientX;
+      lastY = event.clientY;
       if (!motionAllowed()) return;
-      cursor.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`;
-      cursor.classList.add('is-visible');
-      cursor.classList.toggle(
-        'is-active',
-        Boolean((event.target as Element | null)?.closest('a, button, summary, [role="slider"]')),
-      );
+      if (cursor) {
+        cursor.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+        cursor.classList.add('is-visible');
+      }
+      syncPointerTarget();
     },
-    { passive: true },
+    { passive: true, signal },
   );
-  document.addEventListener('pointerdown', () => cursor.classList.add('is-pressed'), {
-    passive: true,
-  });
-  document.addEventListener('pointerup', () => cursor.classList.remove('is-pressed'), {
-    passive: true,
-  });
-  document.documentElement.addEventListener('pointerleave', () => {
-    cursor.classList.remove('is-visible');
-  });
-}
 
-finePointer.addEventListener('change', syncMotion);
-reducedMotion.addEventListener('change', syncMotion);
-new MutationObserver(syncMotion).observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ['data-motion'],
+  window.addEventListener('scroll', syncPointerTarget, { passive: true, signal });
+
+  if (cursor) {
+    document.addEventListener('pointerdown', () => cursor.classList.add('is-pressed'), {
+      passive: true,
+      signal,
+    });
+    document.addEventListener('pointerup', () => cursor.classList.remove('is-pressed'), {
+      passive: true,
+      signal,
+    });
+    document.documentElement.addEventListener(
+      'pointerleave',
+      () => {
+        cursor.classList.remove('is-visible');
+        clearHoveredCard();
+      },
+      { signal },
+    );
+  }
+
+  fineHover.addEventListener('change', syncMotion, { signal });
+  reducedQuery.addEventListener('change', syncMotion, { signal });
+  window.addEventListener('motion:change', syncMotion, { signal });
+
+  const mo = new MutationObserver(syncMotion);
+  mo.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-motion', 'data-motion-reduced'],
+  });
+
+  window.addEventListener(
+    'blur',
+    () => {
+      resetMagnets();
+      clearHoveredCard();
+      cursor?.classList.remove('is-visible', 'is-pressed');
+    },
+    { signal },
+  );
+
+  for (const scroller of document.querySelectorAll<HTMLElement>('[data-visual-scroll]')) {
+    scroller.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key === 'ArrowRight') scroller.scrollLeft += 64;
+        else if (event.key === 'ArrowLeft') scroller.scrollLeft -= 64;
+        else return;
+        event.preventDefault();
+      },
+      { signal },
+    );
+  }
+
+  syncMotion();
+
+  return () => {
+    mo.disconnect();
+    resetMagnets();
+    clearHoveredCard();
+  };
 });
-window.addEventListener('blur', () => {
-  resetMagnets();
-  resetCards();
-  cursor?.classList.remove('is-visible', 'is-pressed');
-});
-
-for (const scroller of document.querySelectorAll<HTMLElement>('[data-visual-scroll]')) {
-  scroller.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowRight') scroller.scrollLeft += 64;
-    else if (event.key === 'ArrowLeft') scroller.scrollLeft -= 64;
-    else return;
-    event.preventDefault();
-  });
-}
-
-syncMotion();

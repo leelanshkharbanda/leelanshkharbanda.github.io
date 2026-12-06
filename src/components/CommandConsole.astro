@@ -1,0 +1,160 @@
+---
+import { getEntry } from 'astro:content';
+import { archiveProjects, featuredProjects } from '../data/curation';
+import { projectTechMeta } from '../data/project-meta';
+import { requireProjectEntries } from '../data/projects';
+import { site } from '../data/site';
+
+const allSlugs = [...featuredProjects, ...archiveProjects];
+const entries = await Promise.all(allSlugs.map((slug) => getEntry('projects', slug)));
+const projects = requireProjectEntries(allSlugs, entries);
+
+const commandRows = [
+  ...projects.map((project, index) => {
+    const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
+    const meta = projectTechMeta[project.id];
+    return {
+      id: `open-${project.id}`,
+      action: 'navigate' as const,
+      target: `/work/${project.id}/`,
+      badge: `P-${String(index + 1).padStart(2, '0')}`,
+      label: `open ${shortTitle}`,
+      hint: meta?.categoryLabel ?? 'PROJECT',
+      keywords:
+        `${shortTitle} ${project.id} ${project.data.stack.join(' ')} ${meta?.category ?? ''}`.toLowerCase(),
+    };
+  }),
+  {
+    id: 'filter-all',
+    action: 'filter' as const,
+    target: 'all',
+    badge: 'FILTER',
+    label: 'filter all projects',
+    hint: '08',
+    keywords: 'filter all projects work reset',
+  },
+  {
+    id: 'filter-vlsi',
+    action: 'filter' as const,
+    target: 'vlsi',
+    badge: 'FILTER',
+    label: 'filter vlsi / arch',
+    hint: '03',
+    keywords: 'filter vlsi arch architecture riscv moe hpc pmu',
+  },
+  {
+    id: 'filter-dsp',
+    action: 'filter' as const,
+    target: 'dsp',
+    badge: 'FILTER',
+    label: 'filter dsp / rf',
+    hint: '02',
+    keywords: 'filter dsp rf signal chronos modulation qpsk',
+  },
+  {
+    id: 'filter-systems',
+    action: 'filter' as const,
+    target: 'systems',
+    badge: 'FILTER',
+    label: 'filter systems',
+    hint: '03',
+    keywords: 'filter systems life-os erp tasveer tauri',
+  },
+  {
+    id: 'copy-email',
+    action: 'copy-email' as const,
+    target: site.email,
+    badge: 'ACTION',
+    label: 'copy email',
+    hint: site.email,
+    keywords: 'copy email mail contact clipboard',
+  },
+  {
+    id: 'open-resume',
+    action: 'navigate' as const,
+    target: '/resume/',
+    badge: 'ROUTE',
+    label: 'open resume',
+    hint: '/resume/',
+    keywords: 'open resume cv pdf print',
+  },
+  {
+    id: 'toggle-motion',
+    action: 'toggle-motion' as const,
+    target: 'motion',
+    badge: 'PREF',
+    label: 'toggle motion',
+    hint: 'FULL / REDUCED',
+    keywords: 'toggle motion reduce animation accessibility',
+  },
+  {
+    id: 'send-pulse',
+    action: 'send-pulse' as const,
+    target: 'pulse',
+    badge: 'SIGNAL',
+    label: 'send pulse',
+    hint: 'TX → RX',
+    keywords: 'send pulse signal toy channel dotfield',
+  },
+];
+---
+
+<dialog
+  id="cmd-console"
+  class="cmd-console"
+  closedby="any"
+  aria-labelledby="cmd-console-label"
+  transition:persist="cmd-console"
+  data-email={site.email}
+>
+  <div class="cmd-console__header">
+    <label id="cmd-console-label" class="cmd-console__prompt" for="cmd-console-input">
+      <span>0xCMD</span>
+      <span aria-hidden="true">&gt;</span>
+    </label>
+    <input
+      id="cmd-console-input"
+      class="cmd-console__input"
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      placeholder="Type a command or project (open, filter, copy email, pulse)…"
+      data-cmd-input
+    />
+    <button
+      type="button"
+      class="cmd-console__close"
+      data-cmd-close
+      aria-label="Close command console"
+    >
+      ESC
+    </button>
+  </div>
+
+  <ul class="cmd-console__list" aria-label="Commands" data-cmd-list>
+    {commandRows.map((row, idx) => (
+      <li class="cmd-console__item">
+        <button
+          type="button"
+          class={`cmd-console__row${idx === 0 ? ' is-active' : ''}`}
+          aria-current={idx === 0 ? 'true' : undefined}
+          tabindex="-1"
+          data-cmd-row
+          data-cmd-id={row.id}
+          data-cmd-action={row.action}
+          data-cmd-target={row.target}
+          data-cmd-keywords={row.keywords}
+        >
+          <span class="cmd-console__badge">{row.badge}</span>
+          <span class="cmd-console__title">{row.label}</span>
+          <span class="cmd-console__hint">{row.hint}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+
+  <div class="cmd-console__footer">
+    <span>↑↓ navigate · ↵ execute · esc close</span>
+    <span class="cmd-console__status" data-cmd-status role="status" aria-live="polite"></span>
+  </div>
+</dialog>

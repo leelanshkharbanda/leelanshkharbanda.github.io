@@ -1,305 +1,251 @@
+import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
+
 type HandleName = 'transmitter' | 'receiver';
 type PulseName = 'direct' | 'echo';
-type PulseIndicatorState = 'idle' | 'running' | 'direct' | 'echo' | 'complete' | 'static';
-
 type Point = { x: number; y: number };
+type PresetKey = 'los' | 'null' | 'multipath';
 
-type LabelBox = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
+const PRESETS: Record<PresetKey, { tx: Point; rx: Point; wallY: number; gamma: number }> = {
+  los: { tx: { x: 76, y: 135 }, rx: { x: 404, y: 135 }, wallY: 248, gamma: 0.08 },
+  null: { tx: { x: 76, y: 152 }, rx: { x: 404, y: 152 }, wallY: 74, gamma: 0.92 },
+  multipath: { tx: { x: 76, y: 158 }, rx: { x: 404, y: 158 }, wallY: 56, gamma: 0.88 },
 };
 
-type PulseTrack = {
-  name: PulseName;
-  path: SVGPathElement;
-  group: SVGGElement;
-  dots: SVGCircleElement[];
-  readout: HTMLElement | null;
-  length: number;
-  duration: number;
-  arrived: boolean;
-};
+const LAMBDA = 35.2;
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const handleMin = 48;
-const handleMax = 432;
-const handleMinY = 54;
-const handleMaxY = 166;
-const handleSeparation = 144;
+const overlapArea = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) =>
+  Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x)) *
+  Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y));
 
-const overlapArea = (first: LabelBox, second: LabelBox) =>
-  Math.max(
-    0,
-    Math.min(first.x + first.width, second.x + second.width) - Math.max(first.x, second.x),
-  ) *
-  Math.max(
-    0,
-    Math.min(first.y + first.height, second.y + second.height) - Math.max(first.y, second.y),
-  );
-
-const labelCandidates = (point: Point, label: Pick<LabelBox, 'width' | 'height'>): LabelBox[] => {
-  const centeredX = clamp(point.x - label.width / 2, 8, 480 - label.width - 8);
-  return [
-    { ...label, x: centeredX, y: clamp(point.y + 34, 8, 270 - label.height - 8) },
-    { ...label, x: centeredX, y: clamp(point.y - 34 - label.height, 8, 270 - label.height - 8) },
-    {
-      ...label,
-      x: clamp(point.x + 34, 8, 480 - label.width - 8),
-      y: clamp(point.y - label.height / 2, 8, 270 - label.height - 8),
-    },
-    {
-      ...label,
-      x: clamp(point.x - 34 - label.width, 8, 480 - label.width - 8),
-      y: clamp(point.y - label.height / 2, 8, 270 - label.height - 8),
-    },
-    {
-      ...label,
-      x: clamp(point.x + 24, 8, 480 - label.width - 8),
-      y: clamp(point.y + 28, 8, 270 - label.height - 8),
-    },
-    {
-      ...label,
-      x: clamp(point.x - label.width - 24, 8, 480 - label.width - 8),
-      y: clamp(point.y + 28, 8, 270 - label.height - 8),
-    },
-    {
-      ...label,
-      x: clamp(point.x + 24, 8, 480 - label.width - 8),
-      y: clamp(point.y - label.height - 28, 8, 270 - label.height - 8),
-    },
-    {
-      ...label,
-      x: clamp(point.x - label.width - 24, 8, 480 - label.width - 8),
-      y: clamp(point.y - label.height - 28, 8, 270 - label.height - 8),
-    },
-  ];
-};
-
-export function updateSignalToy(toy: HTMLElement) {
+export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
   const svg = toy.querySelector<SVGSVGElement>('.signal-toy__svg');
-  if (!svg) return;
-
-  const handles = new Map<HandleName, SVGGElement>();
-  toy.querySelectorAll<SVGGElement>('[data-signal-handle]').forEach((handle) => {
-    const name = handle.dataset.signalHandle as HandleName;
-    if (name === 'transmitter' || name === 'receiver') handles.set(name, handle);
-  });
-
-  const transmitter = handles.get('transmitter');
-  const receiver = handles.get('receiver');
+  const txHandle = toy.querySelector<SVGGElement>('[data-signal-handle="transmitter"]');
+  const rxHandle = toy.querySelector<SVGGElement>('[data-signal-handle="receiver"]');
   const directPath = toy.querySelector<SVGPathElement>('[data-signal-path="direct"]');
   const echoPath = toy.querySelector<SVGPathElement>('[data-signal-path="echo"]');
   const bounce = toy.querySelector<SVGCircleElement>('[data-signal-bounce]');
+  const wallBase = toy.querySelector<SVGPathElement>('[data-signal-wall-base]');
+  const wallDash = toy.querySelector<SVGPathElement>('[data-signal-wall-dash]');
+  const wallLabel = toy.querySelector<SVGTextElement>('[data-signal-wall-label]');
+  if (!svg || !txHandle || !rxHandle || !directPath || !echoPath || !bounce) return;
+
   const directReadout = toy.querySelector<HTMLElement>('[data-toy-direct]');
   const echoReadout = toy.querySelector<HTMLElement>('[data-toy-echo]');
-  const pulseButton = toy.querySelector<HTMLButtonElement>('[data-toy-pulse]');
+  const deltaEl = toy.querySelector<HTMLElement>('[data-toy-delta]');
+  const gainEl = toy.querySelector<HTMLElement>('[data-toy-gain]');
+  const pulseBtn = toy.querySelector<HTMLButtonElement>('[data-toy-pulse]');
+  const resetBtn = toy.querySelector<HTMLButtonElement>('[data-toy-reset]');
+  const audioBtn = toy.querySelector<HTMLButtonElement>('[data-toy-audio]');
   const pulseStatus = toy.querySelector<HTMLElement>('[data-toy-pulse-status]');
-  const pulseIndicator = toy.querySelector<HTMLElement>('[data-toy-pulse-indicator]');
+  const pulseInd = toy.querySelector<HTMLElement>('[data-toy-pulse-indicator]');
   const directPulse = toy.querySelector<SVGGElement>('[data-signal-pulse="direct"]');
   const echoPulse = toy.querySelector<SVGGElement>('[data-signal-pulse="echo"]');
-  if (!transmitter || !receiver || !directPath || !echoPath || !bounce) return;
-
-  const controls = toy.querySelector<HTMLElement>('.signal-toy__controls');
-  const dragLabel = toy.querySelector<HTMLElement>('.signal-toy__drag-label');
-  const interactiveNote = toy.querySelector<HTMLElement>('.signal-toy__interactive-note');
-  const keyboardHelp = toy.querySelector<HTMLElement>('#signal-toy-keyboard-help');
   const legend = toy.querySelector<SVGGElement>('.signal-toy__legend');
-  toy.classList.add('has-signal-toy-controls');
-  if (controls) controls.hidden = false;
-  if (dragLabel) dragLabel.hidden = false;
-  if (interactiveNote) interactiveNote.hidden = false;
-  if (keyboardHelp) keyboardHelp.hidden = false;
+  const scopeCanvas = toy.querySelector<HTMLCanvasElement>('[data-toy-scope]');
+  const fdtdCanvas = toy.querySelector<HTMLCanvasElement>('[data-toy-fdtd]');
 
-  const initial: Record<HandleName, Point> = {
-    transmitter: { x: 104, y: 104 },
-    receiver: { x: 370, y: 82 },
+  for (const sel of [
+    '.signal-toy__controls',
+    '.signal-toy__drag-label',
+    '.signal-toy__interactive-note',
+    '#signal-toy-keyboard-help',
+    '.signal-toy__presets',
+    '.signal-toy__action-bar',
+  ]) {
+    const el = toy.querySelector<HTMLElement>(sel);
+    if (el) el.hidden = false;
+  }
+  toy.classList.add('has-signal-toy-controls');
+
+  const initialTx = { x: 104, y: 104 };
+  const initialRx = { x: 370, y: 82 };
+  const state = {
+    transmitter: { ...initialTx },
+    receiver: { ...initialRx },
+    wallY: 218,
+    gamma: 0.85,
   };
-  const state: Record<HandleName, Point> = {
-    transmitter: { ...initial.transmitter },
-    receiver: { ...initial.receiver },
-  };
+
   let active: HandleName | null = null;
   let activePointerId: number | null = null;
   let grabOffset: Point | null = null;
-  let tickFrame = 0;
   let pulseFrame = 0;
+  let scopeFrame = 0;
   let pulseFinishTimer = 0;
-  let pulseStartedAt = 0;
+  let scopeStopTimer = 0;
   let pulseRunning = false;
-  const pulseTracks: PulseTrack[] = [];
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const motionAllowed = () =>
-    !reducedMotion.matches && document.documentElement.dataset.motion !== 'reduced';
+  let scopePhase = 0;
+  let audioEnabled = false;
+  let audioCtx: AudioContext | null = null;
 
-  const setPulseIndicator = (state: PulseIndicatorState, label: string) => {
-    if (!pulseIndicator) return;
-    pulseIndicator.dataset.state = state;
-    pulseIndicator.textContent = label;
+  const fdtdW = 120;
+  const fdtdH = 68;
+  const fdtdCurr = new Float32Array(fdtdW * fdtdH);
+  const fdtdPrev = new Float32Array(fdtdW * fdtdH);
+  const fdtdNext = new Float32Array(fdtdW * fdtdH);
+  const fdtdCtx = fdtdCanvas?.getContext('2d');
+  const fdtdImg = fdtdCtx ? fdtdCtx.createImageData(fdtdW, fdtdH) : null;
+
+  const scopeCtx = scopeCanvas?.getContext('2d');
+  const setupScope = () => {
+    if (!scopeCanvas || !scopeCtx) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    scopeCanvas.width = 480 * dpr;
+    scopeCanvas.height = 80 * dpr;
+    scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  setupScope();
+
+  const metrics = () => {
+    const tx = state.transmitter;
+    const rx = state.receiver;
+    const reflRxY = state.wallY * 2 - rx.y;
+    const ratio = (state.wallY - tx.y) / (reflRxY - tx.y || 1);
+    const bounceX = tx.x + (rx.x - tx.x) * ratio;
+    const d1 = Math.hypot(rx.x - tx.x, rx.y - tx.y);
+    const d2 =
+      Math.hypot(bounceX - tx.x, state.wallY - tx.y) +
+      Math.hypot(rx.x - bounceX, state.wallY - rx.y);
+    const deltaD = Math.max(0, d2 - d1);
+    const phase = (2 * Math.PI * deltaD) / LAMBDA + Math.PI;
+    const a2 = state.gamma * (d1 / Math.max(1, d2));
+    const mag = Math.hypot(1 + a2 * Math.cos(phase), a2 * Math.sin(phase));
+    const rxDb = 20 * Math.log10(Math.max(0.01, mag));
+    return { bounceX, d1, d2, deltaD, a2, rxDb };
   };
 
-  const tickReadout = (readout: HTMLElement | null) => {
-    if (!readout || !motionAllowed()) return;
-    readout.classList.remove('is-ticking');
-    void readout.offsetWidth;
-    readout.classList.add('is-ticking');
+  const drawScope = (clearHard: boolean) => {
+    if (!scopeCtx) return;
+    const { d1, d2, deltaD, a2 } = metrics();
+    if (clearHard) {
+      scopeCtx.fillStyle = '#1d1e19';
+      scopeCtx.fillRect(0, 0, 480, 80);
+    } else {
+      scopeCtx.fillStyle = 'rgba(29, 30, 25, 0.24)';
+      scopeCtx.fillRect(0, 0, 480, 80);
+    }
+
+    scopeCtx.strokeStyle = 'rgba(145, 142, 129, 0.22)';
+    scopeCtx.lineWidth = 1;
+    scopeCtx.beginPath();
+    scopeCtx.moveTo(0, 40);
+    scopeCtx.lineTo(480, 40);
+    scopeCtx.moveTo(86, 8);
+    scopeCtx.lineTo(86, 72);
+    scopeCtx.stroke();
+
+    // h(tau) impulse stems on left inset (x: 12..78)
+    const stemBase = 68;
+    const echoX = clamp(24 + (deltaD / 140) * 48, 28, 76);
+    scopeCtx.strokeStyle = '#ffdc63';
+    scopeCtx.lineWidth = 2;
+    scopeCtx.beginPath();
+    scopeCtx.moveTo(22, stemBase);
+    scopeCtx.lineTo(22, stemBase - 42);
+    scopeCtx.moveTo(echoX, stemBase);
+    scopeCtx.lineTo(echoX, stemBase - 42 * clamp(a2, 0.06, 1));
+    scopeCtx.stroke();
+
+    const delayRad = (2 * Math.PI * deltaD) / LAMBDA;
+    scopeCtx.strokeStyle = '#75d6d2';
+    scopeCtx.lineWidth = 1.75;
+    scopeCtx.beginPath();
+    for (let x = 94; x < 474; x += 2) {
+      const t = (x - 94) * 0.055 - scopePhase;
+      const yVal = Math.sin(t) + a2 * Math.sin(t - delayRad + Math.PI);
+      const y = 40 - clamp(yVal, -1.9, 1.9) * 16;
+      if (x === 94) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
+    void d1;
+    void d2;
   };
 
-  const tickReadouts = () => {
-    window.cancelAnimationFrame(tickFrame);
-    for (const readout of [directReadout, echoReadout]) readout?.classList.remove('is-ticking');
-    if (!motionAllowed()) return;
-    tickFrame = window.requestAnimationFrame(() => {
-      tickReadout(directReadout);
-      tickReadout(echoReadout);
-    });
+  const stepFdtd = (activePulse: boolean) => {
+    if (!fdtdCtx || !fdtdImg) return;
+    if (activePulse) {
+      const sx = clamp(Math.round((state.transmitter.x / 480) * (fdtdW - 1)), 2, fdtdW - 3);
+      const sy = clamp(Math.round((state.transmitter.y / 270) * (fdtdH - 1)), 2, fdtdH - 3);
+      fdtdCurr[sy * fdtdW + sx] += Math.sin(scopePhase * 2.4) * 0.9;
+    }
+    const wallRow = clamp(Math.round((state.wallY / 270) * (fdtdH - 1)), 1, fdtdH - 2);
+    for (let y = 1; y < fdtdH - 1; y += 1) {
+      for (let x = 1; x < fdtdW - 1; x += 1) {
+        const i = y * fdtdW + x;
+        if (y === wallRow && state.gamma > 0.25) {
+          fdtdNext[i] = 0;
+          continue;
+        }
+        const lap =
+          fdtdCurr[i - 1]! +
+          fdtdCurr[i + 1]! +
+          fdtdCurr[i - fdtdW]! +
+          fdtdCurr[i + fdtdW]! -
+          4 * fdtdCurr[i]!;
+        fdtdNext[i] = (2 * fdtdCurr[i]! - fdtdPrev[i]! + 0.25 * lap) * 0.992;
+      }
+    }
+    fdtdPrev.set(fdtdCurr);
+    fdtdCurr.set(fdtdNext);
+    const data = fdtdImg.data;
+    for (let i = 0; i < fdtdW * fdtdH; i += 1) {
+      const v = clamp(fdtdCurr[i]!, -1, 1);
+      const p = i * 4;
+      if (v >= 0) {
+        data[p] = 117;
+        data[p + 1] = 214;
+        data[p + 2] = 210;
+        data[p + 3] = Math.round(v * 180);
+      } else {
+        data[p] = 255;
+        data[p + 1] = 133;
+        data[p + 2] = 103;
+        data[p + 3] = Math.round(-v * 180);
+      }
+    }
+    fdtdCtx.putImageData(fdtdImg, 0, 0);
   };
 
-  for (const readout of [directReadout, echoReadout]) {
-    if (!readout) continue;
-    const clearTick = (event: AnimationEvent) => {
-      if (event.animationName === 'signal-readout-tick') readout.classList.remove('is-ticking');
+  const stopScopeLoop = () => {
+    window.cancelAnimationFrame(scopeFrame);
+    window.clearTimeout(scopeStopTimer);
+    scopeFrame = 0;
+    scopeStopTimer = 0;
+  };
+
+  const runScopeBurst = (durationMs = 650) => {
+    if (isMotionReduced()) {
+      drawScope(true);
+      return;
+    }
+    window.clearTimeout(scopeStopTimer);
+    const tick = () => {
+      scopePhase += 0.18;
+      drawScope(false);
+      if (pulseRunning) stepFdtd(true);
+      scopeFrame = window.requestAnimationFrame(tick);
     };
-    readout.addEventListener('animationend', clearTick);
-    readout.addEventListener('animationcancel', clearTick);
-  }
-
-  const cancelPulse = (message = '') => {
-    window.cancelAnimationFrame(pulseFrame);
-    window.clearTimeout(pulseFinishTimer);
-    pulseFrame = 0;
-    pulseFinishTimer = 0;
-    pulseRunning = false;
-    pulseTracks.length = 0;
-    toy.dataset.pulse = 'idle';
-    for (const group of toy.querySelectorAll<SVGGElement>('[data-signal-pulse]')) {
-      group.classList.remove('is-active');
-    }
-    receiver.classList.remove('is-receiving');
-    setPulseIndicator('idle', 'READY');
-    if (pulseStatus) pulseStatus.textContent = message;
+    if (!scopeFrame) scopeFrame = window.requestAnimationFrame(tick);
+    scopeStopTimer = window.setTimeout(() => {
+      stopScopeLoop();
+      fdtdCtx?.clearRect(0, 0, fdtdW, fdtdH);
+      drawScope(true);
+    }, durationMs);
   };
 
-  const positionPulse = (track: PulseTrack, distance: number) => {
-    for (const dot of track.dots) {
-      const offset = Number(dot.dataset.pulseOffset ?? 0);
-      const point = track.path.getPointAtLength(clamp(distance - offset, 0, track.length));
-      dot.setAttribute('cx', String(point.x));
-      dot.setAttribute('cy', String(point.y));
-    }
-  };
-
-  const receivePulse = (track: PulseTrack) => {
-    track.group.classList.remove('is-active');
-    receiver.classList.remove('is-receiving');
-    void receiver.getBoundingClientRect().width;
-    receiver.classList.add('is-receiving');
-    tickReadout(track.readout);
-    const label = track.name === 'direct' ? 'Direct' : 'Reflected';
-    setPulseIndicator(track.name, `${label.toUpperCase()} / RX`);
-    if (pulseStatus) {
-      pulseStatus.textContent = `${label} pulse received in this illustrative sketch.`;
-    }
-  };
-
-  const animatePulse = (time: number) => {
-    if (!pulseRunning) return;
-    if (!motionAllowed()) {
-      cancelPulse('Pulse stopped because motion is reduced.');
-      return;
-    }
-
-    const elapsed = time - pulseStartedAt;
-    let complete = true;
-    for (const track of pulseTracks) {
-      const progress = clamp(elapsed / track.duration, 0, 1);
-      positionPulse(track, progress * track.length);
-      if (progress >= 1 && !track.arrived) {
-        track.arrived = true;
-        receivePulse(track);
-      }
-      if (progress < 1) complete = false;
-    }
-
-    if (complete) {
-      pulseRunning = false;
-      pulseFrame = 0;
-      toy.dataset.pulse = 'received';
-      pulseFinishTimer = window.setTimeout(() => {
-        pulseFinishTimer = 0;
-        if (toy.dataset.pulse !== 'received') return;
-        toy.dataset.pulse = 'complete';
-        setPulseIndicator('complete', 'RX / BOTH');
-      }, 720);
-      return;
-    }
-
-    pulseFrame = window.requestAnimationFrame(animatePulse);
-  };
-
-  const sendPulse = () => {
-    if (!directPulse || !echoPulse) return;
-    cancelPulse();
-
-    const directLength = directPath.getTotalLength();
-    const echoLength = echoPath.getTotalLength();
-    const directUnits = Math.round(directLength);
-    const echoUnits = Math.round(echoLength);
-
-    if (!motionAllowed()) {
-      toy.dataset.pulse = 'static';
-      setPulseIndicator('static', 'PATH CHECK');
-      if (pulseStatus) {
-        pulseStatus.textContent = `Path check: direct ${directUnits} units, reflected ${echoUnits} units.`;
-      }
-      return;
-    }
-
-    const durationFor = (length: number) => Math.max(1, Math.round((length / 240) * 1000));
-    const tracks: PulseTrack[] = [
-      {
-        name: 'direct',
-        path: directPath,
-        group: directPulse,
-        dots: [...directPulse.querySelectorAll<SVGCircleElement>('[data-pulse-offset]')],
-        readout: directReadout,
-        length: directLength,
-        duration: durationFor(directLength),
-        arrived: false,
-      },
-      {
-        name: 'echo',
-        path: echoPath,
-        group: echoPulse,
-        dots: [...echoPulse.querySelectorAll<SVGCircleElement>('[data-pulse-offset]')],
-        readout: echoReadout,
-        length: echoLength,
-        duration: durationFor(echoLength),
-        arrived: false,
-      },
-    ];
-
-    pulseTracks.push(...tracks);
-    for (const track of tracks) {
-      track.group.classList.add('is-active');
-      positionPulse(track, 0);
-    }
-    toy.dataset.pulse = 'running';
-    setPulseIndicator('running', 'PULSE / TX → RX');
-    if (pulseStatus) {
-      pulseStatus.textContent = `Pulse sent. Direct ${directUnits} units, reflected ${echoUnits} units.`;
-    }
-    pulseStartedAt = performance.now();
-    pulseRunning = true;
-    pulseFrame = window.requestAnimationFrame(animatePulse);
+  const dismissCue = () => {
+    toy.dataset.cueDismissed = 'true';
   };
 
   const layoutHandleLabels = () => {
-    const txLabel = transmitter.querySelector<SVGTextElement>('.signal-toy__handle-label');
-    const rxLabel = receiver.querySelector<SVGTextElement>('.signal-toy__handle-label');
+    const txLabel = txHandle.querySelector<SVGTextElement>('.signal-toy__handle-label');
+    const rxLabel = rxHandle.querySelector<SVGTextElement>('.signal-toy__handle-label');
     if (!txLabel || !rxLabel) return;
-
     txLabel.style.visibility = 'visible';
     rxLabel.style.visibility = 'visible';
     legend?.classList.remove('is-visible');
@@ -307,15 +253,54 @@ export function updateSignalToy(toy: HTMLElement) {
     txLabel.setAttribute('y', '0');
     rxLabel.setAttribute('x', '0');
     rxLabel.setAttribute('y', '0');
-    const txRawBox = txLabel.getBBox();
-    const rxRawBox = rxLabel.getBBox();
-    const txBox = { width: txRawBox.width, height: txRawBox.height };
-    const rxBox = { width: rxRawBox.width, height: rxRawBox.height };
-    const txBaseline = -txRawBox.y;
-    const rxBaseline = -rxRawBox.y;
-    const txCandidates = labelCandidates(state.transmitter, txBox);
-    const rxCandidates = labelCandidates(state.receiver, rxBox);
-    const wall = { x: 0, y: 214, width: 480, height: 8 };
+    const txRaw = txLabel.getBBox();
+    const rxRaw = rxLabel.getBBox();
+    const cands = (pt: Point, w: number, h: number) => {
+      const cx = clamp(pt.x - w / 2, 8, 480 - w - 8);
+      return [
+        { x: cx, y: clamp(pt.y + 34, 8, 270 - h - 8), width: w, height: h },
+        { x: cx, y: clamp(pt.y - 34 - h, 8, 270 - h - 8), width: w, height: h },
+        {
+          x: clamp(pt.x + 34, 8, 480 - w - 8),
+          y: clamp(pt.y - h / 2, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+        {
+          x: clamp(pt.x - 34 - w, 8, 480 - w - 8),
+          y: clamp(pt.y - h / 2, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+        {
+          x: clamp(pt.x + 24, 8, 480 - w - 8),
+          y: clamp(pt.y + 28, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+        {
+          x: clamp(pt.x - w - 24, 8, 480 - w - 8),
+          y: clamp(pt.y + 28, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+        {
+          x: clamp(pt.x + 24, 8, 480 - w - 8),
+          y: clamp(pt.y - h - 28, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+        {
+          x: clamp(pt.x - w - 24, 8, 480 - w - 8),
+          y: clamp(pt.y - h - 28, 8, 270 - h - 8),
+          width: w,
+          height: h,
+        },
+      ];
+    };
+    const txC = cands(state.transmitter, txRaw.width, txRaw.height);
+    const rxC = cands(state.receiver, rxRaw.width, rxRaw.height);
+    const wall = { x: 0, y: state.wallY - 4, width: 480, height: 8 };
     const txCore = {
       x: state.transmitter.x - 15,
       y: state.transmitter.y - 15,
@@ -323,82 +308,62 @@ export function updateSignalToy(toy: HTMLElement) {
       height: 30,
     };
     const rxCore = { x: state.receiver.x - 15, y: state.receiver.y - 15, width: 30, height: 30 };
-    const rxHit = { x: state.receiver.x - 48, y: state.receiver.y - 48, width: 96, height: 96 };
     const txHit = {
       x: state.transmitter.x - 48,
       y: state.transmitter.y - 48,
       width: 96,
       height: 96,
     };
-    const pathPoints: Point[] = [];
-    for (const path of [directPath, echoPath]) {
-      const length = path.getTotalLength();
-      for (let distance = 24; distance <= length - 24; distance += 6) {
-        const point = path.getPointAtLength(distance);
-        pathPoints.push({ x: point.x, y: point.y });
-      }
+    const rxHit = { x: state.receiver.x - 48, y: state.receiver.y - 48, width: 96, height: 96 };
+    const pts: Point[] = [];
+    for (const p of [directPath, echoPath]) {
+      const len = p.getTotalLength();
+      for (let d = 24; d <= len - 24; d += 6) pts.push(p.getPointAtLength(d));
     }
-    const intersectsPath = (box: LabelBox) =>
-      pathPoints.some(
-        (point) =>
-          point.x >= box.x - 4 &&
-          point.x <= box.x + box.width + 4 &&
-          point.y >= box.y - 4 &&
-          point.y <= box.y + box.height + 4,
+    const hitsPath = (b: { x: number; y: number; width: number; height: number }) =>
+      pts.some(
+        (p) =>
+          p.x >= b.x - 4 && p.x <= b.x + b.width + 4 && p.y >= b.y - 4 && p.y <= b.y + b.height + 4,
       );
     let bestCost = Number.POSITIVE_INFINITY;
-    let bestTx = txCandidates[0]!;
-    let bestRx = rxCandidates[0]!;
-
-    for (const [txIndex, txCandidate] of txCandidates.entries()) {
-      for (const [rxIndex, rxCandidate] of rxCandidates.entries()) {
-        const txGapBox = {
-          x: txCandidate.x - 4,
-          y: txCandidate.y - 4,
-          width: txCandidate.width + 8,
-          height: txCandidate.height + 8,
-        };
-        const rxGapBox = {
-          x: rxCandidate.x - 4,
-          y: rxCandidate.y - 4,
-          width: rxCandidate.width + 8,
-          height: rxCandidate.height + 8,
-        };
+    let bestTx = txC[0]!;
+    let bestRx = rxC[0]!;
+    txC.forEach((tc, ti) => {
+      rxC.forEach((rc, ri) => {
+        const tg = { x: tc.x - 4, y: tc.y - 4, width: tc.width + 8, height: tc.height + 8 };
+        const rg = { x: rc.x - 4, y: rc.y - 4, width: rc.width + 8, height: rc.height + 8 };
         const cost =
-          overlapArea(txGapBox, rxGapBox) * 10_000 +
-          (overlapArea(txCandidate, wall) + overlapArea(rxCandidate, wall)) * 1_000 +
-          (overlapArea(txCandidate, txCore) + overlapArea(rxCandidate, rxCore)) * 5_000 +
-          (overlapArea(txCandidate, rxHit) + overlapArea(rxCandidate, txHit)) * 20_000 +
-          (Number(intersectsPath(txCandidate)) + Number(intersectsPath(rxCandidate))) * 4_000 +
-          (txIndex + rxIndex) * 10;
-        if (cost >= bestCost) continue;
-        bestCost = cost;
-        bestTx = txCandidate;
-        bestRx = rxCandidate;
-      }
-    }
-
-    txLabel.setAttribute('x', String(bestTx.x + txBox.width / 2 - state.transmitter.x));
-    txLabel.setAttribute('y', String(bestTx.y + txBaseline - state.transmitter.y));
-    rxLabel.setAttribute('x', String(bestRx.x + rxBox.width / 2 - state.receiver.x));
-    rxLabel.setAttribute('y', String(bestRx.y + rxBaseline - state.receiver.y));
-
-    const txBlocked =
-      intersectsPath(bestTx) ||
+          overlapArea(tg, rg) * 10_000 +
+          (overlapArea(tc, wall) + overlapArea(rc, wall)) * 1_000 +
+          (overlapArea(tc, txCore) + overlapArea(rc, rxCore)) * 5_000 +
+          (overlapArea(tc, rxHit) + overlapArea(rc, txHit)) * 20_000 +
+          (Number(hitsPath(tc)) + Number(hitsPath(rc))) * 4_000 +
+          (ti + ri) * 10;
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestTx = tc;
+          bestRx = rc;
+        }
+      });
+    });
+    txLabel.setAttribute('x', String(bestTx.x + txRaw.width / 2 - state.transmitter.x));
+    txLabel.setAttribute('y', String(bestTx.y - txRaw.y - state.transmitter.y));
+    rxLabel.setAttribute('x', String(bestRx.x + rxRaw.width / 2 - state.receiver.x));
+    rxLabel.setAttribute('y', String(bestRx.y - rxRaw.y - state.receiver.y));
+    const blocked =
+      hitsPath(bestTx) ||
+      hitsPath(bestRx) ||
       overlapArea(bestTx, wall) > 0 ||
-      overlapArea(bestTx, txCore) > 0 ||
-      overlapArea(bestTx, rxHit) > 0;
-    const rxBlocked =
-      intersectsPath(bestRx) ||
       overlapArea(bestRx, wall) > 0 ||
+      overlapArea(bestTx, txCore) > 0 ||
       overlapArea(bestRx, rxCore) > 0 ||
-      overlapArea(bestRx, txHit) > 0;
-    const labelsCollide =
+      overlapArea(bestTx, rxHit) > 0 ||
+      overlapArea(bestRx, txHit) > 0 ||
       overlapArea(
         { x: bestTx.x - 4, y: bestTx.y - 4, width: bestTx.width + 8, height: bestTx.height + 8 },
         { x: bestRx.x - 4, y: bestRx.y - 4, width: bestRx.width + 8, height: bestRx.height + 8 },
       ) > 0;
-    if (txBlocked || rxBlocked || labelsCollide) {
+    if (blocked) {
       txLabel.style.visibility = 'hidden';
       rxLabel.style.visibility = 'hidden';
       legend?.classList.add('is-visible');
@@ -408,170 +373,452 @@ export function updateSignalToy(toy: HTMLElement) {
   const draw = () => {
     const tx = state.transmitter;
     const rx = state.receiver;
-    const wallY = 218;
-    const reflectedReceiverY = wallY * 2 - rx.y;
-    const bounceRatio = (wallY - tx.y) / (reflectedReceiverY - tx.y);
-    const bounceX = tx.x + (rx.x - tx.x) * bounceRatio;
-    const directLength = Math.hypot(rx.x - tx.x, rx.y - tx.y);
-    const echoLength =
-      Math.hypot(bounceX - tx.x, wallY - tx.y) + Math.hypot(rx.x - bounceX, wallY - rx.y);
+    const { bounceX, d1, d2, deltaD, rxDb } = metrics();
 
-    transmitter.setAttribute('transform', `translate(${tx.x} ${tx.y})`);
-    receiver.setAttribute('transform', `translate(${rx.x} ${rx.y})`);
-    transmitter.dataset.x = String(Math.round(tx.x));
-    transmitter.dataset.y = String(Math.round(tx.y));
-    receiver.dataset.x = String(Math.round(rx.x));
-    receiver.dataset.y = String(Math.round(rx.y));
+    wallBase?.setAttribute('d', `M 28 ${state.wallY} L 452 ${state.wallY}`);
+    wallDash?.setAttribute('d', `M 28 ${state.wallY} L 452 ${state.wallY}`);
+    wallLabel?.setAttribute(
+      'y',
+      String(state.wallY < 130 ? state.wallY - 12 : Math.min(262, state.wallY + 26)),
+    );
+
+    txHandle.setAttribute('transform', `translate(${tx.x} ${tx.y})`);
+    rxHandle.setAttribute('transform', `translate(${rx.x} ${rx.y})`);
+    txHandle.dataset.x = String(Math.round(tx.x));
+    txHandle.dataset.y = String(Math.round(tx.y));
+    rxHandle.dataset.x = String(Math.round(rx.x));
+    rxHandle.dataset.y = String(Math.round(rx.y));
     directPath.setAttribute('d', `M ${tx.x} ${tx.y} L ${rx.x} ${rx.y}`);
-    echoPath.setAttribute('d', `M ${tx.x} ${tx.y} L ${bounceX} 218 L ${rx.x} ${rx.y}`);
+    echoPath.setAttribute('d', `M ${tx.x} ${tx.y} L ${bounceX} ${state.wallY} L ${rx.x} ${rx.y}`);
     bounce.setAttribute('cx', String(bounceX));
+    bounce.setAttribute('cy', String(state.wallY));
     layoutHandleLabels();
-    if (directReadout) directReadout.textContent = `${Math.round(directLength)} units`;
-    if (echoReadout) echoReadout.textContent = `${Math.round(echoLength)} units`;
 
-    for (const name of handles.keys()) {
-      const range = toy.querySelector<HTMLInputElement>(`[data-toy-range="${name}"]`);
-      const verticalRange = toy.querySelector<HTMLInputElement>(`[data-toy-range-y="${name}"]`);
-      if (range) range.value = String(Math.round(state[name].x));
-      if (verticalRange) verticalRange.value = String(Math.round(state[name].y));
+    if (directReadout) directReadout.textContent = `${Math.round(d1)} units`;
+    if (echoReadout) echoReadout.textContent = `${Math.round(d2)} units`;
+    if (deltaEl) deltaEl.textContent = `Δτ ${(deltaD / 3).toFixed(1)}ns`;
+    if (gainEl) gainEl.textContent = `RX ${rxDb >= 0 ? '+' : ''}${rxDb.toFixed(1)}dB`;
+
+    for (const name of ['transmitter', 'receiver'] as const) {
+      const rxInput = toy.querySelector<HTMLInputElement>(`[data-toy-range="${name}"]`);
+      const ryInput = toy.querySelector<HTMLInputElement>(`[data-toy-range-y="${name}"]`);
+      if (rxInput) rxInput.value = String(Math.round(state[name].x));
+      if (ryInput) ryInput.value = String(Math.round(state[name].y));
+    }
+    drawScope(true);
+  };
+
+  const setIndicator = (s: string, label: string) => {
+    if (pulseInd) {
+      pulseInd.dataset.state = s;
+      pulseInd.textContent = label;
     }
   };
 
+  const cancelPulse = (message = '') => {
+    window.cancelAnimationFrame(pulseFrame);
+    window.clearTimeout(pulseFinishTimer);
+    pulseFrame = 0;
+    pulseFinishTimer = 0;
+    pulseRunning = false;
+    toy.dataset.pulse = 'idle';
+    directPulse?.classList.remove('is-active');
+    echoPulse?.classList.remove('is-active');
+    rxHandle.classList.remove('is-receiving');
+    setIndicator('idle', 'READY');
+    if (pulseStatus) pulseStatus.textContent = message;
+  };
+
+  const playChirp = () => {
+    if (!audioEnabled) return;
+    const Ctor =
+      window.AudioContext ||
+      (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (!Ctor) return;
+    audioCtx ??= new Ctor();
+    if (audioCtx.state === 'suspended') void audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const now = audioCtx.currentTime;
+    const { deltaD } = metrics();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(440, now);
+    osc.frequency.exponentialRampToValueAtTime(880 + Math.min(440, deltaD * 3), now + 0.18);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.19);
+  };
+
+  const sendPulse = () => {
+    if (!directPulse || !echoPulse) return;
+    cancelPulse();
+    const dLen = directPath.getTotalLength();
+    const eLen = echoPath.getTotalLength();
+    const dUnits = Math.round(dLen);
+    const eUnits = Math.round(eLen);
+    if (isMotionReduced()) {
+      toy.dataset.pulse = 'static';
+      setIndicator('static', 'PATH CHECK');
+      if (pulseStatus)
+        pulseStatus.textContent = `Path check: direct ${dUnits} units, reflected ${eUnits} units.`;
+      drawScope(true);
+      return;
+    }
+    const tracks = [
+      {
+        name: 'direct' as PulseName,
+        path: directPath,
+        group: directPulse,
+        dots: [...directPulse.querySelectorAll<SVGCircleElement>('[data-pulse-offset]')],
+        readout: directReadout,
+        len: dLen,
+        dur: Math.max(1, Math.round((dLen / 240) * 1000)),
+        arrived: false,
+      },
+      {
+        name: 'echo' as PulseName,
+        path: echoPath,
+        group: echoPulse,
+        dots: [...echoPulse.querySelectorAll<SVGCircleElement>('[data-pulse-offset]')],
+        readout: echoReadout,
+        len: eLen,
+        dur: Math.max(1, Math.round((eLen / 240) * 1000)),
+        arrived: false,
+      },
+    ];
+    for (const t of tracks) {
+      t.group.classList.add('is-active');
+      for (const dot of t.dots) {
+        const pt = t.path.getPointAtLength(0);
+        dot.setAttribute('cx', String(pt.x));
+        dot.setAttribute('cy', String(pt.y));
+      }
+    }
+    toy.dataset.pulse = 'running';
+    setIndicator('running', 'PULSE / TX → RX');
+    if (pulseStatus)
+      pulseStatus.textContent = `Pulse sent. Direct ${dUnits} units, reflected ${eUnits} units.`;
+    playChirp();
+    fdtdCurr.fill(0);
+    fdtdPrev.fill(0);
+    pulseRunning = true;
+    const started = performance.now();
+    runScopeBurst(Math.max(...tracks.map((t) => t.dur)) + 450);
+
+    const step = (now: number) => {
+      if (!pulseRunning) return;
+      if (isMotionReduced()) {
+        cancelPulse('Pulse stopped because motion is reduced.');
+        return;
+      }
+      const elapsed = now - started;
+      let done = true;
+      for (const t of tracks) {
+        const p = clamp(elapsed / t.dur, 0, 1);
+        for (const dot of t.dots) {
+          const off = Number(dot.dataset.pulseOffset ?? 0);
+          const pt = t.path.getPointAtLength(clamp(p * t.len - off, 0, t.len));
+          dot.setAttribute('cx', String(pt.x));
+          dot.setAttribute('cy', String(pt.y));
+        }
+        if (p >= 1 && !t.arrived) {
+          t.arrived = true;
+          t.group.classList.remove('is-active');
+          rxHandle.classList.remove('is-receiving');
+          void rxHandle.getBoundingClientRect().width;
+          rxHandle.classList.add('is-receiving');
+          const label = t.name === 'direct' ? 'Direct' : 'Reflected';
+          setIndicator(t.name, `${label.toUpperCase()} / RX`);
+          if (pulseStatus)
+            pulseStatus.textContent = `${label} pulse received in this illustrative sketch.`;
+        }
+        if (p < 1) done = false;
+      }
+      if (done) {
+        pulseRunning = false;
+        pulseFrame = 0;
+        toy.dataset.pulse = 'received';
+        pulseFinishTimer = window.setTimeout(() => {
+          if (toy.dataset.pulse !== 'received') return;
+          toy.dataset.pulse = 'complete';
+          setIndicator('complete', 'RX / BOTH');
+        }, 720);
+        return;
+      }
+      pulseFrame = window.requestAnimationFrame(step);
+    };
+    pulseFrame = window.requestAnimationFrame(step);
+  };
+
+  const tickReadouts = () => {
+    if (isMotionReduced()) return;
+    for (const r of [directReadout, echoReadout]) {
+      if (!r) continue;
+      r.classList.remove('is-ticking');
+      void r.offsetWidth;
+      r.classList.add('is-ticking');
+    }
+  };
+
+  for (const r of [directReadout, echoReadout]) {
+    if (!r) continue;
+    const clearTick = (e: AnimationEvent) => {
+      if (e.animationName === 'signal-readout-tick') r.classList.remove('is-ticking');
+    };
+    r.addEventListener('animationend', clearTick, { signal });
+    r.addEventListener('animationcancel', clearTick, { signal });
+  }
+
   const moveHandle = (name: HandleName, point: Point) => {
     cancelPulse();
-    const candidate = {
-      x: clamp(point.x, handleMin, handleMax),
-      y: clamp(point.y, handleMinY, handleMaxY),
-    };
+    dismissCue();
+    const candidate = { x: clamp(point.x, 48, 432), y: clamp(point.y, 54, 166) };
     const other = state[name === 'transmitter' ? 'receiver' : 'transmitter'];
-    if (Math.hypot(candidate.x - other.x, candidate.y - other.y) < handleSeparation) {
+    if (Math.hypot(candidate.x - other.x, candidate.y - other.y) < 144) {
       draw();
       return;
     }
     state[name] = candidate;
     draw();
+    runScopeBurst(350);
     tickReadouts();
   };
 
-  const pointerPosition = (event: PointerEvent): Point | null => {
-    const matrix = svg.getScreenCTM();
-    if (!matrix) return null;
-    const point = svg.createSVGPoint();
-    point.x = event.clientX;
-    point.y = event.clientY;
-    const local = point.matrixTransform(matrix.inverse());
+  const pointerPos = (e: PointerEvent): Point | null => {
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return null;
+    const local = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
     return { x: local.x, y: local.y };
   };
 
-  for (const [name, handle] of handles) {
-    handle.addEventListener('pointerdown', (event) => {
-      if (event.button !== 0 || !event.isPrimary || active) return;
-      const point = pointerPosition(event);
-      if (!point) return;
-      toy.querySelector<HTMLInputElement>(`[data-toy-range="${name}"]`)?.focus({
-        preventScroll: true,
-      });
-      active = name;
-      activePointerId = event.pointerId;
-      grabOffset = { x: state[name].x - point.x, y: state[name].y - point.y };
-      handle.setPointerCapture(event.pointerId);
-      handle.classList.add('is-dragging');
-      event.preventDefault();
-    });
-
-    handle.addEventListener('pointermove', (event) => {
-      if (active !== name || activePointerId !== event.pointerId || !event.isPrimary) return;
-      const point = pointerPosition(event);
-      if (!point || !grabOffset) return;
-      moveHandle(name, { x: point.x + grabOffset.x, y: point.y + grabOffset.y });
-    });
-
-    const release = (event: PointerEvent) => {
-      if (active !== name || activePointerId !== event.pointerId) return;
+  const bindHandle = (name: HandleName, el: SVGGElement) => {
+    el.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 || !e.isPrimary || active) return;
+        const pt = pointerPos(e);
+        if (!pt) return;
+        dismissCue();
+        toy
+          .querySelector<HTMLInputElement>(`[data-toy-range="${name}"]`)
+          ?.focus({ preventScroll: true });
+        active = name;
+        activePointerId = e.pointerId;
+        grabOffset = { x: state[name].x - pt.x, y: state[name].y - pt.y };
+        el.setPointerCapture(e.pointerId);
+        el.classList.add('is-dragging');
+        e.preventDefault();
+      },
+      { signal },
+    );
+    el.addEventListener(
+      'pointermove',
+      (e) => {
+        if (active !== name || activePointerId !== e.pointerId || !e.isPrimary || !grabOffset)
+          return;
+        const pt = pointerPos(e);
+        if (pt) moveHandle(name, { x: pt.x + grabOffset.x, y: pt.y + grabOffset.y });
+      },
+      { signal },
+    );
+    const release = (e: PointerEvent) => {
+      if (active !== name || activePointerId !== e.pointerId) return;
       active = null;
       activePointerId = null;
       grabOffset = null;
-      handle.classList.remove('is-dragging');
-      if (handle.hasPointerCapture(event.pointerId)) handle.releasePointerCapture(event.pointerId);
+      el.classList.remove('is-dragging');
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
     };
-    handle.addEventListener('pointerup', release);
-    handle.addEventListener('pointercancel', release);
-    handle.addEventListener('lostpointercapture', release);
-  }
+    el.addEventListener('pointerup', release, { signal });
+    el.addEventListener('pointercancel', release, { signal });
+    el.addEventListener('lostpointercapture', release, { signal });
+  };
 
-  toy.querySelectorAll<HTMLInputElement>('[data-toy-range]').forEach((range) => {
-    range.addEventListener('input', () => {
-      const name = range.dataset.toyRange as HandleName;
-      moveHandle(name, { ...state[name], x: Number(range.value) });
+  bindHandle('transmitter', txHandle);
+  bindHandle('receiver', rxHandle);
+
+  toy
+    .querySelectorAll<HTMLInputElement>('[data-toy-range], [data-toy-range-y]')
+    .forEach((input) => {
+      const isY = input.hasAttribute('data-toy-range-y');
+      const name = (isY ? input.dataset.toyRangeY : input.dataset.toyRange) as HandleName;
+      input.addEventListener(
+        'input',
+        () =>
+          moveHandle(
+            name,
+            isY
+              ? { ...state[name], y: Number(input.value) }
+              : { ...state[name], x: Number(input.value) },
+          ),
+        { signal },
+      );
+      input.addEventListener(
+        'keydown',
+        (e) => {
+          const min = isY ? 54 : 48;
+          const max = isY ? 166 : 432;
+          if (e.key === 'Home' || e.key === 'End') {
+            e.preventDefault();
+            input.value = String(e.key === 'Home' ? min : max);
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            return;
+          }
+          if (
+            e.key === 'ArrowUp' ||
+            e.key === 'ArrowDown' ||
+            e.key === 'ArrowLeft' ||
+            e.key === 'ArrowRight'
+          ) {
+            e.preventDefault();
+          }
+          const delta = isY
+            ? e.key === 'ArrowUp'
+              ? -10
+              : e.key === 'ArrowDown'
+                ? 10
+                : 0
+            : e.key === 'ArrowLeft'
+              ? -10
+              : e.key === 'ArrowRight'
+                ? 10
+                : 0;
+          if (delta) {
+            e.preventDefault();
+            input.value = String(clamp((isY ? state[name].y : state[name].x) + delta, min, max));
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        },
+        { signal },
+      );
     });
-    range.addEventListener('keydown', (event) => {
-      const name = range.dataset.toyRange as HandleName;
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        range.value = String(event.key === 'Home' ? handleMin : handleMax);
-        range.dispatchEvent(new Event('input', { bubbles: true }));
-        return;
-      }
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault();
-      const delta = event.key === 'ArrowLeft' ? -10 : event.key === 'ArrowRight' ? 10 : 0;
-      if (!delta) return;
-      range.value = String(clamp(state[name].x + delta, handleMin, handleMax));
-      range.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+
+  toy.querySelectorAll<HTMLButtonElement>('[data-toy-preset]').forEach((btn) => {
+    btn.addEventListener(
+      'click',
+      () => {
+        const key = btn.dataset.toyPreset as PresetKey;
+        const preset = PRESETS[key];
+        if (!preset) return;
+        dismissCue();
+        cancelPulse();
+        state.transmitter = { ...preset.tx };
+        state.receiver = { ...preset.rx };
+        state.wallY = preset.wallY;
+        state.gamma = preset.gamma;
+        toy
+          .querySelectorAll<HTMLButtonElement>('[data-toy-preset]')
+          .forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        draw();
+        runScopeBurst(450);
+        tickReadouts();
+      },
+      { signal },
+    );
   });
 
-  toy.querySelectorAll<HTMLInputElement>('[data-toy-range-y]').forEach((range) => {
-    range.addEventListener('input', () => {
-      const name = range.dataset.toyRangeY as HandleName;
-      moveHandle(name, { ...state[name], y: Number(range.value) });
-    });
-    range.addEventListener('keydown', (event) => {
-      const name = range.dataset.toyRangeY as HandleName;
-      if (event.key === 'Home' || event.key === 'End') {
-        event.preventDefault();
-        range.value = String(event.key === 'Home' ? handleMinY : handleMaxY);
-        range.dispatchEvent(new Event('input', { bubbles: true }));
-        return;
-      }
-      if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.key)) return;
-      event.preventDefault();
-      const delta = event.key === 'ArrowUp' ? -10 : event.key === 'ArrowDown' ? 10 : 0;
-      if (!delta) return;
-      range.value = String(clamp(state[name].y + delta, handleMinY, handleMaxY));
-      range.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-  });
-
-  pulseButton?.addEventListener('click', sendPulse);
-
-  toy.querySelector<HTMLButtonElement>('[data-toy-reset]')?.addEventListener('click', () => {
+  const resetChannel = () => {
     cancelPulse('Channel reset.');
-    state.transmitter = { ...initial.transmitter };
-    state.receiver = { ...initial.receiver };
+    state.transmitter = { ...initialTx };
+    state.receiver = { ...initialRx };
+    state.wallY = 218;
+    state.gamma = 0.85;
+    toy
+      .querySelectorAll<HTMLButtonElement>('[data-toy-preset]')
+      .forEach((b) => b.removeAttribute('aria-pressed'));
     draw();
     tickReadouts();
-  });
+  };
 
-  const stopPulse = () => {
+  pulseBtn?.addEventListener('click', sendPulse, { signal });
+  resetBtn?.addEventListener('click', resetChannel, { signal });
+  audioBtn?.addEventListener(
+    'click',
+    () => {
+      audioEnabled = !audioEnabled;
+      audioBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+      audioBtn.textContent = audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+      if (audioEnabled) playChirp();
+    },
+    { signal },
+  );
+
+  window.addEventListener('signal:pulse', sendPulse, { signal });
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!toy.matches(':hover, :focus-within')) return;
+      if (e.key === 'r' || e.key === 'R') {
+        if (
+          document.activeElement instanceof HTMLInputElement &&
+          document.activeElement.type === 'search'
+        )
+          return;
+        e.preventDefault();
+        resetChannel();
+      } else if (e.code === 'Space' && !(document.activeElement instanceof HTMLButtonElement)) {
+        e.preventDefault();
+        sendPulse();
+      }
+    },
+    { signal },
+  );
+
+  const stopMotion = () => {
+    stopScopeLoop();
+    fdtdCtx?.clearRect(0, 0, fdtdW, fdtdH);
     if (pulseRunning || toy.dataset.pulse === 'received') {
       cancelPulse('Pulse stopped because motion is reduced.');
     }
+    drawScope(true);
   };
-  reducedMotion.addEventListener('change', stopPulse);
-  window.addEventListener('portfolio-motion-change', stopPulse);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && pulseRunning) cancelPulse('Pulse stopped while the page was hidden.');
-  });
-  window.addEventListener('pagehide', () => cancelPulse());
+
+  window
+    .matchMedia('(prefers-reduced-motion: reduce)')
+    .addEventListener('change', stopMotion, { signal });
+  window.addEventListener('motion:change', stopMotion, { signal });
+  window.addEventListener('portfolio-motion-change', stopMotion, { signal });
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (document.hidden && pulseRunning) {
+        stopScopeLoop();
+        cancelPulse('Pulse stopped while the page was hidden.');
+      }
+    },
+    { signal },
+  );
   window.addEventListener(
     'resize',
     () => {
+      setupScope();
       cancelPulse();
       draw();
     },
-    { passive: true },
+    { passive: true, signal },
   );
-  void document.fonts.ready.then(draw);
+
+  void document.fonts.ready.then(() => {
+    if (!signal?.aborted) draw();
+  });
   draw();
+
+  signal?.addEventListener('abort', () => {
+    stopScopeLoop();
+    cancelPulse();
+    if (audioCtx && audioCtx.state !== 'closed') {
+      void audioCtx.close();
+      audioCtx = null;
+    }
+  });
+}
+
+export function initSignalToys(): void {
+  registerRouteLifecycle((signal) => {
+    const toy = document.querySelector<HTMLElement>('[data-signal-toy]');
+    if (toy) updateSignalToy(toy, signal);
+  });
 }

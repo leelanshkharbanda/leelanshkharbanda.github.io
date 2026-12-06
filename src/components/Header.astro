@@ -1,10 +1,12 @@
 ---
+import { archiveProjects, featuredProjects } from '../data/curation';
 import { site } from '../data/site';
 
 const path = Astro.url.pathname;
 const isWork = path.startsWith('/work');
+const totalProjects = String(featuredProjects.length + archiveProjects.length).padStart(2, '0');
 const links = [
-  { href: '/work/', label: 'Projects', current: isWork },
+  { href: '/work/', label: 'Projects', count: totalProjects, current: isWork },
   { href: '/about/', label: 'About', current: path === '/about/' },
   { href: '/resume/', label: 'Résumé', current: path === '/resume/' },
   { href: '/#contact', label: 'Say hi', current: false },
@@ -12,10 +14,11 @@ const links = [
 ---
 
 <header class="site-header">
+  <div class="reading-progress" aria-hidden="true"></div>
   <div class="site-header__inner page-shell">
     <a class="identity-link" href="/" title="Home">
       <span class="identity-link__mark" aria-hidden="true">
-        LK
+        {site.initials}
       </span>
       <span class="identity-link__name">
         {site.name}
@@ -23,23 +26,56 @@ const links = [
       </span>
     </a>
 
-    <nav class="desktop-nav" aria-label="Primary navigation">
-      {links.map((link) => (
-        <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
-
-    <details class="mobile-nav">
-      <summary>Menu</summary>
-      <nav aria-label="Mobile navigation">
-        {links.map((link) => (
-          <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-            {link.label}
-          </a>
-        ))}
+    <div class="header-right">
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <div class="nav-wrap" data-nav-wrap>
+          <ul class="nav-list nav-list--base">
+            {links.map((link) => (
+              <li>
+                <a href={link.href} aria-current={link.current ? 'page' : undefined} data-nav-item>
+                  <span class="nav-label">{link.label}</span>
+                  {link.count && (
+                    <sup class="nav-count" aria-hidden="true">
+                      {link.count}
+                    </sup>
+                  )}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <ul class="nav-list nav-list--overlay" aria-hidden="true" data-nav-overlay>
+            {links.map((link) => (
+              <li>
+                <a href={link.href} tabindex="-1">
+                  <span class="nav-label">{link.label}</span>
+                  {link.count && <sup class="nav-count">{link.count}</sup>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </nav>
-    </details>
+
+      <button type="button" class="cmd-trigger" data-open-cmd title="Command console (⌘K / Ctrl+K)">
+        <span class="sr-only">Command console </span>
+        <kbd data-cmd-key>⌘K</kbd>
+      </button>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav aria-label="Mobile navigation">
+          {links.map((link) => (
+            <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+              {link.label}
+              {link.count && (
+                <sup class="nav-count" aria-hidden="true">
+                  {link.count}
+                </sup>
+              )}
+            </a>
+          ))}
+        </nav>
+      </details>
+    </div>
   </div>
 </header>

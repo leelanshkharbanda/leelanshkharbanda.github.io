@@ -1,64 +1,14 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-type TransitionState = {
-  revealEvent: boolean;
-  reveal: boolean;
-  ready: boolean;
-  groupDuration: string;
-  oldFit: string;
-  rootAnimation: string;
-  otherGroupAnimation: string;
-};
-
-const readTransitionState = (page: Page) =>
-  page.evaluate(() => (window as Window & { __vt?: TransitionState }).__vt);
-
-const trackTransitions = async (page: Page) => {
-  await page.context().addInitScript(() => {
-    const state: TransitionState = {
-      revealEvent: false,
-      reveal: false,
-      ready: false,
-      groupDuration: '',
-      oldFit: '',
-      rootAnimation: '',
-      otherGroupAnimation: '',
-    };
-    (window as Window & { __vt?: TransitionState }).__vt = state;
-    window.addEventListener('pagereveal', (event) => {
-      state.revealEvent = true;
-      state.reveal = Boolean(event.viewTransition);
-      if (!event.viewTransition) return;
-      event.viewTransition.ready
-        .then(() => {
-          state.ready = true;
-          state.groupDuration = getComputedStyle(
-            document.documentElement,
-            '::view-transition-group(project-chronos-dsp)',
-          ).animationDuration;
-          state.oldFit = getComputedStyle(
-            document.documentElement,
-            '::view-transition-old(project-chronos-dsp)',
-          ).objectFit;
-          state.rootAnimation = getComputedStyle(
-            document.documentElement,
-            '::view-transition-new(root)',
-          ).animationName;
-          state.otherGroupAnimation = getComputedStyle(
-            document.documentElement,
-            '::view-transition-group(project-life-os)',
-          ).animationName;
-        })
-        .catch(() => {});
-    });
-  });
-};
-
-test('project visuals share a named route transition where supported', async ({
+test('project visuals toggle named view-transition only under motion and navigate via client router', async ({
   page,
-  browserName,
 }) => {
-  await trackTransitions(page);
+  const consoleErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  page.on('pageerror', (err) => consoleErrors.push(err.message));
+
   await page.goto('/work/');
   const visuals = page.locator('.project-visual__root');
   const initialNames = await visuals.evaluateAll((items) =>
@@ -73,7 +23,6 @@ test('project visuals share a named route transition where supported', async ({
   await expect(visuals.first()).toHaveCSS('view-transition-name', 'none');
 
   const title = page.locator('#project-chronos-dsp h3 a');
-  await page.keyboard.press('Tab');
   await title.focus();
   await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-chronos-dsp');
   await page.keyboard.press('Enter');
@@ -83,24 +32,15 @@ test('project visuals share a named route transition where supported', async ({
     'view-transition-name',
     'project-chronos-dsp',
   );
-
-  if (browserName === 'firefox') return;
-
-  await expect.poll(async () => (await readTransitionState(page))?.reveal).toBe(true);
-  await expect.poll(async () => (await readTransitionState(page))?.ready).toBe(true);
-  expect((await readTransitionState(page))?.groupDuration).toBe('0.36s');
-  expect((await readTransitionState(page))?.oldFit).toBe('contain');
-  expect((await readTransitionState(page))?.rootAnimation).toBe('none');
-  expect(['none', '']).toContain((await readTransitionState(page))?.otherGroupAnimation);
+  expect(consoleErrors).toEqual([]);
 });
 
-test('manual reduced motion removes the shared morph and skips the route transition', async ({
+test('manual reduced motion clears shared view-transition names across navigation', async ({
   page,
-  browserName,
 }) => {
-  await trackTransitions(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Reduce motion' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
   await page.locator('#project-chronos-dsp h3 a').focus();
   await expect(page.locator('#project-chronos-dsp .project-visual__root')).toHaveCSS(
     'view-transition-name',
@@ -109,56 +49,69 @@ test('manual reduced motion removes the shared morph and skips the route transit
 
   await page.locator('#project-chronos-dsp h3 a').click();
   await page.waitForURL('**/work/chronos-dsp/');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.locator('.case-body > .project-visual__root')).toHaveCSS(
+    'view-transition-name',
+    'none',
+  );
+});
+
+test('OS reduced motion clears shared view-transition names and routes cleanly', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await page.locator('#project-chronos-dsp h3 a').focus();
+  await expect(page.locator('#project-chronos-dsp .project-visual__root')).toHaveCSS(
+    'view-transition-name',
+    'none',
+  );
+  await page.locator('#project-chronos-dsp h3 a').click();
+  await page.waitForURL('**/work/chronos-dsp/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronos-DSP');
   await expect(page.locator('.case-body > .project-visual__root')).toHaveCSS(
     'view-transition-name',
     'none',
   );
-  if (browserName !== 'firefox') {
-    await expect.poll(async () => (await readTransitionState(page))?.revealEvent).toBe(true);
-    await expect.poll(async () => (await readTransitionState(page))?.reveal).toBe(false);
-    expect(
-      await page
-        .locator('#view-transition-mode')
-        .evaluate((element) => element instanceof HTMLStyleElement && element.disabled),
-    ).toBe(true);
-  }
 });
 
-test('OS reduced motion uses normal project navigation', async ({ page, browserName }) => {
-  await trackTransitions(page);
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/');
-  await page.locator('#project-chronos-dsp h3 a').click();
-  await page.waitForURL('**/work/chronos-dsp/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronos-DSP');
-  if (browserName === 'firefox') return;
-  await expect.poll(async () => (await readTransitionState(page))?.revealEvent).toBe(true);
-  await expect.poll(async () => (await readTransitionState(page))?.reveal).toBe(false);
-});
-
-test('non-project pages do not opt into route snapshots', async ({ page }) => {
-  await page.goto('/about/');
-  await expect(page.locator('#view-transition-mode')).toHaveCount(0);
-});
-
-test('touch project navigation uses the normal route fallback', async ({
-  browser,
-  browserName,
+test('five-cycle client router navigation leaves zero errors and clean persistent islands', async ({
+  page,
 }) => {
-  test.skip(browserName !== 'chromium', 'Touch navigation uses Chromium device emulation.');
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
+  const errors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
   });
-  const page = await context.newPage();
-  await trackTransitions(page);
-  await page.goto('/work/');
-  await page.locator('#project-chronos-dsp h3 a').click();
-  await page.waitForURL('**/work/chronos-dsp/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronos-DSP');
-  await expect.poll(async () => (await readTransitionState(page))?.revealEvent).toBe(true);
-  await expect.poll(async () => (await readTransitionState(page))?.reveal).toBe(false);
-  await context.close();
+  page.on('pageerror', (err) => errors.push(err.message));
+
+  await page.goto('/');
+  await page.evaluate(() => {
+    (window as unknown as { __ditherEl?: Element | null }).__ditherEl =
+      document.querySelector('[data-dither-field]');
+  });
+
+  for (let cycle = 0; cycle < 5; cycle += 1) {
+    await page.locator('.desktop-nav .nav-list--base a[href="/work/"]').click();
+    await page.waitForURL('**/work/');
+    await page.locator('#project-chronos-dsp h3 a').click();
+    await page.waitForURL('**/work/chronos-dsp/');
+    await page.locator('.desktop-nav .nav-list--base a[href="/about/"]').click();
+    await page.waitForURL('**/about/');
+    await page.locator('.desktop-nav .nav-list--base a[href="/resume/"]').click();
+    await page.waitForURL('**/resume/');
+    await page.locator('.identity-link').click();
+    await page.waitForURL(/\/$/);
+  }
+
+  expect(
+    await page.evaluate(
+      () =>
+        document.querySelector('[data-dither-field]') ===
+        (window as unknown as { __ditherEl?: Element | null }).__ditherEl,
+    ),
+  ).toBe(true);
+  await expect(page.getByRole('button', { name: 'Send pulse' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Send pulse' }).click();
+  await expect(page.locator('[data-signal-toy]')).toHaveAttribute('data-pulse', /running|complete/);
+  expect(errors).toEqual([]);
 });

@@ -82,6 +82,7 @@ const { arrowId, traceArrowId } = Astro.props;
       data-from="react"
       data-to="tauri"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 224 130 L 272 130" aria-hidden="true" />
     <path
       class="project-visual__connector ls-command-flow"
       d="M 434 130 L 482 130"
@@ -90,6 +91,7 @@ const { arrowId, traceArrowId } = Astro.props;
       data-from="tauri"
       data-to="rust"
     />
+    <path class="diagram-pulse" pathLength="100" d="M 434 130 L 482 130" aria-hidden="true" />
 
     <rect
       class="project-visual__panel"
@@ -145,6 +147,12 @@ const { arrowId, traceArrowId } = Astro.props;
       data-node="local-bus"
     />
     <path
+      class="diagram-pulse"
+      pathLength="100"
+      d="M 571 168 V 196 H 144 V 224"
+      aria-hidden="true"
+    />
+    <path
       class="project-visual__path ls-local-flow"
       d="M 144 196 V 224"
       marker-end={`url(#${traceArrowId})`}
@@ -197,6 +205,12 @@ const { arrowId, traceArrowId } = Astro.props;
       data-connector="context-loop"
       data-from="context-bus"
       data-to="context"
+    />
+    <path
+      class="diagram-pulse"
+      pathLength="100"
+      d="M 144 308 V 332 H 354 V 350"
+      aria-hidden="true"
     />
 
     <rect

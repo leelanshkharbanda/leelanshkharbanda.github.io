@@ -2,68 +2,105 @@
 import { site } from '../data/site';
 ---
 
-<footer class="site-footer">
-  <div class="page-shell site-footer__inner">
-    <div class="site-footer__top">
-      <div>
-        <p class="eyebrow">2026</p>
-        <p class="site-footer__statement">{site.name} · IIIT Delhi</p>
+<footer id="contact" class="closing-instrument" aria-label="Contact and site controls">
+  <div class="closing-instrument__stage">
+    <canvas class="signal-canvas" data-signal-canvas aria-hidden="true"></canvas>
+
+    <div class="page-shell closing-instrument__shell">
+      <div class="closing-instrument__grid">
+        <div class="closing-contact">
+          <p class="closing-contact__kicker">03 / CONTACT</p>
+          <p class="closing-contact__availability">
+            Open to systems, DSP, and architecture collaborations and summer internships.
+          </p>
+          <a class="closing-contact__email" href={`mailto:${site.email}?subject=Portfolio`}>
+            {site.email}
+          </a>
+          <div class="closing-contact__actions">
+            <button
+              class="copy-email"
+              type="button"
+              data-copy-email={site.email}
+              data-copy-state="idle"
+              aria-label="Copy email"
+            >
+              <span class="copy-email__sizer" aria-hidden="true">
+                COPIED TO CLIPBOARD
+              </span>
+              <span class="copy-email__roll" aria-hidden="true">
+                <span class="copy-email__face copy-email__face--default">Copy email</span>
+                <span class="copy-email__face copy-email__face--hover">{site.email}</span>
+                <span class="copy-email__face copy-email__face--copied">COPIED TO CLIPBOARD</span>
+                <span class="copy-email__face copy-email__face--error">
+                  COPY FAILED — CLICK MAILTO
+                </span>
+              </span>
+            </button>
+            <span class="sr-only copy-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <nav class="closing-matrix" aria-label="External and profile links">
+          <a
+            class="closing-matrix__cell"
+            href={site.github}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            <span class="closing-matrix__eyebrow">CODE</span>
+            <span class="closing-matrix__label">
+              GitHub <span aria-hidden="true">↗</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </span>
+          </a>
+          <a
+            class="closing-matrix__cell"
+            href={site.linkedin}
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            <span class="closing-matrix__eyebrow">NETWORK</span>
+            <span class="closing-matrix__label">
+              LinkedIn <span aria-hidden="true">↗</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </span>
+          </a>
+          <a class="closing-matrix__cell" href="/resume/">
+            <span class="closing-matrix__eyebrow">DOCUMENT</span>
+            <span class="closing-matrix__label">
+              Résumé <span aria-hidden="true">↗</span>
+            </span>
+          </a>
+          <a class="closing-matrix__cell" href="/about/">
+            <span class="closing-matrix__eyebrow">CAMPUS</span>
+            <span class="closing-matrix__label">IIIT Delhi</span>
+          </a>
+        </nav>
+
+        <div class="closing-rail">
+          <p class="closing-rail__id">
+            <span class="availability-beacon" aria-hidden="true"></span>
+            <span>© 2026 {site.name} · IIIT Delhi</span>
+          </p>
+
+          <p class="closing-rail__clock">
+            <span>NEW DELHI · </span>
+            <time class="ist-clock" data-ist-clock aria-live="off">
+              --:--:-- IST
+            </time>
+          </p>
+
+          <div class="closing-rail__controls">
+            <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
+              <span class="motion-toggle__led" aria-hidden="true"></span>
+              <span class="motion-toggle__label">Reduce motion</span>
+            </button>
+            <a class="return-top" href="#main-content" data-return-top>
+              ↑ 0x0000
+            </a>
+          </div>
+        </div>
       </div>
-      <a href={`mailto:${site.email}?subject=Portfolio`}>{site.email}</a>
-    </div>
-    <div class="site-footer__bottom">
-      <p>© 2026 {site.name}</p>
-      <div class="site-footer__links">
-        <a href={site.github} target="_blank" rel="noreferrer noopener">
-          GitHub ↗
-        </a>
-        <a href={site.linkedin} target="_blank" rel="noreferrer noopener">
-          LinkedIn ↗
-        </a>
-        <a href="/resume/">Résumé</a>
-      </div>
-      <button class="text-button motion-toggle" type="button" hidden>
-        Reduce motion
-      </button>
     </div>
   </div>
 </footer>
-
-<script>
-  const motionToggle = document.querySelector<HTMLButtonElement>('.motion-toggle');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  const syncMotionControl = () => {
-    if (!motionToggle) return;
-    const manualReduced = document.documentElement.dataset.motion === 'reduced';
-    motionToggle.hidden = reducedMotion.matches;
-    motionToggle.textContent = manualReduced ? 'Enable motion' : 'Reduce motion';
-  };
-
-  if (motionToggle) {
-    motionToggle.addEventListener('click', () => {
-      const manualReduced = document.documentElement.dataset.motion === 'reduced';
-      if (manualReduced) delete document.documentElement.dataset.motion;
-      else document.documentElement.dataset.motion = 'reduced';
-      try {
-        if (manualReduced) localStorage.removeItem('portfolio-motion');
-        else localStorage.setItem('portfolio-motion', 'reduced');
-      } catch {
-        // Session-only preference is sufficient when storage is unavailable.
-      }
-      syncMotionControl();
-      window.dispatchEvent(new Event('portfolio-motion-change'));
-    });
-  }
-
-  try {
-    if (localStorage.getItem('portfolio-motion') === 'reduced') {
-      document.documentElement.dataset.motion = 'reduced';
-    }
-  } catch {
-    // The OS preference and in-memory control still work without storage.
-  }
-
-  reducedMotion.addEventListener('change', syncMotionControl);
-  syncMotionControl();
-</script>

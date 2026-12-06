@@ -1,111 +1,58 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('playground opens with a personal project hook', async ({ page }) => {
+test('playground opens with a personal project hook and four-cell ledger', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Leelansh');
   await expect(page.getByRole('link', { name: /Latest project/ })).toHaveAttribute(
     'href',
     '/work/chronos-dsp/',
   );
-  await expect(page.locator('.playground-comparison a')).toHaveCount(3);
+  await expect(page.locator('.home-ledger a')).toHaveCount(4);
 });
 
-test('project preview sticker tilts with hover and keyboard focus', async ({ page }) => {
+test('project cards auto-level on hover/focus and keep spec strips contained', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#project-chronos-dsp');
-  const note = card.locator('.project-card__preview-note');
+  const card = page.locator('#project-life-os');
   const angle = () =>
-    note.evaluate((element) => {
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
+    card.evaluate((element) => {
+      const val = getComputedStyle(element).transform;
+      if (val === 'none') return 0;
+      const matrix = new DOMMatrixReadOnly(val);
       return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
     });
-  const translationY = () =>
-    note.evaluate((element) => new DOMMatrixReadOnly(getComputedStyle(element).transform).f);
-  const origin = () =>
-    note.evaluate((element) => {
-      const style = getComputedStyle(element);
-      const [x, y] = style.transformOrigin.split(' ').map(Number.parseFloat);
-      return {
-        x,
-        y,
-        width: Number.parseFloat(style.width),
-        height: Number.parseFloat(style.height),
-      };
-    });
 
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
+  await expect.poll(async () => Math.abs((await angle()) - 0.6)).toBeLessThan(0.15);
   await card.hover();
-  await expect.poll(async () => Math.abs((await angle()) + 2)).toBeLessThan(0.01);
-  await expect.poll(async () => Math.abs((await translationY()) + 1)).toBeLessThan(0.01);
-  const stickerOrigin = await origin();
-  expect(stickerOrigin.x).toBeCloseTo(stickerOrigin.width, 1);
-  expect(stickerOrigin.y).toBeCloseTo(stickerOrigin.height / 2, 1);
-  expect(
-    await note.evaluate((element) => {
-      const rect = element.getBoundingClientRect();
-      const bar = element.parentElement!.getBoundingClientRect();
-      return (
-        rect.top < bar.top - 1 ||
-        rect.bottom > bar.bottom + 1 ||
-        rect.left < bar.left - 1 ||
-        rect.right > bar.right + 1
-      );
-    }),
-  ).toBe(false);
+  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.05);
 
   await page.mouse.move(0, 0);
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
-  await card.locator('h3 a').focus();
-  await expect.poll(async () => Math.abs((await angle()) + 2)).toBeLessThan(0.01);
-  await card.locator('h3 a').evaluate((element) => element.blur());
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
+  await expect.poll(async () => Math.abs((await angle()) - 0.6)).toBeLessThan(0.15);
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await card.hover();
-  await expect(note).toHaveCSS('transform', 'none');
+  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Reduce motion' }).click();
-  await card.hover();
-  await expect(note).toHaveCSS('transform', 'none');
+  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
 });
 
-test('preview sticker stays contained at narrow widths and 200% text', async ({ page }) => {
+test('project card spec strips stay contained at 320px and 200% text', async ({ page }) => {
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
     await page.evaluate(() => document.fonts.ready);
-    for (const scale of [100, 200]) {
-      if (scale === 200) {
-        await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
-      }
-      const card = page.locator('#project-chronos-dsp');
-      const note = card.locator('.project-card__preview-note');
-      await card.scrollIntoViewIfNeeded();
-      await card.locator('h3 a').focus();
-      await expect
-        .poll(() =>
-          note.evaluate((element) => {
-            const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
-            return Math.abs((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI + 2);
-          }),
-        )
-        .toBeLessThan(0.01);
-      expect(
-        await note.evaluate((element) => {
-          const rect = element.getBoundingClientRect();
-          const bar = element.parentElement!.getBoundingClientRect();
-          return (
-            rect.top < bar.top - 1 ||
-            rect.bottom > bar.bottom + 1 ||
-            rect.left < bar.left - 1 ||
-            rect.right > bar.right + 1
-          );
-        }),
-      ).toBe(false);
-      await card.locator('h3 a').evaluate((element) => element.blur());
-    }
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+    const card = page.locator('#project-chronos-dsp');
+    const strip = card.locator('.project-card__spec-strip');
+    await expect(strip).toBeVisible();
+    expect(
+      await strip.evaluate((el) => {
+        const cardRect = el.closest('.project-card')!.getBoundingClientRect();
+        const rect = el.getBoundingClientRect();
+        return rect.left >= cardRect.left - 1 && rect.right <= cardRect.right + 1;
+      }),
+    ).toBe(true);
   }
 });
 
@@ -155,25 +102,36 @@ test('identity mark rotates on hover and keyboard focus', async ({ page }, testI
   await expect(mark).toHaveCSS('transform', 'none');
 });
 
-test('navigation links match hover color on keyboard focus', async ({ page }, testInfo) => {
+test('header clip-path overlay, mobile nav, and command console work via keyboard', async ({
+  page,
+}, testInfo) => {
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const route of ['/', '/work/']) {
     await page.goto(route);
-    const link = page.locator('.desktop-nav a').first();
-    const restingColor = route === '/' ? 'rgba(0, 0, 0, 0)' : 'rgb(29, 30, 25)';
-    await expect(link).toHaveCSS('background-color', restingColor);
+    const link = page.locator('.desktop-nav .nav-list--base a').first();
+    const overlay = page.locator('.desktop-nav .nav-list--overlay');
+    if (route === '/work/') {
+      await expect(link).toHaveAttribute('aria-current', 'page');
+      await expect
+        .poll(() => overlay.evaluate((el) => el.style.getPropertyValue('--clip-right')))
+        .not.toBe('100%');
+    }
     await link.hover();
-    await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
-    await page.mouse.move(0, 0);
-    await expect(link).toHaveCSS('background-color', restingColor);
     await page.getByRole('link', { name: 'Skip to content' }).focus();
     for (let step = 0; step < 2; step += 1) await page.keyboard.press(tabKey);
     await expect(link).toBeFocused();
-    await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
     await expect(link).toHaveCSS('outline-width', '3px');
-    if (route === '/work/') await expect(link).toHaveAttribute('aria-current', 'page');
   }
+
+  await page.locator('.cmd-trigger[data-open-cmd]').click();
+  const cmdDialog = page.locator('#cmd-console');
+  await expect(cmdDialog).toBeVisible();
+  await expect(page.locator('#cmd-console-input')).toBeFocused();
+  await page.locator('#cmd-console-input').fill('chronos-dsp');
+  await expect(page.locator('[data-cmd-list] li:not([hidden])')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(cmdDialog).toBeHidden();
 
   await page.setViewportSize({ width: 390, height: 844 });
   for (const route of ['/', '/work/']) {
@@ -198,16 +156,25 @@ test('navigation links match hover color on keyboard focus', async ({ page }, te
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  await expect(page.locator('.desktop-nav a').first()).toHaveCSS('transition-duration', '0s');
+  await expect(page.locator('.desktop-nav .nav-list--base a').first()).toHaveCSS(
+    'transition-duration',
+    '0s',
+  );
   await expect(page.locator('.mobile-nav a').first()).toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.getByRole('button', { name: 'Reduce motion' }).click();
-  await expect(page.locator('.desktop-nav a').first()).toHaveCSS('transition-duration', '0s');
+  await expect(page.locator('.desktop-nav .nav-list--base a').first()).toHaveCSS(
+    'transition-duration',
+    '0s',
+  );
   await expect(page.locator('.mobile-nav a').first()).toHaveCSS('transition-duration', '0s');
 });
 
-test('quiet and footer links match hover accent on keyboard focus', async ({ page }, testInfo) => {
+test('quiet and closing-instrument controls stay crisp and compact under focus', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   const quiet = page.locator('#project-chronos-dsp .quiet-link');
@@ -225,30 +192,32 @@ test('quiet and footer links match hover accent on keyboard focus', async ({ pag
   await expect(quiet).toHaveCSS('color', 'rgb(169, 52, 26)');
   await expect(quiet).toHaveCSS('outline-width', '3px');
 
-  const footer = page.locator('.site-footer__links a').first();
-  const footerPrevious = page.locator('.site-footer__top > a');
-  await expect(footer).toHaveCSS('color', 'rgb(199, 201, 188)');
-  await footer.hover();
-  await expect(footer).toHaveCSS('color', 'rgb(223, 255, 104)');
+  const closing = page.locator('.closing-instrument');
+  const closingHeight = await closing.evaluate((el) => el.getBoundingClientRect().height);
+  expect(closingHeight).toBeLessThanOrEqual(480);
+  await expect(page.locator('[data-ist-clock]')).toContainText('IST');
+
+  const matrixLink = page.locator('.closing-matrix__cell').first();
+  const copyEmailBtn = page.getByRole('button', { name: 'Copy email' });
+  await expect(matrixLink).toHaveCSS('color', 'rgb(246, 242, 231)');
+  await matrixLink.hover();
+  await expect(matrixLink).toHaveCSS('color', 'rgb(223, 255, 104)');
   await page.mouse.move(0, 0);
-  await expect(footer).toHaveCSS('color', 'rgb(199, 201, 188)');
-  await footerPrevious.focus();
+  await expect(matrixLink).toHaveCSS('color', 'rgb(246, 242, 231)');
+  await copyEmailBtn.focus();
   await page.keyboard.press(tabKey);
-  await expect(footer).toBeFocused();
-  await expect(footer).toHaveCSS('color', 'rgb(223, 255, 104)');
-  await expect(footer).toHaveCSS('outline-width', '3px');
-  await expect(footer).toHaveCSS('outline-color', 'rgb(255, 133, 103)');
+  await expect(matrixLink).toBeFocused();
+  await expect(matrixLink).toHaveCSS('color', 'rgb(223, 255, 104)');
+  await expect(matrixLink).toHaveCSS('outline-width', '3px');
+  await expect(matrixLink).toHaveCSS('outline-color', 'rgb(255, 133, 103)');
 
   await expect(quiet).toHaveCSS('transition-duration', '0.16s');
-  await expect(footer).toHaveCSS('transition-duration', '0.16s');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await expect(quiet).toHaveCSS('transition-duration', '0s');
-  await expect(footer).toHaveCSS('transition-duration', '0s');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.getByRole('button', { name: 'Reduce motion' }).click();
   await expect(quiet).toHaveCSS('transition-duration', '0s');
-  await expect(footer).toHaveCSS('transition-duration', '0s');
 });
 
 test('project titles match hover color and underline on keyboard focus', async ({
@@ -256,7 +225,7 @@ test('project titles match hover color and underline on keyboard focus', async (
 }, testInfo) => {
   await page.goto('/');
   const title = page.locator('#project-chronos-dsp h3 a');
-  const previous = page.locator('.playground-comparison a').last();
+  const previous = page.locator('.home-ledger a').last();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await expect(title).toHaveCSS('color', 'rgb(29, 30, 25)');
   await expect(title).toHaveCSS('text-decoration-line', 'none');
@@ -324,38 +293,36 @@ test('next-project links match hover coral on keyboard focus', async ({ page }, 
   await expect(link).toHaveCSS('transition-duration', '0s');
 });
 
-test('featured comparison links match hover yellow on keyboard focus', async ({
+test('home ledger links highlight ink-on-lime on hover and keyboard focus', async ({
   page,
 }, testInfo) => {
   await page.goto('/');
-  const link = page.locator('.playground-comparison a').first();
-  const previous = page.getByRole('button', { name: /Reset/ });
+  const link = page.locator('.home-ledger a').first();
+  const previous = page.locator('.signal-toy__action-bar button').last();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
-  await expect(link).toHaveCSS('background-color', 'rgb(246, 242, 231)');
+  await expect(link).toHaveCSS('background-color', 'rgb(29, 30, 25)');
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
+  await expect(link).toHaveCSS('background-color', 'rgb(223, 255, 104)');
   await page.mouse.move(0, 0);
-  await expect(link).toHaveCSS('background-color', 'rgb(246, 242, 231)');
+  await expect(link).toHaveCSS('background-color', 'rgb(29, 30, 25)');
   await previous.focus();
   await page.keyboard.press(tabKey);
   await expect(link).toBeFocused();
-  await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
+  await expect(link).toHaveCSS('background-color', 'rgb(223, 255, 104)');
   await expect(link).toHaveCSS('outline-width', '3px');
-  await expect(link).toHaveCSS('position', 'relative');
-  await expect(link).toHaveCSS('z-index', '1');
   await link.evaluate((element) => element.blur());
-  await expect(link).toHaveCSS('background-color', 'rgb(246, 242, 231)');
-  await expect(link).toHaveCSS('transition-duration', '0.16s');
+  await expect(link).toHaveCSS('background-color', 'rgb(29, 30, 25)');
+  await expect(link).toHaveCSS('transition-duration', '0.16s, 0.16s');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await link.hover();
-  await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
+  await expect(link).toHaveCSS('background-color', 'rgb(223, 255, 104)');
   await expect(link).toHaveCSS('transition-duration', '0s');
   await page.mouse.move(0, 0);
   await previous.focus();
   await page.keyboard.press(tabKey);
   await expect(link).toBeFocused();
-  await expect(link).toHaveCSS('background-color', 'rgb(255, 220, 99)');
+  await expect(link).toHaveCSS('background-color', 'rgb(223, 255, 104)');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await page.getByRole('button', { name: 'Reduce motion' }).click();
@@ -365,11 +332,10 @@ test('featured comparison links match hover yellow on keyboard focus', async ({
 test('about threads match their hover detent on keyboard focus', async ({ page }, testInfo) => {
   await page.goto('/about/');
   const link = page.locator('.about-thread').first();
-  const skip = page.getByRole('link', { name: 'Skip to content' });
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   const focusThread = async () => {
-    await skip.focus();
-    for (let step = 0; step < 6; step += 1) await page.keyboard.press(tabKey);
+    await page.locator('.cmd-trigger').focus();
+    await page.keyboard.press(tabKey);
   };
   const transform = () =>
     link.evaluate((element) => {
@@ -472,10 +438,8 @@ test('back links nudge their arrow on hover and keyboard focus', async ({ page }
     await expect.poll(translation).toBeLessThan(-2.5);
     await page.mouse.move(0, 0);
     await expect.poll(translation).toBe(0);
-    await page.getByRole('link', { name: 'Skip to content' }).focus();
-    for (let step = 0; step < 6; step += 1) {
-      await page.keyboard.press(tabKey);
-    }
+    await page.locator('.cmd-trigger').focus();
+    await page.keyboard.press(tabKey);
     await expect(link).toBeFocused();
     await expect(link).toHaveCSS('outline-width', '3px');
     await expect.poll(translation).toBeLessThan(-2.5);
@@ -489,10 +453,8 @@ test('back links nudge their arrow on hover and keyboard focus', async ({ page }
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await link.hover();
   await expect(arrow).toHaveCSS('transform', 'none');
-  await page.getByRole('link', { name: 'Skip to content' }).focus();
-  for (let step = 0; step < 6; step += 1) {
-    await page.keyboard.press(tabKey);
-  }
+  await page.locator('.cmd-trigger').focus();
+  await page.keyboard.press(tabKey);
   await expect(link).toBeFocused();
   await expect(arrow).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
@@ -500,10 +462,8 @@ test('back links nudge their arrow on hover and keyboard focus', async ({ page }
   await link.hover();
   await expect(arrow).toHaveCSS('transform', 'none');
   await link.evaluate((element) => element.blur());
-  await page.getByRole('link', { name: 'Skip to content' }).focus();
-  for (let step = 0; step < 6; step += 1) {
-    await page.keyboard.press(tabKey);
-  }
+  await page.locator('.cmd-trigger').focus();
+  await page.keyboard.press(tabKey);
   await expect(link).toBeFocused();
   await expect(arrow).toHaveCSS('transform', 'none');
 });
@@ -618,9 +578,9 @@ test('primary pill settles into its shadow and presses flat', async ({ page }) =
   await page.mouse.move(bounds!.x + bounds!.width - 10, bounds!.y + bounds!.height / 2);
   await expect.poll(translation).toBeGreaterThan(8);
   await page.mouse.down();
-  await expect.poll(press).toBe('4px');
-  await expect.poll(translation).toBeGreaterThan(10);
-  await expect(button).toHaveCSS('box-shadow', 'none');
+  await expect.poll(press).toBe('3px');
+  await expect.poll(translation).toBeGreaterThan(9);
+  await expect(button).toHaveCSS('box-shadow', 'rgb(29, 30, 25) 1px 1px 0px 0px');
   await expect(button).toHaveCSS('transition-duration', '0.07s');
   await page.mouse.up();
   await expect.poll(press).toBe('2px');
@@ -755,16 +715,14 @@ test('signal toy supports keyboard movement and reversible motion', async ({ pag
 
   const toggle = page.getByRole('button', { name: 'Reduce motion' });
   await toggle.click();
-  const enableMotion = page.getByRole('button', { name: 'Enable motion' });
-  await expect(enableMotion).toBeVisible();
-  await expect(enableMotion).not.toHaveAttribute('aria-pressed');
-  await expect(enableMotion).toHaveCSS('color', 'rgb(223, 255, 104)');
-  await expect(enableMotion).toHaveCSS('border-bottom-color', 'rgb(223, 255, 104)');
-  await enableMotion.click();
-  await expect(toggle).toBeVisible();
-  await expect(toggle).not.toHaveAttribute('aria-pressed');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(toggle).toHaveCSS('color', 'rgb(223, 255, 104)');
+  await expect(toggle).toHaveCSS('border-bottom-color', 'rgb(255, 133, 103)');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.evaluate((element) => element.blur());
+  await page.mouse.move(0, 0);
   await expect(toggle).toHaveCSS('color', 'rgb(199, 201, 188)');
-  await expect(toggle).toHaveCSS('border-bottom-color', 'rgb(199, 201, 188)');
 });
 
 test('signal toy exposes native 2D controls and keeps pointer handles separate', async ({
@@ -983,7 +941,7 @@ test('signal toy readouts tick after input and respect reduced motion', async ({
   await expect(direct).not.toHaveClass(/is-ticking/);
   await expect(direct).toHaveCSS('animation-name', 'none');
   await expect.poll(activeTicks).toBe(0);
-  await page.getByRole('button', { name: 'Enable motion' }).click();
+  await page.getByRole('button', { name: 'Reduce motion' }).click();
   await nextFrame();
   await expect(direct).not.toHaveClass(/is-ticking/);
   await expect(direct).toHaveCSS('animation-name', 'none');
@@ -1068,7 +1026,7 @@ test('signal toy pulse respects OS and manual reduced motion', async ({ page }) 
   await expect(toy).toHaveAttribute('data-pulse', 'static');
   await expect(page.locator('[data-signal-pulse="direct"]')).toHaveCSS('display', 'none');
 
-  await page.getByRole('button', { name: 'Enable motion' }).click();
+  await page.getByRole('button', { name: 'Reduce motion' }).click();
   await pulseButton.click();
   await expect(toy).toHaveAttribute('data-pulse', 'running');
   await expect(page.locator('[data-signal-pulse="direct"]')).toHaveClass(/is-active/);
@@ -1145,7 +1103,7 @@ test('signal toy pulse cancels on resize and motion changes and restarts cleanly
   await page.getByRole('button', { name: 'Reduce motion' }).click();
   await expect(toy).toHaveAttribute('data-pulse', 'idle');
   await expect(status).toHaveText('Pulse stopped because motion is reduced.');
-  await page.getByRole('button', { name: 'Enable motion' }).click();
+  await page.getByRole('button', { name: 'Reduce motion' }).click();
   await pulseButton.click();
   await expect(toy).toHaveAttribute('data-pulse', 'running');
 });
@@ -1453,36 +1411,24 @@ test('project diagram stages do not leave empty space below captions', async ({ 
   }
 });
 
-test('project preview notes do not cover diagram captions', async ({ page }) => {
-  for (const width of [768, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/work/']) {
-      await page.goto(route);
-      await page.evaluate(() => document.fonts.ready);
-      const overlaps = await page.locator('.project-card').evaluateAll((cards) =>
-        cards.flatMap((card) => {
-          const note = card.querySelector('.project-card__preview-note');
-          if (!note) return [];
-          const noteRect = note.getBoundingClientRect();
-          return [
-            ...card.querySelectorAll('.project-visual__caption-text, .project-visual__evidence'),
-          ]
-            .map((element) => {
-              const rect = element.getBoundingClientRect();
-              const width = Math.max(
-                0,
-                Math.min(noteRect.right, rect.right) - Math.max(noteRect.left, rect.left),
-              );
-              const height = Math.max(
-                0,
-                Math.min(noteRect.bottom, rect.bottom) - Math.max(noteRect.top, rect.top),
-              );
-              return width * height;
-            })
-            .filter((area) => area > 16);
-        }),
-      );
-      expect(overlaps, `${route} at ${width}px`).toEqual([]);
-    }
-  }
+test('signal toy RF presets and TraceInspector anomaly presets update telemetry and URL stage', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.locator('[data-toy-preset="null"]').click();
+  await expect(page.locator('[data-toy-preset="null"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-toy-delta]')).toContainText('Δτ');
+  await expect(page.locator('[data-toy-gain]')).toContainText('RX');
+  await expect(page.locator('[data-toy-scope]')).toBeVisible();
+
+  await page.goto('/work/chronos-dsp/');
+  const inspector = page.locator('.trace-inspector__root');
+  await inspector.scrollIntoViewIfNeeded();
+  const cfoBtn = page.getByRole('button', { name: 'CFO Drift' });
+  await expect(cfoBtn).toBeEnabled();
+  await cfoBtn.click();
+  await expect(cfoBtn).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/\?stage=1/);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await expect(page).toHaveURL(/\?stage=2/);
 });

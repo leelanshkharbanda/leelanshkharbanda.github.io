@@ -1,0 +1,210 @@
+import { gsap } from 'gsap';
+import { Flip } from 'gsap/Flip';
+import { attachClipPill } from './header-nav';
+import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
+import type { WorkCategory } from './site-actions';
+
+gsap.registerPlugin(Flip);
+
+registerRouteLifecycle((signal) => {
+  const grid = document.querySelector<HTMLElement>('[data-work-grid]');
+  const toolbar = document.querySelector<HTMLElement>('[data-work-toolbar]');
+  if (!grid || !toolbar) return;
+
+  const filterButtons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-work-filter]')];
+  const viewButtons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
+  const items = [...grid.querySelectorAll<HTMLElement>('[data-work-item]')];
+  const featuredHeading = grid.querySelector<HTMLElement>('[data-work-section-heading="featured"]');
+  const archiveHeading = grid.querySelector<HTMLElement>('[data-work-section-heading="archive"]');
+  const featuredList = grid.querySelector<HTMLElement>('[data-featured-list]');
+  const archiveList = grid.querySelector<HTMLElement>('[data-archive-list]');
+  const status = document.querySelector<HTMLElement>('[data-work-status]');
+
+  const filterWrap = toolbar.querySelector<HTMLElement>('[data-filter-wrap]');
+  const filterOverlay = toolbar.querySelector<HTMLElement>('[data-filter-overlay]');
+
+  let activeCategory: WorkCategory = 'all';
+  let activeView: 'cards' | 'index' = 'cards';
+  let activeFlip: gsap.core.Timeline | null = null;
+
+  const syncRowTabindex = () => {
+    const isIndex = activeView === 'index';
+    for (const item of items) {
+      const row = item.querySelector<HTMLAnchorElement>('.work-item__row');
+      const cardLinks = item.querySelectorAll<HTMLElement>(
+        '.work-item__card a, .work-item__card button, .work-item__card summary',
+      );
+      if (row) row.tabIndex = isIndex && !item.classList.contains('is-hidden') ? 0 : -1;
+      for (const el of cardLinks) {
+        if (isIndex) el.setAttribute('tabindex', '-1');
+        else el.removeAttribute('tabindex');
+      }
+    }
+  };
+
+  const applyDOMState = (nextCategory: WorkCategory, nextView: 'cards' | 'index') => {
+    activeCategory = nextCategory;
+    activeView = nextView;
+    grid.dataset.view = nextView;
+
+    let featuredVisible = 0;
+    let archiveVisible = 0;
+
+    for (const item of items) {
+      const matches = nextCategory === 'all' || item.dataset.category === nextCategory;
+      item.classList.toggle('is-hidden', !matches);
+      if (matches) {
+        if (featuredList?.contains(item)) featuredVisible += 1;
+        if (archiveList?.contains(item)) archiveVisible += 1;
+      }
+    }
+
+    if (featuredHeading) {
+      featuredHeading.hidden = nextView === 'index' || featuredVisible === 0;
+    }
+    if (archiveHeading) {
+      archiveHeading.hidden = nextView === 'index' || archiveVisible === 0;
+    }
+    if (featuredList) featuredList.classList.toggle('is-empty', featuredVisible === 0);
+    if (archiveList) archiveList.classList.toggle('is-empty', archiveVisible === 0);
+
+    for (const btn of filterButtons) {
+      btn.setAttribute('aria-pressed', btn.dataset.workFilter === nextCategory ? 'true' : 'false');
+    }
+    for (const btn of viewButtons) {
+      btn.setAttribute('aria-pressed', btn.dataset.viewBtn === nextView ? 'true' : 'false');
+    }
+
+    syncRowTabindex();
+
+    if (status) {
+      const visibleCount = featuredVisible + archiveVisible;
+      status.textContent = `Showing ${visibleCount} project${visibleCount === 1 ? '' : 's'} in ${nextView} view.`;
+    }
+  };
+
+  const transitionTo = (nextCategory: WorkCategory, nextView: 'cards' | 'index') => {
+    if (nextCategory === activeCategory && nextView === activeView) return;
+
+    if (activeFlip) {
+      activeFlip.kill();
+      activeFlip = null;
+    }
+
+    if (isMotionReduced()) {
+      applyDOMState(nextCategory, nextView);
+      grid.style.minHeight = '';
+      return;
+    }
+
+    grid.style.minHeight = `${grid.offsetHeight}px`;
+    const state = Flip.getState(items, { props: 'opacity' });
+    applyDOMState(nextCategory, nextView);
+
+    activeFlip = Flip.from(state, {
+      targets: items,
+      duration: 0.42,
+      ease: 'power3.out',
+      absolute: '.work-item',
+      absoluteOnLeave: true,
+      nested: true,
+      stagger: 0.02,
+      onEnter: (elements) =>
+        gsap.fromTo(
+          elements,
+          { opacity: 0, scale: 0.97 },
+          {
+            opacity: 1,
+            scale: 1,
+            duration: 0.28,
+            ease: 'power2.out',
+            clearProps: 'transform,opacity',
+          },
+        ),
+      onLeave: (elements) =>
+        gsap.to(elements, { opacity: 0, scale: 0.97, duration: 0.2, ease: 'power2.in' }),
+      onComplete: () => {
+        grid.style.minHeight = '';
+        activeFlip = null;
+      },
+    });
+  };
+
+  let stopFilterClip: (() => void) | undefined;
+  if (filterWrap && filterOverlay) {
+    stopFilterClip = attachClipPill(
+      filterWrap,
+      filterOverlay,
+      filterButtons,
+      signal,
+      () =>
+        filterButtons.find((btn) => btn.getAttribute('aria-pressed') === 'true') ??
+        filterButtons[0] ??
+        null,
+    );
+  }
+
+  for (const btn of filterButtons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const nextCat = (btn.dataset.workFilter ?? 'all') as WorkCategory;
+        transitionTo(nextCat, activeView);
+        const url = new URL(window.location.href);
+        if (nextCat === 'all') url.searchParams.delete('category');
+        else url.searchParams.set('category', nextCat);
+        window.history.replaceState(window.history.state, '', url);
+      },
+      { signal },
+    );
+  }
+
+  for (const btn of viewButtons) {
+    btn.addEventListener(
+      'click',
+      () => {
+        const nextView = (btn.dataset.viewBtn ?? 'cards') as 'cards' | 'index';
+        transitionTo(activeCategory, nextView);
+      },
+      { signal },
+    );
+  }
+
+  window.addEventListener(
+    'work:filter',
+    (event) => {
+      const cat = (event as CustomEvent<{ category?: WorkCategory }>).detail?.category ?? 'all';
+      transitionTo(cat, activeView);
+    },
+    { signal },
+  );
+
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (
+        event.key === '/' &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.altKey &&
+        !(document.activeElement instanceof HTMLInputElement) &&
+        !(document.activeElement instanceof HTMLTextAreaElement)
+      ) {
+        event.preventDefault();
+        toolbar.querySelector<HTMLButtonElement>('[data-open-cmd]')?.click();
+      }
+    },
+    { signal },
+  );
+
+  const param = new URLSearchParams(window.location.search).get('category');
+  const initialCategory: WorkCategory =
+    param === 'vlsi' || param === 'dsp' || param === 'systems' ? param : 'all';
+  applyDOMState(initialCategory, 'cards');
+
+  return () => {
+    activeFlip?.kill();
+    grid.style.minHeight = '';
+    stopFilterClip?.();
+  };
+});

@@ -46,7 +46,7 @@ const { arrowId } = Astro.props;
       { x: 408, datum: '03', label: 'SUBSETS', detail: '715 candidates' },
       { x: 592, datum: '04', label: 'FIXED SET', detail: 'training-picked' },
       { x: 776, datum: '05', label: 'HELD OUT', detail: 'whole binaries' },
-    ].map((row) => (
+    ].map((row, idx) => (
       <g
         class={`project-visual__ledger-row${
           row.datum === '03' || row.datum === '04'
@@ -55,6 +55,18 @@ const { arrowId } = Astro.props;
               ? ' counter-ledger__evaluation-step'
               : ''
         }`}
+        data-hnode={`n${idx + 1}`}
+        data-deps={
+          idx === 0
+            ? 'n1 n2'
+            : idx === 1
+              ? 'n1 n2 n3'
+              : idx === 2
+                ? 'n2 n3 n4'
+                : idx === 3
+                  ? 'n3 n4 n5'
+                  : 'n4 n5 n6'
+        }
       >
         <rect
           class="project-visual__stage-box"
@@ -84,6 +96,8 @@ const { arrowId } = Astro.props;
       data-connector="traces-budget"
       data-from="step-01"
       data-to="step-02"
+      data-edge
+      data-deps="n1 n2"
     />
     <path
       class="project-visual__connector"
@@ -92,6 +106,8 @@ const { arrowId } = Astro.props;
       data-connector="budget-subsets"
       data-from="step-02"
       data-to="step-03"
+      data-edge
+      data-deps="n2 n3"
     />
     <path
       class="project-visual__connector"
@@ -100,6 +116,8 @@ const { arrowId } = Astro.props;
       data-connector="subsets-fixed"
       data-from="step-03"
       data-to="step-04"
+      data-edge
+      data-deps="n3 n4"
     />
     <path
       class="project-visual__connector"
@@ -108,6 +126,8 @@ const { arrowId } = Astro.props;
       data-connector="fixed-heldout"
       data-from="step-04"
       data-to="step-05"
+      data-edge
+      data-deps="n4 n5"
     />
 
     <rect
@@ -139,6 +159,8 @@ const { arrowId } = Astro.props;
       data-connector="fixed-selection"
       data-from="step-04"
       data-to="selection"
+      data-edge
+      data-deps="n4"
     />
     <path
       class="project-visual__connector counter-ledger__result-link"
@@ -147,6 +169,8 @@ const { arrowId } = Astro.props;
       data-connector="heldout-result"
       data-from="step-05"
       data-to="negative"
+      data-edge
+      data-deps="n5 n6"
     />
 
     <rect
@@ -155,6 +179,8 @@ const { arrowId } = Astro.props;
       y="240"
       width="420"
       data-node="negative"
+      data-hnode="n6"
+      data-deps="n5 n6"
       height="126"
       rx="2"
     />

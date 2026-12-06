@@ -73,11 +73,13 @@ const compactDecisionTargets = decisionTargets(compactPlotSize);
     >
       FIXED SEED / 32 SYMBOLS
     </text>
-    {plots.map((plot) => (
+    {plots.map((plot, idx) => (
       <g
         class="project-visual__plot"
         data-stage={plot.id}
         data-node={plot.id}
+        data-hnode={`n${idx + 1}`}
+        data-deps={idx === 0 ? 'n1 n2' : idx === 1 ? 'n1 n2 n3' : 'n2 n3'}
         transform={`translate(${plot.x} 76)`}
       >
         <text class="project-visual__eyebrow project-visual__constellation-heading" x="0" y="-34">
@@ -138,6 +140,8 @@ const compactDecisionTargets = decisionTargets(compactPlotSize);
       data-connector="source-channel"
       data-from="source"
       data-to="channel"
+      data-edge
+      data-deps="n1 n2"
     />
     <path
       class="project-visual__connector"
@@ -146,6 +150,8 @@ const compactDecisionTargets = decisionTargets(compactPlotSize);
       data-connector="channel-receiver"
       data-from="channel"
       data-to="receiver"
+      data-edge
+      data-deps="n2 n3"
     />
   </g>
   <g data-layout="compact">
