@@ -1,7 +1,7 @@
 import { isMotionReduced, syncMotionAttributes } from './motion-lifecycle';
 
-const FRAME_BUDGET_MS = 1000 / 30;
 const FLOW_SIZE = 128;
+const BASE_FRAME_BUDGET_MS = 1000 / 60;
 
 const VERTEX_SRC = `#version 300 es
 precision highp float;
@@ -25,20 +25,40 @@ uniform float uFalloff;
 uniform float uDissipation;
 
 void main() {
-  vec4 prev = texture(uPrevFlow, vUv);
-  vec2 vel = (prev.rg - 0.5) * 2.0 * uDissipation;
-  float energy = prev.b * uDissipation;
+  vec2 texel = vec2(1.0 / 128.0);
+  vec4 center = texture(uPrevFlow, vUv);
+  vec2 prevVel = (center.rg - 0.5) * 2.0;
+
+  // Semi-Lagrangian back-trace advection + soft 4-tap diffusion for liquid wakes
+  vec2 advectUv = clamp(
+    vUv - prevVel * vec2(0.0044 / max(uAspect, 0.5), 0.0044),
+    texel,
+    1.0 - texel
+  );
+  vec4 advected = texture(uPrevFlow, advectUv);
+  vec4 diffused = (
+    advected * 4.0 +
+    texture(uPrevFlow, advectUv + vec2(texel.x, 0.0)) +
+    texture(uPrevFlow, advectUv - vec2(texel.x, 0.0)) +
+    texture(uPrevFlow, advectUv + vec2(0.0, texel.y)) +
+    texture(uPrevFlow, advectUv - vec2(0.0, texel.y))
+  ) / 8.0;
+
+  vec2 vel = (diffused.rg - 0.5) * 2.0 * uDissipation;
+  float energy = diffused.b * uDissipation;
 
   vec2 diff = vUv - uPointer;
   diff.x *= uAspect;
-  float stamp = smoothstep(uFalloff, 0.0, length(diff));
+  float distSq = dot(diff, diff);
+  float sigmaSq = max(uFalloff * uFalloff, 0.0001);
+  float stamp = exp(-distSq / sigmaSq);
   float speed = clamp(length(uVelocity), 0.0, 1.0);
 
-  vel = clamp(vel + uVelocity * stamp * 0.65, -1.0, 1.0);
-  energy = clamp(energy + stamp * (0.28 + speed * 0.72), 0.0, 1.0);
+  vel = clamp(vel + uVelocity * stamp * 0.52, -1.0, 1.0);
+  energy = clamp(energy + stamp * (0.14 + speed * 0.62), 0.0, 1.0);
 
-  if (length(vel) < 0.012) vel = vec2(0.0);
-  if (energy < 0.008) energy = 0.0;
+  if (length(vel) < 0.005) vel = vec2(0.0);
+  if (energy < 0.004) energy = 0.0;
   fragColor = vec4(vel * 0.5 + 0.5, energy, 1.0);
 }`;
 
@@ -55,6 +75,7 @@ uniform float uCellSize;
 uniform vec3 uPaper;
 uniform vec3 uInk;
 uniform vec3 uTeal;
+uniform vec3 uSignal;
 
 const int BAYER8[64] = int[64](
    0, 32,  8, 40,  2, 34, 10, 42,
@@ -71,44 +92,77 @@ float bayerThreshold(ivec2 cell) {
   return (float(BAYER8[(cell.y & 7) * 8 + (cell.x & 7)]) + 0.5) / 64.0;
 }
 
+vec2 fluidWarp(vec2 p, float t) {
+  float a = sin(p.x * 2.6 + t * 0.44) * cos(p.y * 2.2 - t * 0.34);
+  float b = cos(p.x * 2.0 - p.y * 2.8 + t * 0.30);
+  float c = sin(p.x * 4.4 + p.y * 3.6 - t * 0.50) * 0.42;
+  return vec2(a + c, b - c * 0.78);
+}
+
 void main() {
-  float pitch = max(1.0, round(uCellSize * uDpr));
+  float pitch = max(4.0, round(uCellSize * uDpr));
   ivec2 cell = ivec2(floor(gl_FragCoord.xy / pitch));
+  vec2 cellLocal = fract(gl_FragCoord.xy / pitch) - 0.5;
   vec2 cellUv = (vec2(cell) + 0.5) * pitch / uResolution;
 
   float aspect = uResolution.x / max(uResolution.y, 1.0);
-  vec2 p = vec2((cellUv.x - 0.5) * aspect, cellUv.y - 0.5);
-
   vec3 flowSample = texture(uFlow, cellUv).rgb;
   vec2 flowVel = (flowSample.rg - 0.5) * 2.0;
   float wake = flowSample.b;
 
-  vec2 q = p - flowVel * 0.055;
-  float scrollPhase = uScroll * 1.15;
-  vec2 s1 = vec2(-0.52 * aspect * 0.6,  0.24);
-  vec2 s2 = vec2( 0.48 * aspect * 0.6, -0.20);
+  // Fluidly warped concentric sonar rings fused with gentle dual-source interference
+  vec2 p = vec2((cellUv.x - 0.52) * aspect, cellUv.y - 0.50) - flowVel * 0.11;
+  vec2 warpedP = p + fluidWarp(p, uTime) * 0.068;
+  float r = length(warpedP);
 
-  float wave1 = cos(length(q - s1) * 26.0 - uTime * 0.85 + scrollPhase);
-  float wave2 = cos(length(q - s2) * 22.0 + uTime * 0.70 - scrollPhase * 0.6 + 1.1);
-  float carrier = cos((q.x * 11.0 + q.y * 8.0) - uTime * 0.35);
-  float field = smoothstep(0.15, 0.98, abs((wave1 + wave2) * 0.5) * 0.78 + carrier * 0.22);
+  float scrollPhase = uScroll * 2.4;
+  float sonarRings = 0.5 + 0.5 * cos(r * 16.5 - uTime * 0.85 + scrollPhase);
+  float sonarSwell = 0.5 + 0.5 * cos(r * 7.8 - uTime * 0.42 + scrollPhase * 0.5 + 1.0);
+  float carrier = 0.5 + 0.5 * cos((warpedP.x * 10.0 + warpedP.y * 7.5) - uTime * 0.28);
 
-  float edgeX = smoothstep(0.28, 0.82, abs(cellUv.x - 0.5) * 2.0);
-  float edgeY = smoothstep(0.30, 0.90, abs(cellUv.y - 0.5) * 2.0);
-  float marginWeight = mix(0.08, 1.0, max(edgeX * 0.92, edgeY * 0.6));
-  float textSafe = smoothstep(0.10, 0.42, abs(cellUv.x - 0.28) * 1.35 + abs(cellUv.y - 0.48) * 0.45);
-  marginWeight *= mix(0.22, 1.0, textSafe);
+  float wave = smoothstep(0.16, 0.96, sonarRings * 0.64 + sonarSwell * 0.24 + carrier * 0.12);
+  float coreAperture = smoothstep(0.032, 0.11, r);
+  float outerEnvelope = 1.0 - smoothstep(0.58, 1.40, r) * 0.26;
+  float ripple = wake * (0.55 + 0.28 * sin(wake * 11.0 - uTime * 3.0));
+  float sonarField = clamp(wave * coreAperture * outerEnvelope + ripple, 0.0, 1.0);
 
-  float density = clamp(field * 0.125 * marginWeight + wake * (0.06 + field * 0.085), 0.0, 0.22);
-  bool isDot = density > bayerThreshold(cell);
-  float tealSignal = clamp(wake * 1.15 + smoothstep(0.78, 1.0, field) * 0.35, 0.0, 1.0);
-  bool isTeal = isDot && (tealSignal > bayerThreshold(cell + ivec2(3, 5)));
+  // Editorial framing: generous margins + quiet zone behind left hero typography
+  float edgeX = smoothstep(0.22, 0.80, abs(cellUv.x - 0.5) * 2.0);
+  float edgeY = smoothstep(0.26, 0.88, abs(cellUv.y - 0.5) * 2.0);
+  float marginWeight = mix(0.16, 1.0, max(edgeX * 0.92, edgeY * 0.62));
+  float copyDist = length(vec2((cellUv.x - 0.22) * 1.25, (cellUv.y - 0.46) * 1.15));
+  float heroQuiet = mix(0.18, 1.0, smoothstep(0.15, 0.36, copyDist));
 
-  vec3 color = uPaper;
-  if (isDot) {
-    color = isTeal ? mix(uPaper, uTeal, 0.72) : mix(uPaper, uInk, 0.48);
+  // Hybrid Bayer ordered dithering + circular halftone sonar dots
+  float energy = clamp(
+    sonarField * mix(0.24, 0.88, marginWeight) * heroQuiet + wake * 0.40 * mix(0.45, 1.0, heroQuiet),
+    0.0,
+    0.95
+  );
+  float threshold = bayerThreshold(cell);
+  float ditherDensity = clamp(energy * 0.72, 0.0, 0.95);
+  bool ditherHit = ditherDensity > threshold;
+
+  // Wave crests stay cohesive circular halftone dots; tails dissolve into 8x8 Bayer stipple
+  float crest = smoothstep(0.46, 0.92, energy);
+  float dotPresence = max(ditherHit ? 1.0 : 0.0, crest);
+  if (dotPresence < 0.05) {
+    fragColor = vec4(uPaper, 1.0);
+    return;
   }
-  fragColor = vec4(color, 1.0);
+
+  float radius = mix(0.27, 0.44, sqrt(energy));
+  float aa = 1.15 / pitch;
+  float dotMask = smoothstep(radius + aa, radius - aa, length(cellLocal)) * dotPresence;
+
+  // Portfolio-native palette: archival ink -> trace teal on crests -> terracotta signal on ripples
+  float tealMix = clamp(smoothstep(0.32, 0.84, sonarField) + wake * 0.45, 0.0, 1.0);
+  bool isTealCell = tealMix > bayerThreshold(cell + ivec2(3, 5));
+  vec3 baseColor = isTealCell ? mix(uInk, uTeal, 0.84) : mix(uInk, uTeal, 0.28);
+  vec3 dotColor = mix(baseColor, uSignal, smoothstep(0.26, 0.80, wake) * 0.62);
+
+  float inkAlpha = mix(0.28, 0.58, energy);
+  fragColor = vec4(mix(uPaper, dotColor, dotMask * inkAlpha), 1.0);
 }`;
 
 interface DitherFieldController {
@@ -211,6 +265,8 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
   const osReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   let rafId = 0;
   let lastDraw = 0;
+  let lastNow = 0;
+  let elapsedSec = 0;
   let inView = true;
   let gridW = 1;
   let gridH = 1;
@@ -233,34 +289,37 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
     canvas.dataset.ready = 'true';
   };
 
-  const renderFrame = (timeSec: number, updateFlow: boolean) => {
+  const renderFrame = (timeSec: number, dt: number, updateFlow: boolean) => {
     if (!ctx || !imgData) return;
-    if (updateFlow) {
-      ptrX += (tgtX - ptrX) * 0.1;
-      ptrY += (tgtY - ptrY) * 0.1;
+    if (updateFlow && dt > 0) {
+      const ease = 1 - Math.exp(-dt * 12);
+      ptrX += (tgtX - ptrX) * ease;
+      ptrY += (tgtY - ptrY) * ease;
     }
     const data = imgData.data;
-    const scrollPhase = window.scrollY * 0.0012;
+    const scrollPhase = window.scrollY * 0.0018;
     const aspect = gridW / Math.max(1, gridH);
     for (let y = 0; y < gridH; y += 1) {
       const uy = y / gridH;
       for (let x = 0; x < gridW; x += 1) {
         const ux = x / gridW;
-        const px = (ux - 0.5) * aspect;
-        const py = uy - 0.5;
-        const d1 = Math.hypot(px + 0.31 * aspect, py - 0.24);
-        const d2 = Math.hypot(px - 0.29 * aspect, py + 0.2);
-        const w1 = Math.cos(d1 * 26 - timeSec * 0.85 + scrollPhase);
-        const w2 = Math.cos(d2 * 22 + timeSec * 0.7 - scrollPhase * 0.6 + 1.1);
-        const field = Math.min(1, Math.max(0, (Math.abs((w1 + w2) * 0.5) - 0.15) / 0.83));
-        const edgeX = Math.min(1, Math.max(0, (Math.abs(ux - 0.5) * 2 - 0.3) / 0.55));
-        const edgeY = Math.min(1, Math.max(0, (Math.abs(uy - 0.5) * 2 - 0.32) / 0.62));
-        const safeDist = Math.abs(ux - 0.28) * 1.35 + Math.abs(uy - 0.48) * 0.45;
-        const textSafe = Math.min(1, Math.max(0, (safeDist - 0.1) / 0.32));
-        const margin =
-          (0.08 + 0.92 * Math.max(edgeX * 0.92, edgeY * 0.6)) * (0.22 + 0.78 * textSafe);
-        const wake = Math.max(0, 1 - Math.hypot((ux - ptrX) * aspect, uy - ptrY) / 0.16);
-        const density = Math.min(0.22, field * 0.125 * margin + wake * 0.06);
+        const sx = (ux - 0.52) * aspect;
+        const sy = uy - 0.5;
+        const warp =
+          0.045 * Math.sin(sx * 2.6 + timeSec * 0.44) * Math.cos(sy * 2.2 - timeSec * 0.34);
+        const r = Math.hypot(sx + warp, sy - warp * 0.8);
+        const rings = 0.5 + 0.5 * Math.cos(r * 16.5 - timeSec * 0.85 + scrollPhase);
+        const aperture = Math.min(1, Math.max(0, (r - 0.032) / 0.08));
+        const wake = Math.max(0, 1 - Math.hypot((ux - ptrX) * aspect, uy - ptrY) / 0.18);
+        const field = Math.min(1, Math.max(0, rings * aperture + wake * 0.5));
+
+        const edgeX = Math.min(1, Math.max(0, (Math.abs(ux - 0.5) * 2 - 0.22) / 0.58));
+        const edgeY = Math.min(1, Math.max(0, (Math.abs(uy - 0.5) * 2 - 0.26) / 0.62));
+        const copyDist = Math.hypot((ux - 0.22) * 1.25, (uy - 0.46) * 1.15);
+        const quiet = 0.18 + 0.82 * Math.min(1, Math.max(0, (copyDist - 0.15) / 0.21));
+        const margin = (0.16 + 0.84 * Math.max(edgeX * 0.92, edgeY * 0.62)) * quiet;
+
+        const density = Math.min(0.75, field * margin * 0.65 + wake * 0.32);
         const threshold = (BAYER4[(y & 3) * 4 + (x & 3)] + 0.5) / 16;
         const isDot = density > threshold;
         const idx = (y * gridW + x) * 4;
@@ -269,15 +328,20 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
           data[idx + 1] = 242;
           data[idx + 2] = 231;
           data[idx + 3] = 255;
-        } else if (wake > 0.35 || field > 0.84) {
+        } else if (wake > 0.36) {
+          data[idx] = 185;
+          data[idx + 1] = 92;
+          data[idx + 2] = 68;
+          data[idx + 3] = 255;
+        } else if (field > 0.58) {
           data[idx] = 63;
           data[idx + 1] = 132;
           data[idx + 2] = 121;
           data[idx + 3] = 255;
         } else {
-          data[idx] = 123;
-          data[idx + 1] = 122;
-          data[idx + 2] = 113;
+          data[idx] = 115;
+          data[idx + 1] = 114;
+          data[idx + 2] = 105;
           data[idx + 3] = 255;
         }
       }
@@ -290,9 +354,12 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
       sync();
       return;
     }
-    if (now - lastDraw >= FRAME_BUDGET_MS) {
+    if (now - lastDraw >= 1000 / 30) {
+      const dt = lastNow ? Math.min(0.05, (now - lastNow) * 0.001) : 1 / 30;
       lastDraw = now;
-      renderFrame(now * 0.001, true);
+      lastNow = now;
+      elapsedSec += dt;
+      renderFrame(elapsedSec, dt, true);
     }
     rafId = window.requestAnimationFrame(loop);
   };
@@ -303,11 +370,11 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
     document.documentElement.classList.toggle('has-dither-motion', allowed);
     window.cancelAnimationFrame(rafId);
     rafId = 0;
+    lastDraw = 0;
+    lastNow = 0;
+    renderFrame(elapsedSec, 0, false);
     if (allowed && !document.hidden && inView) {
-      lastDraw = 0;
       rafId = window.requestAnimationFrame(loop);
-    } else {
-      renderFrame(0, false);
     }
   };
 
@@ -396,13 +463,23 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
 
   let rafId = 0;
   let lastDraw = 0;
+  let lastNow = 0;
+  let frameBudgetMs = BASE_FRAME_BUDGET_MS;
+  let elapsedSec = 0;
   let inView = true;
   let dpr = 1;
+
+  // Smooth spring-damped pointer and scroll state for fluid motion
   let ptrX = -10;
   let ptrY = -10;
+  let tgtPtrX = -10;
+  let tgtPtrY = -10;
   let velX = 0;
   let velY = 0;
-  let scrollNorm = 0;
+  let hasMoved = false;
+
+  let scrollTarget = 0;
+  let scrollSmooth = 0;
 
   const initResources = (): boolean => {
     vao = gl.createVertexArray();
@@ -430,6 +507,7 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
       uPaper: gl.getUniformLocation(mainProgram, 'uPaper'),
       uInk: gl.getUniformLocation(mainProgram, 'uInk'),
       uTeal: gl.getUniformLocation(mainProgram, 'uTeal'),
+      uSignal: gl.getUniformLocation(mainProgram, 'uSignal'),
     };
     return true;
   };
@@ -439,7 +517,7 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   }
 
   const resize = () => {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const width = Math.max(1, Math.floor(window.innerWidth * dpr));
     const height = Math.max(1, Math.floor(window.innerHeight * dpr));
     if (canvas.width !== width || canvas.height !== height) {
@@ -452,14 +530,30 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   const canAnimate = () =>
     finePointer.matches && !isMotionReduced() && !isSaveDataActive() && !document.hidden && inView;
 
-  const renderFrame = (timeSec: number, updateFlow: boolean) => {
+  const renderFrame = (timeSec: number, dt: number, updateFlow: boolean) => {
     const readTarget = targets[ping];
     const writeTarget = targets[1 - ping];
     if (!vao || !flowProgram || !mainProgram || !readTarget || !writeTarget) return;
 
+    if (updateFlow && dt > 0) {
+      const ptrAlpha = 1 - Math.exp(-dt * 18);
+      if (hasMoved) {
+        const nextX = ptrX + (tgtPtrX - ptrX) * ptrAlpha;
+        const nextY = ptrY + (tgtPtrY - ptrY) * ptrAlpha;
+        velX = Math.max(-1, Math.min(1, ((nextX - ptrX) / Math.max(dt, 0.008)) * 0.24));
+        velY = Math.max(-1, Math.min(1, ((nextY - ptrY) / Math.max(dt, 0.008)) * 0.24));
+        ptrX = nextX;
+        ptrY = nextY;
+      }
+
+      const scrollAlpha = 1 - Math.exp(-dt * 10);
+      scrollSmooth += (scrollTarget - scrollSmooth) * scrollAlpha;
+    }
+
     gl.bindVertexArray(vao);
 
     if (updateFlow) {
+      const dissipation = Math.pow(0.962, Math.max(0.5, dt * 60));
       gl.bindFramebuffer(gl.FRAMEBUFFER, writeTarget.fbo);
       gl.viewport(0, 0, FLOW_SIZE, FLOW_SIZE);
       gl.useProgram(flowProgram);
@@ -469,12 +563,10 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
       gl.uniform2f(flowLocs.uPointer, ptrX, ptrY);
       gl.uniform2f(flowLocs.uVelocity, velX, velY);
       gl.uniform1f(flowLocs.uAspect, canvas.width / Math.max(1, canvas.height));
-      gl.uniform1f(flowLocs.uFalloff, 0.14);
-      gl.uniform1f(flowLocs.uDissipation, 0.93);
+      gl.uniform1f(flowLocs.uFalloff, 0.11);
+      gl.uniform1f(flowLocs.uDissipation, dissipation);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       ping = 1 - ping;
-      velX *= 0.6;
-      velY *= 0.6;
     }
 
     const activeFlow = targets[ping]!;
@@ -487,11 +579,12 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     gl.uniform2f(mainLocs.uResolution, canvas.width, canvas.height);
     gl.uniform1f(mainLocs.uDpr, dpr);
     gl.uniform1f(mainLocs.uTime, timeSec);
-    gl.uniform1f(mainLocs.uScroll, scrollNorm);
-    gl.uniform1f(mainLocs.uCellSize, window.innerWidth < 640 ? 3.5 : 3.0);
+    gl.uniform1f(mainLocs.uScroll, scrollSmooth);
+    gl.uniform1f(mainLocs.uCellSize, window.innerWidth < 640 ? 6.0 : 5.5);
     gl.uniform3f(mainLocs.uPaper, 0.9647, 0.949, 0.9059);
     gl.uniform3f(mainLocs.uInk, 0.1137, 0.1176, 0.098);
     gl.uniform3f(mainLocs.uTeal, 0.0667, 0.4196, 0.3765);
+    gl.uniform3f(mainLocs.uSignal, 0.6627, 0.2039, 0.102);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -500,9 +593,18 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
       sync();
       return;
     }
-    if (now - lastDraw >= FRAME_BUDGET_MS) {
+    if (now - lastDraw >= frameBudgetMs) {
+      const dt = lastNow ? Math.min(0.05, (now - lastNow) * 0.001) : 1 / 60;
       lastDraw = now;
-      renderFrame(now * 0.001, true);
+      lastNow = now;
+      elapsedSec += dt;
+      const t0 = performance.now();
+      renderFrame(elapsedSec, dt, true);
+      const drawMs = performance.now() - t0;
+      frameBudgetMs =
+        drawMs > 10
+          ? Math.min(100, Math.max(BASE_FRAME_BUDGET_MS, drawMs * 2.5))
+          : BASE_FRAME_BUDGET_MS;
     }
     rafId = window.requestAnimationFrame(loop);
   };
@@ -513,18 +615,17 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     document.documentElement.classList.toggle('has-dither-motion', allowed);
     window.cancelAnimationFrame(rafId);
     rafId = 0;
+    lastDraw = 0;
+    lastNow = 0;
+    frameBudgetMs = BASE_FRAME_BUDGET_MS;
+
+    renderFrame(elapsedSec, 0, false);
 
     if (allowed && !document.hidden && inView) {
-      lastDraw = 0;
       rafId = window.requestAnimationFrame(loop);
-    } else {
-      renderFrame(0.0, false);
     }
   };
 
-  let prevPtrX = -10;
-  let prevPtrY = -10;
-  let hasMoved = false;
   window.addEventListener(
     'pointermove',
     (e) => {
@@ -533,15 +634,11 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
       const ny = 1.0 - e.clientY / Math.max(1, window.innerHeight);
       if (!hasMoved) {
         hasMoved = true;
-        prevPtrX = nx;
-        prevPtrY = ny;
+        ptrX = nx;
+        ptrY = ny;
       }
-      velX = Math.max(-1, Math.min(1, (nx - prevPtrX) * 14));
-      velY = Math.max(-1, Math.min(1, (ny - prevPtrY) * 14));
-      prevPtrX = nx;
-      prevPtrY = ny;
-      ptrX = nx;
-      ptrY = ny;
+      tgtPtrX = nx;
+      tgtPtrY = ny;
     },
     { passive: true, signal: ac.signal },
   );
@@ -550,7 +647,7 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     'scroll',
     () => {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      scrollNorm = window.scrollY / maxScroll;
+      scrollTarget = window.scrollY / maxScroll;
     },
     { passive: true, signal: ac.signal },
   );
