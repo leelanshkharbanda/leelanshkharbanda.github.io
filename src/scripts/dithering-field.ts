@@ -76,6 +76,8 @@ uniform vec3 uPaper;
 uniform vec3 uInk;
 uniform vec3 uTeal;
 uniform vec3 uSignal;
+uniform vec4 uPulses[3];
+uniform float uPulseTone[3];
 
 const int BAYER8[64] = int[64](
    0, 32,  8, 40,  2, 34, 10, 42,
@@ -126,6 +128,23 @@ void main() {
   float ripple = wake * (0.55 + 0.28 * sin(wake * 11.0 - uTime * 3.0));
   float sonarField = clamp(wave * coreAperture * outerEnvelope + ripple, 0.0, 1.0);
 
+  // Traveling RF wavefronts emitted from the Channel Sketchpad artifact
+  float pulseWave = 0.0;
+  float pulseSignal = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec4 pl = uPulses[i];
+    if (pl.w > 0.005) {
+      vec2 dp = vec2((cellUv.x - pl.x) * aspect, cellUv.y - pl.y);
+      float dist = length(dp);
+      float band = dist - pl.z;
+      float env = exp(-(band * band) / 0.0075);
+      float ring = 0.58 + 0.42 * cos(band * 44.0);
+      float contrib = env * ring * pl.w;
+      pulseWave = max(pulseWave, contrib);
+      pulseSignal = max(pulseSignal, contrib * uPulseTone[i]);
+    }
+  }
+
   // Editorial framing: generous margins + quiet zone behind left hero typography
   float edgeX = smoothstep(0.22, 0.80, abs(cellUv.x - 0.5) * 2.0);
   float edgeY = smoothstep(0.26, 0.88, abs(cellUv.y - 0.5) * 2.0);
@@ -135,33 +154,35 @@ void main() {
 
   // Hybrid Bayer ordered dithering + circular halftone sonar dots
   float energy = clamp(
-    sonarField * mix(0.24, 0.88, marginWeight) * heroQuiet + wake * 0.40 * mix(0.45, 1.0, heroQuiet),
+    sonarField * mix(0.24, 0.88, marginWeight) * heroQuiet +
+      (wake * 0.40 + pulseWave * 0.72) * mix(0.45, 1.0, heroQuiet),
     0.0,
-    0.95
+    0.96
   );
   float threshold = bayerThreshold(cell);
-  float ditherDensity = clamp(energy * 0.72, 0.0, 0.95);
+  float ditherDensity = clamp(energy * 0.72, 0.0, 0.96);
   bool ditherHit = ditherDensity > threshold;
 
-  // Wave crests stay cohesive circular halftone dots; tails dissolve into 8x8 Bayer stipple
-  float crest = smoothstep(0.46, 0.92, energy);
+  // Wave crests and active RF pulses stay cohesive circular halftone dots; tails dissolve into 8x8 Bayer stipple
+  float crest = max(smoothstep(0.46, 0.92, energy), smoothstep(0.22, 0.78, pulseWave));
   float dotPresence = max(ditherHit ? 1.0 : 0.0, crest);
   if (dotPresence < 0.05) {
     fragColor = vec4(uPaper, 1.0);
     return;
   }
 
-  float radius = mix(0.27, 0.44, sqrt(energy));
+  float radius = mix(0.27, 0.45, sqrt(energy));
   float aa = 1.15 / pitch;
   float dotMask = smoothstep(radius + aa, radius - aa, length(cellLocal)) * dotPresence;
 
-  // Portfolio-native palette: archival ink -> trace teal on crests -> terracotta signal on ripples
-  float tealMix = clamp(smoothstep(0.32, 0.84, sonarField) + wake * 0.45, 0.0, 1.0);
+  // Portfolio-native palette: archival ink -> trace teal on crests/direct -> terracotta signal on ripples/echo
+  float tealMix = clamp(smoothstep(0.32, 0.84, sonarField) + wake * 0.45 + pulseWave * 0.85, 0.0, 1.0);
   bool isTealCell = tealMix > bayerThreshold(cell + ivec2(3, 5));
-  vec3 baseColor = isTealCell ? mix(uInk, uTeal, 0.84) : mix(uInk, uTeal, 0.28);
-  vec3 dotColor = mix(baseColor, uSignal, smoothstep(0.26, 0.80, wake) * 0.62);
+  vec3 baseColor = isTealCell ? mix(uInk, uTeal, 0.86) : mix(uInk, uTeal, 0.28);
+  float signalBlend = max(smoothstep(0.26, 0.80, wake) * 0.62, smoothstep(0.12, 0.72, pulseSignal) * 0.82);
+  vec3 dotColor = mix(baseColor, uSignal, signalBlend);
 
-  float inkAlpha = mix(0.28, 0.58, energy);
+  float inkAlpha = mix(0.28, 0.62, max(energy, pulseWave * 0.85));
   fragColor = vec4(mix(uPaper, dotColor, dotMask * inkAlpha), 1.0);
 }`;
 
@@ -401,6 +422,18 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
   document.addEventListener('visibilitychange', sync, { signal: ac.signal });
   window.addEventListener('motion:change', sync, { signal: ac.signal });
   window.addEventListener('portfolio-motion-change', sync, { signal: ac.signal });
+  window.addEventListener(
+    'dither:wave',
+    (e) => {
+      if (!canAnimate()) return;
+      const d = (e as CustomEvent<{ x?: number; y?: number }>).detail;
+      if (d && typeof d.x === 'number' && typeof d.y === 'number') {
+        tgtX = d.x;
+        tgtY = d.y;
+      }
+    },
+    { signal: ac.signal },
+  );
   finePointer.addEventListener('change', sync, { signal: ac.signal });
   osReduced.addEventListener('change', sync, { signal: ac.signal });
 
@@ -481,6 +514,28 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   let scrollTarget = 0;
   let scrollSmooth = 0;
 
+  // Up to 3 simultaneous traveling RF wavefronts triggered from the Channel Sketchpad
+  const pulses = [
+    { x: 0.5, y: 0.5, radius: 0, speed: 0.66, strength: 0, decay: 0.95, tone: 0 },
+    { x: 0.5, y: 0.5, radius: 0, speed: 0.66, strength: 0, decay: 0.95, tone: 0 },
+    { x: 0.5, y: 0.5, radius: 0, speed: 0.66, strength: 0, decay: 0.95, tone: 0 },
+  ];
+  let pulseCursor = 0;
+  const pulseVecData = new Float32Array(12);
+  const pulseToneData = new Float32Array(3);
+
+  const spawnWavePulse = (x: number, y: number, tone: number, strength = 1.0, speed = 0.68) => {
+    const slot = pulses[pulseCursor]!;
+    pulseCursor = (pulseCursor + 1) % pulses.length;
+    slot.x = x;
+    slot.y = y;
+    slot.radius = 0.02;
+    slot.speed = speed;
+    slot.strength = Math.max(0, Math.min(1.2, strength));
+    slot.decay = 0.92;
+    slot.tone = tone;
+  };
+
   const initResources = (): boolean => {
     vao = gl.createVertexArray();
     flowProgram = createProgram(gl, VERTEX_SRC, FLOW_FRAG_SRC);
@@ -508,6 +563,8 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
       uInk: gl.getUniformLocation(mainProgram, 'uInk'),
       uTeal: gl.getUniformLocation(mainProgram, 'uTeal'),
       uSignal: gl.getUniformLocation(mainProgram, 'uSignal'),
+      uPulses: gl.getUniformLocation(mainProgram, 'uPulses'),
+      uPulseTone: gl.getUniformLocation(mainProgram, 'uPulseTone'),
     };
     return true;
   };
@@ -548,6 +605,16 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
 
       const scrollAlpha = 1 - Math.exp(-dt * 10);
       scrollSmooth += (scrollTarget - scrollSmooth) * scrollAlpha;
+
+      for (const pl of pulses) {
+        if (pl.strength > 0.004) {
+          pl.radius += pl.speed * dt;
+          pl.strength *= Math.exp(-pl.decay * dt);
+          if (pl.strength < 0.005 || pl.radius > 2.4) {
+            pl.strength = 0;
+          }
+        }
+      }
     }
 
     gl.bindVertexArray(vao);
@@ -585,6 +652,17 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     gl.uniform3f(mainLocs.uInk, 0.1137, 0.1176, 0.098);
     gl.uniform3f(mainLocs.uTeal, 0.0667, 0.4196, 0.3765);
     gl.uniform3f(mainLocs.uSignal, 0.6627, 0.2039, 0.102);
+    for (let i = 0; i < pulses.length; i += 1) {
+      const pl = pulses[i]!;
+      const off = i * 4;
+      pulseVecData[off] = pl.x;
+      pulseVecData[off + 1] = pl.y;
+      pulseVecData[off + 2] = pl.radius;
+      pulseVecData[off + 3] = pl.strength;
+      pulseToneData[i] = pl.tone;
+    }
+    gl.uniform4fv(mainLocs.uPulses, pulseVecData);
+    gl.uniform1fv(mainLocs.uPulseTone, pulseToneData);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 
@@ -664,6 +742,30 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   document.addEventListener('visibilitychange', sync, { signal: ac.signal });
   window.addEventListener('motion:change', sync, { signal: ac.signal });
   window.addEventListener('portfolio-motion-change', sync, { signal: ac.signal });
+  window.addEventListener(
+    'dither:wave',
+    (e) => {
+      if (!canAnimate()) return;
+      const d = (
+        e as CustomEvent<{
+          x?: number;
+          y?: number;
+          tone?: 'direct' | 'echo';
+          strength?: number;
+          speed?: number;
+        }>
+      ).detail;
+      if (!d || typeof d.x !== 'number' || typeof d.y !== 'number') return;
+      spawnWavePulse(
+        d.x,
+        1.0 - d.y,
+        d.tone === 'echo' ? 1.0 : 0.0,
+        d.strength ?? 1.0,
+        d.speed ?? 0.68,
+      );
+    },
+    { signal: ac.signal },
+  );
   finePointer.addEventListener('change', sync, { signal: ac.signal });
   osReduced.addEventListener('change', sync, { signal: ac.signal });
 

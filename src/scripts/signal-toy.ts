@@ -211,6 +211,24 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     fdtdCtx.putImageData(fdtdImg, 0, 0);
   };
 
+  const emitDitherWave = (pt: Point, tone: 'direct' | 'echo', strength = 1.0, speed = 0.68) => {
+    if (isMotionReduced()) return;
+    const ctm = svg.getScreenCTM();
+    if (!ctm) return;
+    const screen = new DOMPoint(pt.x, pt.y).matrixTransform(ctm);
+    window.dispatchEvent(
+      new CustomEvent('dither:wave', {
+        detail: {
+          x: screen.x / Math.max(1, window.innerWidth),
+          y: screen.y / Math.max(1, window.innerHeight),
+          tone,
+          strength,
+          speed,
+        },
+      }),
+    );
+  };
+
   const stopScopeLoop = () => {
     window.cancelAnimationFrame(scopeFrame);
     window.clearTimeout(scopeStopTimer);
@@ -502,6 +520,7 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     if (pulseStatus)
       pulseStatus.textContent = `Pulse sent. Direct ${dUnits} units, reflected ${eUnits} units.`;
     playChirp();
+    emitDitherWave(state.transmitter, 'direct', 1.0, 0.72);
     fdtdCurr.fill(0);
     fdtdPrev.fill(0);
     pulseRunning = true;
@@ -530,6 +549,12 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
           rxHandle.classList.remove('is-receiving');
           void rxHandle.getBoundingClientRect().width;
           rxHandle.classList.add('is-receiving');
+          emitDitherWave(
+            state.receiver,
+            t.name,
+            t.name === 'echo' ? 0.95 : 0.88,
+            t.name === 'echo' ? 0.58 : 0.66,
+          );
           const label = t.name === 'direct' ? 'Direct' : 'Reflected';
           setIndicator(t.name, `${label.toUpperCase()} / RX`);
           if (pulseStatus)
@@ -715,6 +740,7 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
         draw();
         runScopeBurst(450);
         tickReadouts();
+        emitDitherWave(state.transmitter, preset.gamma > 0.5 ? 'echo' : 'direct', 0.65, 0.64);
       },
       { signal },
     );
