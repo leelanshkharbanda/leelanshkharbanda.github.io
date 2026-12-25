@@ -333,8 +333,11 @@ test('about threads match their hover detent on keyboard focus', async ({ page }
   await page.goto('/about/');
   const link = page.locator('.about-thread').first();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const shutter = page.locator('[data-snap-shutter]');
   const focusThread = async () => {
     await page.locator('.cmd-trigger').focus();
+    await page.keyboard.press(tabKey);
+    await expect(shutter).toBeFocused();
     await page.keyboard.press(tabKey);
   };
   const transform = () =>
@@ -378,6 +381,84 @@ test('about threads match their hover detent on keyboard focus', async ({ page }
   await focusThread();
   await expect(link).toBeFocused();
   await expect(link).toHaveCSS('transform', 'none');
+});
+
+test('about chip snapshot shutter cycles by keyboard and handles reduced motion and no-JS', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/about/');
+  const snapshot = page.locator('[data-chip-snapshot]');
+  const shutter = page.locator('[data-snap-shutter]');
+  const frame = page.locator('[data-snap-frame]');
+  const status = page.locator('[data-snap-status]');
+
+  await expect(snapshot).toHaveAttribute('data-mood', 'curious');
+  await expect(shutter).toBeVisible();
+  await shutter.focus();
+  await page.keyboard.press('Enter');
+  await expect(snapshot).toHaveAttribute('data-mood', 'happy');
+  await expect(frame).toHaveText('tasveer #02/05');
+  await expect(status).toContainText('happy');
+
+  await page.keyboard.press('Space');
+  await expect(snapshot).toHaveAttribute('data-mood', 'wink');
+  await expect(frame).toHaveText('tasveer #03/05');
+  await expect(status).toContainText('wink');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/about/');
+  await page.locator('[data-snap-shutter]').click();
+  await expect(page.locator('[data-chip-snapshot]')).toHaveAttribute('data-mood', 'happy');
+  await expect(page.locator('[data-chip-snapshot]')).not.toHaveClass(/is-developing/);
+
+  const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJsCtx.newPage();
+  await noJsPage.goto('/about/');
+  await expect(noJsPage.locator('[data-chip-snapshot]')).toBeVisible();
+  await expect(noJsPage.locator('[data-snap-shutter]')).toBeHidden();
+  await noJsCtx.close();
+});
+
+test('work project deck shuffles by keyboard and handles reduced motion and no-JS', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/work/');
+  const deck = page.locator('[data-project-deck]');
+  const btn = page.locator('[data-deck-btn]');
+  const count = page.locator('[data-deck-count]');
+  const status = page.locator('[data-deck-status]');
+  const topSheet = () => deck.locator('[data-deck-sheet][data-depth="0"]');
+
+  await expect(btn).toBeVisible();
+  await expect(count).toHaveText('01/03');
+  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Hardware & systems');
+
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  await expect(count).toHaveText('02/03');
+  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Team builds');
+  await expect(status).toContainText('Team builds (2 of 3)');
+  await expect(deck.locator('.is-settling')).toHaveCount(0);
+
+  await page.keyboard.press('Space');
+  await expect(count).toHaveText('03/03');
+  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Earlier work');
+  await expect(status).toContainText('Earlier work (3 of 3)');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/');
+  await page.locator('[data-deck-btn]').click();
+  await expect(page.locator('[data-deck-count]')).toHaveText('02/03');
+  await expect(page.locator('[data-deck-sheet].is-peeling')).toHaveCount(0);
+
+  const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJsCtx.newPage();
+  await noJsPage.goto('/work/');
+  await expect(noJsPage.locator('[data-project-deck]')).toBeVisible();
+  await expect(noJsPage.locator('[data-deck-btn]')).toBeHidden();
+  await noJsCtx.close();
 });
 
 test('arrow links nudge on hover and keyboard focus', async ({ page }, testInfo) => {

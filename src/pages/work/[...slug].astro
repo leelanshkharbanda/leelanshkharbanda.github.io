@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
+import KladdeVisual from '../../components/KladdeVisual.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import TraceInspector from '../../components/react/TraceInspector.tsx';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -88,6 +89,8 @@ const tocLinks = [
     </header>
 
     <div class="page-shell case-body">
+      {project.id === 'kladde' && <KladdeVisual variant="hero" caption={data.diagramCaption} />}
+
       {data.diagram !== 'none' && (
         <ProjectVisual
           id={`case-${project.id}`}

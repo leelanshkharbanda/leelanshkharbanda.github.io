@@ -210,7 +210,7 @@ test('mobile case and next-project headings do not split words', async ({ page }
     });
     expect(lines, `Life OS heading at ${width}px`).toBe(1);
 
-    await page.goto('/work/moe-memory-wall/');
+    await page.goto('/work/kladde/');
     await page.evaluate(() => document.fonts.ready);
     const nextLines = await page
       .locator('.next-project a > span')
@@ -267,7 +267,7 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
       return heading.getBoundingClientRect().top < stage.getBoundingClientRect().top;
     }),
   );
-  expect(cardOrder).toEqual([true, true, true, true, true]);
+  expect(cardOrder).toEqual([true, true, true, true, true, true]);
 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/missing-record/');

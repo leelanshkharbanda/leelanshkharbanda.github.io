@@ -12,6 +12,20 @@ export interface ProjectTechMeta {
 }
 
 export const projectTechMeta: Record<string, ProjectTechMeta> = {
+  kladde: {
+    category: 'systems',
+    categoryLabel: 'SYSTEMS',
+    target: 'Android 17 · API 37',
+    metric: 'v0.1.0 · SQLCipher',
+    stackCell: 'Kotlin · Compose · Room',
+    heroSpecs: [
+      { label: 'Target', value: 'Android 17 (API 37) · Offline-First' },
+      { label: 'Storage', value: 'Room · SQLCipher 4.22 · OpenPGP' },
+      { label: 'Capture', value: 'Notes · Mood · Photos · Offline Voice' },
+      { label: 'Stack', value: 'Kotlin · Jetpack Compose · Biometrics' },
+      { label: 'Release', value: 'v0.1.0 · Dec 25, 2026 · Solo' },
+    ],
+  },
   'chronos-dsp': {
     category: 'dsp',
     categoryLabel: 'DSP / RF',

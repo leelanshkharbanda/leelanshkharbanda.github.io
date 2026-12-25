@@ -6,6 +6,7 @@ const projectDirectory = join(process.cwd(), 'src/content/projects');
 const files = readdirSync(projectDirectory).filter((file) => file.endsWith('.md'));
 const expectedTeamSizes: Record<string, number | undefined> = {
   'chronos-dsp.md': undefined,
+  'kladde.md': undefined,
   'life-os.md': 3,
   'modulation-studio.md': 2,
   'hpc-boost.md': undefined,
@@ -20,7 +21,7 @@ function readProject(file: string) {
 }
 
 describe('project content invariants', () => {
-  it('contains exactly the eight approved original projects', () => {
+  it('contains exactly the nine approved original projects', () => {
     expect(files.sort()).toEqual(Object.keys(expectedTeamSizes).sort());
   });
 

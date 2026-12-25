@@ -1,7 +1,9 @@
 ---
 import { getEntry } from 'astro:content';
 import ChipCompanion from '../components/ChipCompanion.astro';
+import KladdeSlip from '../components/KladdeSlip.astro';
 import ProjectCard from '../components/ProjectCard.astro';
+import ProjectSticker from '../components/ProjectSticker.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalToy from '../components/SignalToy.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -26,8 +28,33 @@ const description =
         </span>
       </p>
       <h1 id="hero-title" data-hero-split>
-        <span>Hey, I’m</span>
-        <span class="hero-highlight">Leelansh.</span>
+        <span class="hero-eyebrow-line">Hey, I’m</span>
+        <span class="hero-highlight">
+          Leelansh.
+          <svg
+            class="hero-swoop"
+            viewBox="0 0 340 28"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              class="hero-swoop__lime"
+              d="M4 18 C 68 8, 162 22, 248 11 C 284 7, 314 10, 336 9"
+              stroke="var(--play-green)"
+              stroke-width="14"
+              stroke-linecap="round"
+            />
+            <path
+              class="hero-swoop__ink"
+              d="M8 22 C 88 14, 184 26, 276 16 C 304 13, 322 15, 333 14"
+              stroke="var(--ink)"
+              stroke-width="2.4"
+              stroke-linecap="round"
+            />
+          </svg>
+        </span>
       </h1>
       <p class="hero-intro">
         Lately I’ve been digging into what slows a CPU down. I also build desktop apps and help run
@@ -53,6 +80,45 @@ const description =
           </span>
         </a>
       </div>
+      <div class="hero-bridge" aria-hidden="true">
+        <svg viewBox="0 0 212 96" fill="none" focusable="false">
+          <g
+            class="hero-bridge__words"
+            stroke="var(--ink)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            {/* P */}
+            <path d="M18 76 C19 62 20 50 22 41 C31 37 40 41 39 50 C38 59 29 61 20 59" />
+            {/* o */}
+            <path d="M51 58 C44 59 42 70 49 72 C57 73 61 62 54 57 C52 56 50 56 49 58" />
+            {/* k */}
+            <path d="M67 44 L65 73 M79 56 L66 64 L78 73" />
+            {/* e */}
+            <path d="M87 65 C94 65 99 61 98 57 C96 52 87 54 86 63 C85 71 93 74 101 70" />
+            {/* m */}
+            <path d="M116 58 L115 73 M116 61 C120 55 126 56 126 63 L125 73 M126 61 C131 55 137 56 137 64 L136 73" />
+            {/* e */}
+            <path d="M145 64 C152 64 157 60 156 56 C154 51 145 53 144 62 C143 70 151 73 159 69" />
+          </g>
+          <path
+            class="hero-bridge__line"
+            d="M36 30 C 78 6, 134 10, 192 38"
+            stroke="var(--ink)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+          />
+          <path
+            class="hero-bridge__head"
+            d="M179 21 L 195 39 L 172 43"
+            stroke="var(--ink)"
+            stroke-width="3.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
     </div>
 
     <ChipCompanion />
@@ -62,11 +128,42 @@ const description =
     {projects.map((project, index) => {
       const meta = projectTechMeta[project.id];
       const shortTitle = project.data.title.split(':')[0];
+      const pipColors: Record<string, string> = {
+        'hpc-boost': 'var(--play-coral)',
+        'life-os': 'var(--play-green)',
+        'chronos-dsp': 'var(--play-blue)',
+      };
+      const slipHooks: Record<string, string> = {
+        'hpc-boost': 'Can 4 CPU counters flag malware?',
+        'life-os': 'Local SQLite, ONNX & a bandit.',
+        'chronos-dsp': 'Room geometry to QPSK IQ & BER.',
+      };
+      const slipTilts: Record<string, string> = {
+        'hpc-boost': '-1.6deg',
+        'life-os': '1.2deg',
+        'chronos-dsp': '-1.1deg',
+      };
       return (
-        <a class="home-ledger__cell" href={`/work/${project.id}/`}>
+        <a
+          class="home-ledger__cell"
+          href={`/work/${project.id}/`}
+          style={`--pip-color: ${pipColors[project.id] ?? 'var(--play-yellow)'}; --slip-rot: ${slipTilts[project.id] ?? '0deg'}`}
+        >
+          <span class="home-ledger__pip" aria-hidden="true"></span>
           <span class="home-ledger__idx">0{index + 1}</span>
           <span class="home-ledger__domain">{meta?.categoryLabel ?? 'BUILD'}</span>
           <strong class="home-ledger__title">{shortTitle}</strong>
+          <span class="home-ledger__slip" data-ledger-slip aria-hidden="true">
+            <span class="home-ledger__slip-sticker">
+              <ProjectSticker projectId={project.id} size="deck" />
+            </span>
+            <span class="home-ledger__slip-body">
+              <span class="home-ledger__slip-meta">{meta?.metric ?? meta?.categoryLabel}</span>
+              <span class="home-ledger__slip-hook">
+                {slipHooks[project.id] ?? project.data.summary}
+              </span>
+            </span>
+          </span>
         </a>
       );
     })}
@@ -88,6 +185,7 @@ const description =
         />
       ))}
     </div>
+    <KladdeSlip />
     <div class="section-actions">
       <a class="arrow-link" href="/work/">
         All projects <span aria-hidden="true">→</span>

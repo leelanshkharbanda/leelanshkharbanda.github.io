@@ -20,7 +20,7 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   await expect(visibleItems).toHaveCount(2);
 
   await page.locator('[data-work-filter="all"]').click();
-  await expect(visibleItems).toHaveCount(8);
+  await expect(visibleItems).toHaveCount(9);
 
   const indexBtn = page.locator('[data-view-btn="index"]');
   await indexBtn.click();

@@ -1,75 +1,278 @@
-/* Sculptural 3D microchip desk companion + subordinate homepage sketch band.
+/* Sculptural 3D microchip desk companion + hero sketchbook treatments + sketch band.
  * Unlayered styles intentionally override @layer playground rules cleanly without !important.
  */
 
-.playground-hero .hero-copy::before {
-  position: absolute;
-  inset: -2.25rem -2.75rem -2rem -2rem;
-  z-index: -1;
-  background: radial-gradient(
-    ellipse 78% 72% at 42% 52%,
-    rgb(246 242 231 / 88%) 0%,
-    rgb(246 242 231 / 62%) 56%,
-    rgb(246 242 231 / 0%) 100%
-  );
-  pointer-events: none;
-  content: '';
+/* -------------------------------------------------------------------------- */
+/* Hero composition: open sketchbook spread with seamless left paper fade     */
+/* -------------------------------------------------------------------------- */
+.playground-hero {
+  position: relative;
+  min-height: min(736px, calc(100svh - 8.95rem));
+  grid-template-columns: minmax(0, 1.12fr) minmax(24rem, 0.94fr);
+  gap: clamp(1rem, 2.8vw, 2.75rem);
+  padding-block: clamp(1.25rem, 2.8vw, 2.75rem);
 }
 
+/* Full-bleed left-anchored paper wash with subtle sticker-palette atmospheric
+ * dyed edges, reaching the left viewport edge with zero seam or hard band. */
+.playground-hero::before,
+.about-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      ellipse 44% 66% at calc(4% + var(--wash-x, 0%) * 1.15) calc(8% + var(--wash-y, 0%) * 0.85),
+      rgb(223 255 104 / 21%) 0%,
+      rgb(223 255 104 / 6%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 46% 60% at calc(10% + var(--wash-x, 0%) * 0.9) calc(96% + var(--wash-y, 0%) * 1.1),
+      rgb(255 152 114 / 15%) 0%,
+      rgb(255 152 114 / 4%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 38% 54% at calc(38% - var(--wash-x, 0%) * 0.65) calc(12% - var(--wash-y, 0%) * 0.6),
+      rgb(217 201 255 / 15%) 0%,
+      rgb(217 201 255 / 4%) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 56% 118% at 16% 52%,
+      rgb(246 242 231 / 99%) 0%,
+      rgb(246 242 231 / 96%) 46%,
+      rgb(246 242 231 / 72%) 68%,
+      rgb(246 242 231 / 0%) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgb(246 242 231 / 98%) 0%,
+      rgb(246 242 231 / 94%) 26%,
+      rgb(246 242 231 / 62%) 46%,
+      rgb(246 242 231 / 0%) 68%
+    );
+  pointer-events: none;
+}
+
+.about-hero {
+  position: relative;
+}
+
+.about-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+.playground-hero .play-kicker {
+  margin-bottom: 0.72rem;
+  color: var(--ink);
+  letter-spacing: 0.11em;
+}
+
+.playground-hero h1 {
+  max-width: none;
+  margin-bottom: 1rem;
+  font-size: clamp(4.1rem, 7.8vw, 7.55rem);
+  line-height: 0.87;
+  letter-spacing: -0.055em;
+}
+
+.playground-hero .hero-eyebrow-line {
+  font-size: 0.5em;
+  line-height: 1.02;
+  letter-spacing: -0.036em;
+  margin-bottom: 0.04em;
+  color: #2c2d26;
+}
+
+.playground-hero h1 .hero-highlight {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
+  width: fit-content;
+  margin-block: 0 0.12em;
+  padding-bottom: 0.08em;
+}
+
+.playground-hero .hero-highlight::after {
+  content: none;
+}
+
+.hero-swoop {
+  position: absolute;
+  left: -0.05em;
+  right: -0.07em;
+  bottom: -0.04em;
+  z-index: -1;
+  width: calc(100% + 0.12em);
+  height: 0.28em;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.playground-hero .hero-intro {
+  max-width: 45ch;
+  margin-bottom: 1.45rem;
+  font-size: clamp(1.08rem, 1.38vw, 1.28rem);
+  line-height: 1.54;
+  color: #3f3d35;
+}
+
+/* Single strong hand-drawn "Poke me" gesture pointing straight at the chip */
+.hero-bridge {
+  position: absolute;
+  top: clamp(1.85rem, 4.2vw, 3.3rem);
+  right: clamp(-5.2rem, -5.6vw, -2.8rem);
+  z-index: 3;
+  width: clamp(9.75rem, 12.6vw, 12.5rem);
+  pointer-events: none;
+  user-select: none;
+  transform: rotate(-6deg);
+}
+
+.hero-bridge svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 6px rgb(246 242 231 / 92%));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Chip stage, plinth, and dynamic shadow                                     */
+/* -------------------------------------------------------------------------- */
 .chip-stage {
   --shadow-x: 16px;
-  --shadow-y: 26px;
+  --shadow-y: 28px;
+  --shadow-scale: 1;
+  --plinth-bg: var(--play-lilac);
   position: relative;
   display: grid;
   justify-items: center;
   align-items: center;
-  gap: 0.9rem;
+  gap: 0.35rem;
   min-width: 0;
-  padding: 1.5rem 2.25rem 0.5rem 0.25rem;
+  padding: 1.2rem 1.1rem 0.25rem 0.25rem;
   isolation: isolate;
+}
+
+.chip-stage[data-mood='happy'] {
+  --plinth-bg: var(--play-yellow);
+}
+
+.chip-stage[data-mood='wink'] {
+  --plinth-bg: #ffd2c4;
+}
+
+.chip-stage[data-mood='spark'] {
+  --plinth-bg: var(--play-green);
+}
+
+.chip-stage[data-mood='sleepy'] {
+  --plinth-bg: #cfe0f7;
 }
 
 /* Plinth and cast shadow live OUTSIDE the perspective/preserve-3d button
  * so they can NEVER clip through the tilted 3D chip body. */
 .chip-plinth {
   position: absolute;
-  top: 50%;
+  top: 47%;
   left: 50%;
   z-index: 0;
-  width: min(76%, 340px);
-  height: 234px;
-  border: 2px solid var(--ink);
-  border-radius: 1.65rem;
-  background: var(--play-lilac);
-  transform: translate(-54%, -52%) rotate(5.5deg);
-  box-shadow: 5px 5px 0 var(--ink);
+  width: min(82%, 372px);
+  height: 256px;
+  border: 2.25px solid var(--ink);
+  border-radius: 1.75rem;
+  background: var(--plinth-bg);
+  transform: translate(-53%, -52%) rotate(5.8deg);
+  box-shadow: 6px 6px 0 var(--ink);
   pointer-events: none;
   transition:
-    background-color 220ms ease,
-    transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    background-color 280ms ease,
+    transform 260ms cubic-bezier(0.175, 0.885, 0.12, 1.45);
 }
 
-.chip-stage[data-chip-stage] .chip-plinth {
-  background: var(--play-lilac);
+.chip-stage.is-bursting .chip-plinth {
+  transform: translate(-53%, -52%) rotate(3.8deg) scale(1.025);
 }
 
 .chip-shadow {
   position: absolute;
-  top: 50%;
+  top: 48%;
   left: 50%;
   z-index: 0;
-  width: min(70%, 306px);
-  height: 176px;
-  border-radius: 2rem;
+  width: min(74%, 334px);
+  height: 188px;
+  border-radius: 2.2rem;
   background: radial-gradient(
     ellipse at center,
-    rgb(29 30 25 / 38%) 0%,
-    rgb(29 30 25 / 18%) 48%,
+    rgb(29 30 25 / 42%) 0%,
+    rgb(29 30 25 / 19%) 48%,
     transparent 76%
   );
-  filter: blur(14px);
-  transform: translate(calc(-50% + var(--shadow-x)), calc(-50% + var(--shadow-y))) rotate(-3deg);
+  filter: blur(15px);
+  transform: translate(calc(-50% + var(--shadow-x)), calc(-50% + var(--shadow-y)))
+    scale(var(--shadow-scale)) rotate(-3deg);
   pointer-events: none;
+}
+
+/* Hand-drawn expression bursts emitted cleanly above the chip on interaction */
+.chip-bursts {
+  position: absolute;
+  top: -0.35rem;
+  left: 50%;
+  z-index: 4;
+  width: 118px;
+  height: 78px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.chip-burst {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transform: translate(12px, 24px) scale(0.4) rotate(-14deg);
+}
+
+.chip-stage.is-bursting[data-mood='curious'] .chip-burst--curious,
+.chip-stage.is-bursting[data-mood='happy'] .chip-burst--happy,
+.chip-stage.is-bursting[data-mood='wink'] .chip-burst--wink,
+.chip-stage.is-bursting[data-mood='spark'] .chip-burst--spark,
+.chip-stage.is-bursting[data-mood='sleepy'] .chip-burst--sleepy {
+  animation: chip-burst-pop 920ms cubic-bezier(0.2, 0.9, 0.25, 1.35) forwards;
+}
+
+.chip-stage.is-delighted .chip-burst {
+  filter: drop-shadow(0 3px 0 rgb(29 30 25 / 22%));
+}
+
+@keyframes chip-burst-pop {
+  0% {
+    opacity: 0;
+    transform: translate(26px, 34px) scale(0.32) rotate(-18deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(38px, -10px) scale(1.12) rotate(6deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate(44px, -22px) scale(1) rotate(10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(48px, -38px) scale(0.86) rotate(14deg);
+  }
 }
 
 .chip-companion {
@@ -82,21 +285,21 @@
   --eye-x: 0px;
   --eye-y: 0px;
   --eye-scale-y: 1;
-  --chip-w: min(100%, 356px);
-  --chip-h: 252px;
+  --chip-w: min(100%, 384px);
+  --chip-h: 268px;
 
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: min(100%, 444px);
-  min-height: 332px;
-  padding: 2.3rem 2.3rem 2.6rem;
+  width: min(100%, 476px);
+  min-height: 344px;
+  padding: 2.15rem 2.2rem 2.2rem;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: default;
-  perspective: 1150px;
+  perspective: 1180px;
 }
 
 .chip-hit {
@@ -470,56 +673,305 @@
 }
 
 /* -------------------------------------------------------------------------- */
-/* Playful crooked vinyl tape sticker ("hi!") floating cleanly above face     */
-/* -------------------------------------------------------------------------- */
+/* Playful crooked vinyl tape sticker ("hi!" -> mood word) */
 .chip-sticker {
   position: absolute;
-  top: -16px;
-  right: -12px;
+  top: -17px;
+  right: -13px;
   z-index: 6;
   display: inline-grid;
   place-items: center;
-  min-width: 50px;
-  padding: 0.34rem 0.65rem;
+  min-width: 54px;
+  padding: 0.36rem 0.7rem;
   border: 2px solid var(--ink);
   border-radius: 5px;
   background: var(--sticker-bg);
   color: var(--ink);
   box-shadow: 3px 3px 0 var(--ink);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.04em;
-  transform: translateZ(14px) rotate(10deg);
+  transform: translateZ(15px) rotate(10deg);
+  pointer-events: none;
+  transition:
+    transform 260ms cubic-bezier(0.175, 0.885, 0.12, 1.55),
+    background-color 220ms ease;
+}
+
+.chip-stage.is-bursting .chip-sticker {
+  transform: translateZ(20px) rotate(17deg) scale(1.1);
+}
+
+.chip-stage[data-mood='wink'] .chip-sticker {
+  background: var(--play-green);
+}
+
+.chip-stage[data-mood='happy'] .chip-sticker {
+  background: var(--play-coral);
+}
+
+.chip-stage[data-mood='spark'] .chip-sticker {
+  background: var(--play-yellow);
+}
+
+.chip-stage[data-mood='sleepy'] .chip-sticker {
+  background: var(--play-lilac);
+}
+
+/* Loose, legible mood caption with lime highlighter swipe (no stiff pill) */
+.chip-caption {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  margin: -0.35rem 0 0;
+  padding: 0.14rem 0.5rem;
+  border: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  transform: rotate(-2deg);
+}
+
+.chip-caption__mood {
+  position: relative;
+  z-index: 0;
+  padding: 0.1rem 0.52rem;
+  color: var(--ink);
+}
+
+.chip-caption__mood::before {
+  position: absolute;
+  inset: 14% -0.16rem 0 -0.16rem;
+  z-index: -1;
+  border-radius: 30% 45% 22% 38%;
+  background: var(--play-green);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(-1.5deg);
+  content: '';
+}
+
+/* -------------------------------------------------------------------------- */
+/* About page Tasveer instant-photo chip snapshot                             */
+/* -------------------------------------------------------------------------- */
+.chip-snapshot-wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 1.25rem 0.5rem 0.5rem;
+  max-width: 390px;
+  justify-self: end;
+}
+
+.chip-snapshot__tape {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  z-index: 4;
+  width: 92px;
+  height: 26px;
+  border: 1.5px solid rgb(29 30 25 / 32%);
+  border-radius: 2px;
+  background: rgb(255 220 99 / 84%);
+  transform: translateX(-52%) rotate(-4deg);
   pointer-events: none;
 }
 
-/* Subtle quiet caption below chip — NOT telemetry */
-.chip-caption {
+.chip-snapshot__doodle {
+  position: absolute;
+  top: 2.2rem;
+  left: -2.6rem;
+  z-index: 3;
+  width: 58px;
+  pointer-events: none;
+}
+
+.chip-snapshot {
   position: relative;
-  z-index: 1;
+  margin: 0;
+  width: min(100%, 348px);
+  padding: 0.85rem 0.85rem 0.95rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 0.35rem;
+  background: #fbf8f0;
+  box-shadow: 7px 7px 0 var(--ink);
+  transform: rotate(2.1deg);
+  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.4);
+}
+
+.chip-snapshot__window {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: #dfe6d5;
+}
+
+.chip-snapshot__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chip-snapshot__flash,
+.chip-snapshot__dev {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-snapshot__flash {
+  background: #fffdf5;
+}
+
+.chip-snapshot__dev {
+  background: linear-gradient(155deg, #2d3028 0%, #6d6856 58%, #e4d8ba 100%);
+}
+
+.chip-snapshot-wrap.is-developing .chip-snapshot__flash {
+  animation: snap-flash 260ms ease-out forwards;
+}
+
+.chip-snapshot-wrap.is-developing .chip-snapshot__dev {
+  animation: snap-develop 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes snap-flash {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes snap-develop {
+  0% {
+    opacity: 0.88;
+  }
+  38% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.snap-mood,
+.snap-doodle {
+  opacity: 0;
+}
+
+.chip-snapshot-wrap[data-mood='curious'] .snap-mood--curious,
+.chip-snapshot-wrap[data-mood='happy'] .snap-mood--happy,
+.chip-snapshot-wrap[data-mood='wink'] .snap-mood--wink,
+.chip-snapshot-wrap[data-mood='spark'] .snap-mood--spark,
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-mood--sleepy,
+.chip-snapshot-wrap[data-mood='curious'] .snap-doodle--curious,
+.chip-snapshot-wrap[data-mood='happy'] .snap-doodle--happy,
+.chip-snapshot-wrap[data-mood='wink'] .snap-doodle--wink,
+.chip-snapshot-wrap[data-mood='spark'] .snap-doodle--spark,
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-doodle--sleepy {
+  opacity: 1;
+}
+
+.snap-pose {
+  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.45);
+}
+
+.chip-snapshot-wrap[data-mood='happy'] .snap-pose {
+  transform: translate(174px, 186px) rotate(-3deg);
+}
+
+.chip-snapshot-wrap[data-mood='wink'] .snap-pose {
+  transform: translate(178px, 194px) rotate(4deg);
+}
+
+.chip-snapshot-wrap[data-mood='spark'] .snap-pose {
+  transform: translate(172px, 182px) rotate(-10deg) scale(1.03);
+}
+
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-pose {
+  transform: translate(174px, 210px) rotate(-9deg);
+}
+
+.chip-snapshot__chin {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0;
-  padding: 0.25rem 0.45rem 0.25rem 0.65rem;
-  border: 1.5px solid rgb(29 30 25 / 22%);
-  border-radius: 999px;
-  background: rgb(246 242 231 / 88%);
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-inline: 0.15rem;
+}
+
+.chip-snapshot__meta {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.chip-snapshot__label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chip-snapshot__label em {
+  position: relative;
+  font-style: italic;
+  background: linear-gradient(transparent 54%, var(--play-green) 54% 96%, transparent 96%);
+  padding-inline: 0.15rem;
+}
+
+.chip-snapshot__frame {
   font-family: var(--mono);
   font-size: 0.62rem;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--secondary);
 }
 
-.chip-caption__mood {
-  padding: 0.14rem 0.52rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: var(--play-green);
-  color: var(--ink);
-  font-weight: 700;
+.chip-snapshot__shutter {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  padding: 0;
+  border: 2.25px solid var(--ink);
+  border-radius: 50%;
+  background: var(--play-coral);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease,
+    background-color 150ms ease;
+}
+
+.chip-snapshot__shutter span {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.chip-snapshot__shutter:hover,
+.chip-snapshot__shutter:focus-visible {
+  background: var(--play-yellow);
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.chip-snapshot__shutter:active {
+  transform: translate(2.5px, 2.5px);
+  box-shadow: none;
 }
 
 /* Ceramic putty porcelain IC material tokens */
@@ -612,7 +1064,18 @@
 /* -------------------------------------------------------------------------- */
 /* Responsive & Reduced Motion                                                */
 /* -------------------------------------------------------------------------- */
+@media (max-width: 1120px) {
+  .hero-bridge {
+    display: none;
+  }
+}
+
 @media (max-width: 960px) {
+  .playground-hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
   .sketch-band__inner {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -694,9 +1157,16 @@
   .chip-eyes,
   .chip-pupil,
   .chip-plinth,
-  .chip-face-group {
+  .chip-sticker,
+  .chip-face-group,
+  .chip-burst,
+  .chip-snapshot,
+  .snap-pose,
+  .chip-snapshot__flash,
+  .chip-snapshot__dev {
     transform: none !important;
     transition: none !important;
+    animation: none !important;
   }
 
   .chip-shadow {
@@ -711,9 +1181,16 @@ html[data-motion='reduced'] .chip-assembly {
 html[data-motion='reduced'] .chip-eyes,
 html[data-motion='reduced'] .chip-pupil,
 html[data-motion='reduced'] .chip-plinth,
-html[data-motion='reduced'] .chip-face-group {
+html[data-motion='reduced'] .chip-sticker,
+html[data-motion='reduced'] .chip-face-group,
+html[data-motion='reduced'] .chip-burst,
+html[data-motion='reduced'] .chip-snapshot,
+html[data-motion='reduced'] .snap-pose,
+html[data-motion='reduced'] .chip-snapshot__flash,
+html[data-motion='reduced'] .chip-snapshot__dev {
   transform: none !important;
   transition: none !important;
+  animation: none !important;
 }
 
 html[data-motion='reduced'] .chip-shadow {

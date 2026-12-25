@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectSticker from '../../components/ProjectSticker.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { archiveProjects, featuredProjects } from '../../data/curation';
@@ -39,22 +40,67 @@ const description =
         Personal builds, research experiments, and college coursework.
       </p>
     </div>
-    <div class="project-stack" aria-hidden="true">
-      <div class="project-stack__sheet">
-        <span>EARLIER WORK</span>
-        <strong>RISC-V, ERP &amp; Tasveer</strong>
-        <span>Python · Java · HTML</span>
+    <div class="project-stack" data-project-deck>
+      <div class="project-stack__frame" data-deck-frame>
+        <div
+          class="project-stack__sheet project-stack__sheet--green"
+          data-deck-sheet
+          data-depth="0"
+          data-sheet-title="Hardware & systems"
+        >
+          <div class="project-stack__top">
+            <span>FEATURED</span>
+            <div class="project-stack__stickers">
+              <ProjectSticker projectId="hpc-boost" size="deck" />
+              <ProjectSticker projectId="chronos-dsp" size="deck" />
+            </div>
+          </div>
+          <strong>Hardware &amp; systems</strong>
+          <div class="project-stack__foot">
+            <span>Python · C++ · Rust</span>
+          </div>
+        </div>
+        <div
+          class="project-stack__sheet project-stack__sheet--coral"
+          data-deck-sheet
+          data-depth="1"
+          data-sheet-title="Team builds"
+        >
+          <div class="project-stack__top">
+            <span>TEAM BUILDS</span>
+            <div class="project-stack__stickers">
+              <ProjectSticker projectId="life-os" size="deck" />
+              <ProjectSticker projectId="modulation-studio" size="deck" />
+            </div>
+          </div>
+          <strong>Shared repos</strong>
+          <div class="project-stack__foot">
+            <span>C++ · Tauri · JS</span>
+          </div>
+        </div>
+        <div
+          class="project-stack__sheet project-stack__sheet--lilac"
+          data-deck-sheet
+          data-depth="2"
+          data-sheet-title="Earlier work"
+        >
+          <div class="project-stack__top">
+            <span>EARLIER WORK</span>
+            <div class="project-stack__stickers">
+              <ProjectSticker projectId="riscv-simulator" size="deck" />
+              <ProjectSticker projectId="tasveer" size="deck" />
+            </div>
+          </div>
+          <strong>RISC-V, ERP &amp; Tasveer</strong>
+          <div class="project-stack__foot">
+            <span>Python · Java · HTML</span>
+          </div>
+        </div>
       </div>
-      <div class="project-stack__sheet">
-        <span>TEAM BUILDS</span>
-        <strong>Shared repos</strong>
-        <span>C++ · Tauri · JS</span>
-      </div>
-      <div class="project-stack__sheet">
-        <span>FEATURED</span>
-        <strong>Hardware &amp; systems</strong>
-        <span>Python · C++ · Rust</span>
-      </div>
+      <button type="button" class="project-stack__btn" data-deck-btn hidden>
+        Shuffle <span data-deck-count>01/03</span> <span aria-hidden="true">↻</span>
+      </button>
+      <p class="sr-only" data-deck-status role="status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -146,7 +192,10 @@ const description =
               </div>
               <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
                 <span class="work-index__id">{datum}</span>
-                <span class="work-index__title">{shortTitle}</span>
+                <span class="work-index__title work-index__title-wrap">
+                  <ProjectSticker projectId={project.id} size="mini" />
+                  <span>{shortTitle}</span>
+                </span>
                 <span class="work-index__stack">
                   {meta.categoryLabel} · {meta.stackCell}
                 </span>
@@ -190,7 +239,10 @@ const description =
               </div>
               <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
                 <span class="work-index__id">{datum}</span>
-                <span class="work-index__title">{shortTitle}</span>
+                <span class="work-index__title work-index__title-wrap">
+                  <ProjectSticker projectId={project.id} size="mini" />
+                  <span>{shortTitle}</span>
+                </span>
                 <span class="work-index__stack">
                   {meta.categoryLabel} · {meta.stackCell}
                 </span>
@@ -225,4 +277,7 @@ const description =
       <span class="sr-only"> (opens in a new tab)</span>
     </a>
   </section>
+  <script>
+    import '../../scripts/project-deck';
+  </script>
 </BaseLayout>

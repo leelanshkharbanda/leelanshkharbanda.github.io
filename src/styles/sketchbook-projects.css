@@ -1,0 +1,758 @@
+/* Sketchbook lab binder: stitched spine, drafting-mat diagrams, die-cut stickers, playable Work deck. */
+.proj-sticker {
+  --stk-ease: cubic-bezier(0.175, 0.885, 0.12, 1.55);
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  pointer-events: none;
+  filter: drop-shadow(2.5px 2.5px 0 var(--ink));
+  transform-origin: 50% 62%;
+  transition:
+    transform 340ms var(--stk-ease),
+    filter 240ms ease;
+}
+.proj-sticker__svg {
+  display: block;
+  overflow: visible;
+}
+.proj-sticker--card {
+  width: 72px;
+  height: 72px;
+}
+.proj-sticker--deck {
+  width: 56px;
+  height: 56px;
+}
+.proj-sticker--mini {
+  width: 28px;
+  height: 28px;
+  filter: drop-shadow(1.5px 1.5px 0 var(--ink));
+}
+
+/* Home ledger: solid ink bar with sticker-matched color pips + physical card-file ticket slips */
+.home-ledger {
+  position: relative;
+  z-index: 6;
+  background: var(--ink);
+  padding-inline: 0;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--play-green) 75%, var(--ink));
+}
+.home-ledger__cell {
+  position: relative;
+}
+.home-ledger__pip {
+  width: 0.62rem;
+  height: 0.62rem;
+  flex-shrink: 0;
+  border: 1.5px solid var(--paper);
+  border-radius: 50%;
+  background: var(--pip-color, var(--play-green));
+  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.6);
+}
+.home-ledger__cell:is(:hover, :focus-visible) .home-ledger__pip {
+  border-color: var(--ink);
+  transform: scale(1.35) rotate(12deg);
+}
+.home-ledger__slip {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(100% + 9px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.75rem 0.65rem;
+  border: 2px solid var(--ink);
+  border-top: 7px solid var(--pip-color, var(--play-green));
+  border-radius: 0.7rem 0.7rem 0.3rem 0.3rem;
+  background: #fbf8f0;
+  box-shadow: 5px 5px 0 var(--ink);
+  color: var(--ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  transform: translateY(14px) rotate(calc(var(--slip-rot, 0deg) * 1.4)) scale(0.95);
+  transition:
+    opacity 150ms ease,
+    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.38),
+    visibility 0s linear 180ms;
+}
+.home-ledger__slip::after {
+  position: absolute;
+  left: 1.35rem;
+  bottom: -7px;
+  width: 11px;
+  height: 11px;
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  background: #fbf8f0;
+  transform: rotate(45deg);
+  content: '';
+}
+.home-ledger__slip-sticker {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transform: rotate(-6deg);
+}
+.home-ledger__slip-sticker .proj-sticker--deck {
+  width: 48px;
+  height: 48px;
+}
+.home-ledger__slip-body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.home-ledger__slip-meta {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+.home-ledger__slip-hook {
+  font-family: var(--display);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.home-ledger__cell:is(:hover, :focus-visible) .home-ledger__slip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) rotate(var(--slip-rot, 0deg)) scale(1);
+  transition:
+    opacity 150ms ease,
+    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.38),
+    visibility 0s linear 0s;
+}
+@media (max-width: 960px) {
+  .home-ledger__slip {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-ledger__slip {
+    transition: none !important;
+    transform: rotate(var(--slip-rot, 0deg)) !important;
+  }
+  .home-ledger__pip {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+html[data-motion='reduced'] .home-ledger__slip {
+  transition: none !important;
+  transform: rotate(var(--slip-rot, 0deg)) !important;
+}
+html[data-motion='reduced'] .home-ledger__pip {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Subtle lime marker swipe under section headings echoing the hero */
+.work-section .section-heading h2 {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.14em;
+}
+.work-section .section-heading h2::after {
+  position: absolute;
+  left: -0.06em;
+  right: -0.08em;
+  bottom: 0.02em;
+  height: 0.16em;
+  border-radius: 999px;
+  background: var(--play-green);
+  opacity: 0.92;
+  transform: rotate(-0.8deg);
+  z-index: -1;
+  content: '';
+}
+
+/* Lab-binder ProjectCard: stitched vertical color spine + clean ink header rule */
+.project-card {
+  --stk-rest-rot: -7deg;
+  --stk-hover-rot: 9deg;
+  position: relative;
+  border-radius: 0.45rem 1.05rem 1.05rem 0.45rem;
+  padding-left: calc(clamp(1.1rem, 2vw, 1.5rem) + 14px);
+  background: var(--paper);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.project-grid .project-card--lead,
+.project-list .project-card {
+  padding-left: calc(clamp(1.25rem, 2.5vw, 2.2rem) + 14px);
+}
+.project-card--archive {
+  height: 100%;
+  padding-left: calc(1.2rem + 14px);
+}
+.project-card:nth-of-type(even) {
+  --stk-rest-rot: 6deg;
+  --stk-hover-rot: -9deg;
+}
+.project-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 14px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 14px, rgb(29 30 25 / 38%) 14px 16px),
+    var(--card-color);
+  border-right: 2px solid var(--ink);
+  pointer-events: none;
+  content: '';
+}
+.project-card__content {
+  padding-top: 0.25rem;
+}
+.project-card--archive .project-card__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.project-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1.5px solid var(--ink);
+}
+.project-card__head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.project-card__stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.project-card__cat {
+  display: inline-flex;
+  padding: 0.2rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--card-color) 28%, var(--paper));
+  box-shadow: 2px 2px 0 var(--ink);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.project-card__sticker-slot {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card-color) 48%, var(--paper));
+  border: 1.5px dashed var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(var(--stk-rest-rot));
+  transition:
+    transform 360ms cubic-bezier(0.175, 0.885, 0.12, 1.55),
+    box-shadow 260ms ease;
+}
+.project-card__meta {
+  margin: 0;
+}
+.project-card h3 {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+  margin-bottom: 0.65rem;
+}
+.project-card h3::after {
+  position: absolute;
+  left: -0.06em;
+  right: -0.08em;
+  bottom: 0.04em;
+  height: 0.28em;
+  z-index: -1;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--card-color) 65%, transparent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  content: '';
+}
+.project-card:is(:hover, :focus-within, .is-hovered) h3::after {
+  transform: scaleX(1);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .project-card__sticker-slot {
+  transform: translate(-2px, -5px) rotate(var(--stk-hover-rot)) scale(1.08);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .proj-sticker {
+  filter: drop-shadow(4px 5px 0 var(--ink));
+}
+
+/* Warm graph-paper drafting mat framing diagrams cleanly (zero diagram edits) */
+.project-card__stage {
+  padding: 11px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 55%, transparent);
+  border-radius: 0.65rem;
+  background:
+    linear-gradient(to right, rgb(29 30 25 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(29 30 25 / 7%) 1px, transparent 1px),
+    color-mix(in srgb, var(--card-color) 14%, var(--paper));
+  background-size: 16px 16px;
+}
+.project-card__stage .project-visual__root {
+  border: 2px solid var(--ink);
+  border-radius: 0.45rem;
+}
+@media (max-width: 720px) {
+  .project-card__stage {
+    padding: 0;
+    border: 2px solid var(--ink);
+    border-radius: 0.85rem;
+    background: var(--ink);
+  }
+  .project-card__stage .project-visual__root {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* Archive cards: wrap spec values naturally (no ellipses clipping) & align bottoms */
+.project-card--archive .project-card__spec-strip {
+  margin-top: 1rem;
+}
+.project-card--archive .project-card__spec-strip dd {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.archive-grid {
+  align-items: stretch;
+}
+.archive-grid > .work-item {
+  display: flex;
+  flex-direction: column;
+}
+.archive-grid .work-item__card {
+  display: flex;
+  flex: 1;
+}
+.archive-grid .project-card--archive {
+  width: 100%;
+}
+
+/* Per-project hover/focus sticker animations */
+@keyframes stk-led {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes stk-sweep {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(36deg);
+  }
+}
+@keyframes stk-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.15;
+  }
+}
+@keyframes stk-wave {
+  0%,
+  100% {
+    opacity: 0.18;
+    transform: translateX(-2px);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(2px);
+  }
+}
+@keyframes stk-pop {
+  0%,
+  100% {
+    transform: scale(0.9) rotate(0);
+  }
+  40% {
+    transform: scale(1.24) rotate(18deg);
+  }
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-led {
+  animation: stk-led 0.65s steps(2, end) infinite;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-led--2 {
+  animation-delay: 0.16s;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-led--3 {
+  animation-delay: 0.32s;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-led--4 {
+  animation-delay: 0.48s;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-needle {
+  animation: stk-sweep 0.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-cursor {
+  animation: stk-blink 0.6s step-end infinite;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-arc {
+  animation: stk-wave 0.9s ease-in-out infinite;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-arc--2 {
+  animation-delay: 0.18s;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-arc--3 {
+  animation-delay: 0.36s;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-flash {
+  animation: stk-pop 0.55s ease-out;
+}
+:is(.stk-note, .stk-dish-head, .stk-knob, .stk-layer, .stk-gear, .stk-tab, .stk-shutter) {
+  transition: transform 340ms cubic-bezier(0.175, 0.885, 0.12, 1.55);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-note {
+  transform: translate(3px, -5px) rotate(6deg);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-dish-head {
+  transform: rotate(-10deg);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-knob {
+  transform: rotate(95deg);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-layer--top {
+  transform: translateY(-6px);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-layer--mid {
+  transform: translateY(-2px);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-layer--bot {
+  transform: translateY(2px);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-gear {
+  transform: rotate(90deg);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-tab--1 {
+  transform: translateY(-5px);
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-tab--2 {
+  transform: translateY(-8px);
+  transition-delay: 50ms;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-tab--3 {
+  transform: translateY(-4px);
+  transition-delay: 100ms;
+}
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-shutter {
+  transform: translateY(3px);
+}
+
+/* Work page INDEX mini sticker alignment */
+.work-index__title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* Work opening: full-bleed dyed warm-paper wash matching Home & About heroes */
+.playground-page-hero:has([data-project-deck]) {
+  position: relative;
+}
+.playground-page-hero:has([data-project-deck]) > * {
+  position: relative;
+  z-index: 1;
+}
+.playground-page-hero:has([data-project-deck])::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      ellipse 44% 66% at calc(4% + var(--wash-x, 0%) * 1.15) calc(8% + var(--wash-y, 0%) * 0.85),
+      rgb(223 255 104 / 21%) 0%,
+      rgb(223 255 104 / 6%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 46% 60% at calc(10% + var(--wash-x, 0%) * 0.9) calc(96% + var(--wash-y, 0%) * 1.1),
+      rgb(255 152 114 / 15%) 0%,
+      rgb(255 152 114 / 4%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 38% 54% at calc(38% - var(--wash-x, 0%) * 0.65) calc(12% - var(--wash-y, 0%) * 0.6),
+      rgb(217 201 255 / 15%) 0%,
+      rgb(217 201 255 / 4%) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 56% 118% at 16% 52%,
+      rgb(246 242 231 / 99%) 0%,
+      rgb(246 242 231 / 96%) 46%,
+      rgb(246 242 231 / 72%) 68%,
+      rgb(246 242 231 / 0%) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgb(246 242 231 / 98%) 0%,
+      rgb(246 242 231 / 94%) 26%,
+      rgb(246 242 231 / 62%) 46%,
+      rgb(246 242 231 / 0%) 68%
+    );
+  pointer-events: none;
+}
+
+/* Below-the-fold Channel Sketchpad: seamless left-anchored paper fade so teal dots clear copy */
+.sketch-band {
+  position: relative;
+}
+.sketch-band::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      ellipse 44% 66% at calc(6% + var(--wash-x, 0%) * 1.1) calc(22% + var(--wash-y, 0%) * 0.8),
+      rgb(223 255 104 / 14%) 0%,
+      rgb(223 255 104 / 3%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 46% 64% at calc(12% + var(--wash-x, 0%) * 0.85) calc(88% + var(--wash-y, 0%) * 0.9),
+      rgb(255 152 114 / 11%) 0%,
+      transparent 74%
+    ),
+    linear-gradient(
+      90deg,
+      rgb(246 242 231 / 97%) 0%,
+      rgb(246 242 231 / 92%) 28%,
+      rgb(246 242 231 / 55%) 48%,
+      rgb(246 242 231 / 0%) 68%
+    );
+  pointer-events: none;
+  content: '';
+}
+.sketch-band__inner {
+  position: relative;
+  z-index: 1;
+}
+
+/* Playable /work/ .project-stack deck (progressive enhancement: static until JS mounts button) */
+.project-stack {
+  --deck-rx: 0deg;
+  --deck-ry: 0deg;
+  position: relative;
+  min-height: 21.5rem;
+  perspective: 900px;
+}
+.project-stack__frame {
+  position: absolute;
+  inset: 0;
+  transform: rotateX(var(--deck-rx)) rotateY(var(--deck-ry));
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+.project-stack.is-ready .project-stack__frame {
+  cursor: pointer;
+}
+.project-stack__sheet {
+  position: absolute;
+  inset: 1.15rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 2px solid var(--ink);
+  border-radius: 1.05rem;
+  padding: 1.35rem 1.5rem;
+  box-shadow: 6px 6px 0 var(--ink);
+  color: var(--ink);
+  transition:
+    transform 360ms cubic-bezier(0.175, 0.885, 0.12, 1.35),
+    box-shadow 260ms ease;
+}
+.project-stack__sheet--green {
+  background: var(--play-green);
+}
+.project-stack__sheet--coral {
+  background: var(--play-coral);
+}
+.project-stack__sheet--lilac {
+  background: var(--play-lilac);
+}
+.project-stack__sheet[data-depth='0'] {
+  z-index: 3;
+  transform: rotate(-1.5deg);
+}
+.project-stack__sheet[data-depth='1'] {
+  z-index: 2;
+  transform: rotate(5deg) translate(0.75rem, -0.35rem);
+}
+.project-stack__sheet[data-depth='2'] {
+  z-index: 1;
+  transform: rotate(-6.5deg) translate(-0.65rem, 0.55rem);
+}
+.project-stack.is-ready:hover .project-stack__sheet[data-depth='0'] {
+  transform: rotate(-2.5deg) translate(-2px, -4px);
+  box-shadow: 8px 9px 0 var(--ink);
+}
+.project-stack__sheet.is-peeling {
+  transform: translate(46%, -15%) rotate(13deg) scale(0.95);
+  box-shadow: 12px 14px 0 rgb(29 30 25 / 32%);
+  transition:
+    transform 230ms cubic-bezier(0.55, 0.055, 0.675, 0.19),
+    box-shadow 230ms ease;
+}
+.project-stack__sheet.is-settling {
+  transform: rotate(0) translate(0, -4px) scale(1.015);
+}
+.project-stack__top,
+.project-stack__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.project-stack__foot {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+}
+.project-stack__stickers {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-left: auto;
+}
+.project-stack__stickers .proj-sticker:first-child {
+  transform: rotate(-8deg);
+}
+.project-stack__stickers .proj-sticker:last-child {
+  transform: rotate(7deg) translateY(3px);
+}
+.project-stack__btn {
+  position: absolute;
+  right: 2.3rem;
+  bottom: 2.1rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.36rem 0.75rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.175, 0.885, 0.12, 1.55),
+    box-shadow 180ms ease;
+}
+.project-stack__btn[hidden] {
+  display: none;
+}
+.project-stack__btn:hover,
+.project-stack__btn:focus-visible {
+  background: var(--play-yellow);
+  transform: translate(-1px, -2px);
+  box-shadow: 4px 5px 0 var(--ink);
+}
+.project-stack__btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .project-stack__btn {
+    right: 0.75rem;
+    bottom: 0.75rem;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .proj-sticker,
+  .project-card__sticker-slot,
+  .project-card h3::after,
+  .project-stack__sheet,
+  .project-stack__frame,
+  .project-stack__btn,
+  :is(
+    .stk-note,
+    .stk-dish-head,
+    .stk-knob,
+    .stk-layer,
+    .stk-gear,
+    .stk-tab,
+    .stk-shutter,
+    .stk-led,
+    .stk-needle,
+    .stk-cursor,
+    .stk-arc,
+    .stk-flash
+  ) {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+html[data-motion='reduced']
+  :is(
+    .proj-sticker,
+    .project-card__sticker-slot,
+    .project-card h3::after,
+    .project-stack__sheet,
+    .project-stack__frame,
+    .project-stack__btn,
+    .stk-note,
+    .stk-dish-head,
+    .stk-knob,
+    .stk-layer,
+    .stk-gear,
+    .stk-tab,
+    .stk-shutter,
+    .stk-led,
+    .stk-needle,
+    .stk-cursor,
+    .stk-arc,
+    .stk-flash
+  ) {
+  transition: none !important;
+  animation: none !important;
+}

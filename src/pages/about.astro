@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import ChipSnapshot from '../components/ChipSnapshot.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { homepageProjects } from '../data/curation';
@@ -27,55 +28,7 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
         simulators, and desktop apps.
       </p>
     </div>
-    <div class="curiosity-map" aria-hidden="true">
-      <svg viewBox="0 0 520 360" role="none">
-        <defs>
-          <pattern id="about-map-dots" width="22" height="22" patternUnits="userSpaceOnUse">
-            <circle cx="2" cy="2" r="1.4" fill="#1d1e19" opacity="0.2" />
-          </pattern>
-        </defs>
-        <rect width="520" height="360" fill="url(#about-map-dots)" />
-        <path
-          d="M 85 114 C 162 38, 218 182, 285 100 S 401 66, 449 172"
-          fill="none"
-          stroke="#1d1e19"
-          stroke-width="3"
-          stroke-dasharray="8 7"
-        />
-        <path
-          d="M 105 145 C 165 248, 267 253, 332 250 S 406 224, 449 172"
-          fill="none"
-          stroke="#1d1e19"
-          stroke-width="2"
-        />
-        <path
-          d="M 268 140 C 232 184, 184 205, 118 134"
-          fill="none"
-          stroke="#c84627"
-          stroke-width="3"
-        />
-        <circle cx="85" cy="114" r="38" fill="#dfff68" stroke="#1d1e19" stroke-width="3" />
-        <circle cx="285" cy="100" r="45" fill="#ffdc63" stroke="#1d1e19" stroke-width="3" />
-        <circle cx="449" cy="172" r="34" fill="#ff8567" stroke="#1d1e19" stroke-width="3" />
-        <circle cx="182" cy="212" r="13" fill="#6072f5" stroke="#1d1e19" stroke-width="3" />
-        <circle cx="332" cy="250" r="24" fill="#f6f2e7" stroke="#1d1e19" stroke-width="3" />
-        <path
-          d="M 70 83 l 10 -18 M 98 68 l 7 -20 M 458 220 l 18 8"
-          stroke="#1d1e19"
-          stroke-width="3"
-          stroke-linecap="round"
-        />
-        <text x="85" y="120" text-anchor="middle" class="curiosity-map__text">
-          BUILD
-        </text>
-        <text x="285" y="106" text-anchor="middle" class="curiosity-map__text">
-          TEST
-        </text>
-        <text x="449" y="178" text-anchor="middle" class="curiosity-map__text">
-          SHIP
-        </text>
-      </svg>
-    </div>
+    <ChipSnapshot />
   </section>
 
   <section class="about-story page-shell" aria-labelledby="story-title">

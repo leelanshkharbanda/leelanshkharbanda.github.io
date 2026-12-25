@@ -2,6 +2,9 @@
 import type { CollectionEntry } from 'astro:content';
 import { projectTechMeta } from '../data/project-meta';
 import { roleLabels, statusLabels } from '../data/site';
+import '../styles/sketchbook-projects.css';
+import KladdeVisual from './KladdeVisual.astro';
+import ProjectSticker from './ProjectSticker.astro';
 import ProjectVisual from './ProjectVisual.astro';
 
 interface Props {
@@ -12,6 +15,7 @@ interface Props {
 }
 
 const cardColors: Record<string, string> = {
+  kladde: 'var(--play-coral)',
   'chronos-dsp': 'var(--play-blue)',
   'life-os': 'var(--play-green)',
   'modulation-studio': 'var(--play-yellow)',
@@ -45,13 +49,23 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
   style={`--card-color: ${cardColor}`}
 >
   <div class="project-card__content">
-    <div class="project-card__datum" data-scramble data-scramble-text={datum}>
-      <span class="sr-only">Project </span>
-      {datum}
-    </div>
-    <div class="project-card__meta">
-      <span>{statusLabels[data.status]}</span>
-      <span>{credit}</span>
+    <div class="project-card__head">
+      <div class="project-card__head-left">
+        <div class="project-card__stamp">
+          <div class="project-card__datum" data-scramble data-scramble-text={datum}>
+            <span class="sr-only">Project </span>
+            {datum}
+          </div>
+          {meta && <span class="project-card__cat">{meta.categoryLabel}</span>}
+        </div>
+        <div class="project-card__meta">
+          <span>{statusLabels[data.status]}</span>
+          <span>{credit}</span>
+        </div>
+      </div>
+      <div class="project-card__sticker-slot">
+        <ProjectSticker projectId={project.id} size="card" />
+      </div>
     </div>
     <h3>
       <a href={`/work/${project.id}/`}>{shortTitle}</a>
@@ -80,6 +94,12 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
       )}
     </div>
   </div>
+
+  {showVisual && project.id === 'kladde' && (
+    <div class="project-card__stage">
+      <KladdeVisual variant="card" caption={data.diagramCaption} />
+    </div>
+  )}
 
   {showVisual && data.diagram !== 'none' && (
     <div class="project-card__stage">

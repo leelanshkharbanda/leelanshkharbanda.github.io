@@ -5,6 +5,7 @@ import { PDFDocument } from 'pdf-lib';
 
 const projectSlugs = [
   'chronos-dsp',
+  'kladde',
   'life-os',
   'modulation-studio',
   'hpc-boost',
@@ -32,12 +33,33 @@ test('home orients the visitor and shows exactly three selected projects', async
   await expect(page.locator('a[href^="mailto:leelansh24319@iiitd.ac.in"]').first()).toBeVisible();
 });
 
-test('work index preserves the five plus three curation model', async ({ page }) => {
+test('work index preserves the six plus three curation model', async ({ page }) => {
   await page.goto('/work/');
-  await expect(page.locator('.project-list .project-card')).toHaveCount(5);
+  await expect(page.locator('.project-list .project-card')).toHaveCount(6);
   await expect(page.locator('.archive-grid .project-card')).toHaveCount(3);
+  await expect(
+    page.locator('#project-kladde a[href="https://github.com/leelanshkharbanda/kladde"]'),
+  ).toBeVisible();
   await expect(page.locator('body')).not.toContainText('AionUi');
   await expect(page.locator('body')).not.toContainText('posthog');
+});
+
+test('kladde case study links to repo and release and toggles notebook visual', async ({
+  page,
+}) => {
+  await page.goto('/work/kladde/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Kladde');
+  await expect(
+    page.locator('.case-links a[href="https://github.com/leelanshkharbanda/kladde"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('.case-links a[href="https://github.com/leelanshkharbanda/kladde/releases"]'),
+  ).toBeVisible();
+  const visual = page.locator('[data-kladde-visual]');
+  await expect(visual).toHaveAttribute('data-mode', 'written');
+  await visual.locator('[data-kladde-toggle="voice"]').click();
+  await expect(visual).toHaveAttribute('data-mode', 'voice');
+  await expect(visual.locator('[data-kladde-status]')).toContainText('voice');
 });
 
 for (const slug of projectSlugs) {

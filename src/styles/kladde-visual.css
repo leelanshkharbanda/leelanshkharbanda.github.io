@@ -1,0 +1,301 @@
+/* Bespoke sketchbook visual for Kladde (scoped; zero edits to global or deck CSS). */
+.kladde-visual {
+  position: relative;
+  margin: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0.65rem;
+  background: #fbf8f0;
+  color: var(--ink);
+  overflow: hidden;
+  view-transition-name: none;
+}
+
+.project-card:hover .kladde-visual,
+.project-card:focus-within .kladde-visual,
+.case-body > .kladde-visual {
+  view-transition-name: var(--visual-transition-name, none);
+}
+
+.kladde-visual--hero {
+  box-shadow: 7px 7px 0 var(--ink);
+  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+}
+
+.kladde-visual__canvas {
+  position: relative;
+  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2.5vw, 1.8rem) 1.25rem;
+  background:
+    radial-gradient(circle at 16% 18%, rgb(255 152 114 / 16%), transparent 46%),
+    radial-gradient(circle at 86% 84%, rgb(223 255 104 / 18%), transparent 44%),
+    radial-gradient(#d7cfc0 0.8px, transparent 0.8px), #f6efe1;
+  background-size:
+    auto,
+    auto,
+    18px 18px,
+    auto;
+}
+
+.kladde-visual__tape {
+  position: absolute;
+  top: 0.4rem;
+  left: 50%;
+  z-index: 4;
+  width: 78px;
+  height: 20px;
+  border: 1.5px solid rgb(29 30 25 / 32%);
+  border-radius: 2px;
+  background: rgb(255 220 99 / 84%);
+  transform: translateX(-50%) rotate(-3deg);
+  pointer-events: none;
+}
+
+.kladde-visual__ribbon {
+  position: absolute;
+  top: 0;
+  right: 2.1rem;
+  z-index: 2;
+  width: 14px;
+  height: 36px;
+  background: #e06b34;
+  border: 1.5px solid var(--ink);
+  border-top: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+  transform-origin: top center;
+  transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
+  pointer-events: none;
+}
+
+.kladde-visual:is(:hover, :focus-within) .kladde-visual__ribbon {
+  transform: rotate(-8deg) translateY(3px);
+}
+
+.kladde-visual__spread {
+  display: grid;
+  grid-template-columns: minmax(96px, 0.42fr) minmax(0, 1fr);
+  max-width: 520px;
+  margin-inline: auto;
+  border: 2.25px solid var(--ink);
+  border-radius: 0.55rem 0.85rem 0.85rem 0.55rem;
+  background: #fbf8f0;
+  box-shadow: 6px 6px 0 var(--ink);
+  overflow: hidden;
+  transform: rotate(-1.2deg);
+  transition:
+    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.45),
+    box-shadow 240ms ease;
+}
+
+.kladde-visual--hero .kladde-visual__spread {
+  max-width: 640px;
+}
+
+.kladde-visual:is(:hover, :focus-within) .kladde-visual__spread {
+  transform: rotate(0deg) translate(-2px, -3px);
+  box-shadow: 8px 9px 0 var(--ink);
+}
+
+.kladde-visual__cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.15rem 0.75rem;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 15px, rgb(29 30 25 / 16%) 15px 17px),
+    linear-gradient(160deg, #ef834c 0%, #dc652f 100%);
+  border-right: 2.25px solid var(--ink);
+}
+
+.kladde-visual__icon {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  border: 2px solid var(--ink);
+  background: #fbf8f0;
+  box-shadow: 3px 3px 0 var(--ink);
+  transform: rotate(-4deg);
+  transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
+}
+
+.kladde-visual:is(:hover, :focus-within) .kladde-visual__icon {
+  transform: rotate(2deg) scale(1.04);
+}
+
+.kladde-visual__cover-label {
+  padding: 0.12rem 0.48rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: #fbf8f0;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.kladde-visual__lock {
+  position: absolute;
+  top: 0.55rem;
+  left: 0.55rem;
+  display: grid;
+  place-items: center;
+}
+
+.kladde-visual__page {
+  position: relative;
+  display: grid;
+  min-height: 158px;
+  padding: 0.9rem 0.9rem 0.9rem 1.85rem;
+  background: #fffdf6;
+}
+
+.kladde-visual__margin {
+  position: absolute;
+  top: 0.85rem;
+  bottom: 0.85rem;
+  left: 0.55rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.kladde-visual__dot {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #f6efe1;
+}
+
+.kladde-visual__sheet {
+  grid-area: 1 / 1;
+  display: grid;
+  align-items: center;
+  opacity: 0;
+  transform: translateX(10px) rotate(1deg);
+  transition:
+    opacity 240ms ease,
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.kladde-visual[data-mode='written'] .kladde-visual__sheet--written,
+.kladde-visual[data-mode='voice'] .kladde-visual__sheet--voice {
+  opacity: 1;
+  transform: none;
+}
+
+.kladde-visual__sketch {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kladde-visual__tabs {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.kladde-visual__tab {
+  min-height: 2rem;
+  padding: 0.25rem 0.78rem;
+  border: 1.75px solid var(--ink);
+  border-radius: 999px;
+  background: #fbf8f0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.kladde-visual__tab[aria-pressed='true'] {
+  background: var(--play-green);
+}
+
+.kladde-visual__tab:hover,
+.kladde-visual__tab:focus-visible {
+  background: var(--play-yellow);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.kladde-visual__caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1.75px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  line-height: 1.45;
+}
+
+.kladde-visual__stamp {
+  color: var(--play-green);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Kladde die-cut sticker hover animation (scoped here, zero deck CSS edits) */
+.project-card:is(:hover, :focus-within, .is-hovered) .stk-kladde-ribbon {
+  transform: translateY(3px) rotate(-6deg);
+}
+
+.stk-kladde-ribbon {
+  transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
+  transform-origin: center top;
+}
+
+@media (max-width: 520px) {
+  .kladde-visual__spread {
+    grid-template-columns: 88px minmax(0, 1fr);
+    transform: none;
+  }
+
+  .kladde-visual__icon {
+    width: 58px;
+    height: 58px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kladde-visual__spread,
+  .kladde-visual__icon,
+  .kladde-visual__ribbon,
+  .kladde-visual__sheet,
+  .kladde-visual__tab,
+  .stk-kladde-ribbon {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html[data-motion='reduced']
+  :is(
+    .kladde-visual__spread,
+    .kladde-visual__icon,
+    .kladde-visual__ribbon,
+    .kladde-visual__sheet,
+    .kladde-visual__tab,
+    .stk-kladde-ribbon
+  ) {
+  transition: none !important;
+  transform: none !important;
+}

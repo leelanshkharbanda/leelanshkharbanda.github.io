@@ -9,6 +9,12 @@ const allSlugs = [...featuredProjects, ...archiveProjects];
 const entries = await Promise.all(allSlugs.map((slug) => getEntry('projects', slug)));
 const projects = requireProjectEntries(allSlugs, entries);
 
+const totalCount = String(projects.length).padStart(2, '0');
+const countByCategory = (cat: string) =>
+  String(
+    projects.filter((project) => projectTechMeta[project.id]?.category === cat).length,
+  ).padStart(2, '0');
+
 const commandRows = [
   ...projects.map((project, index) => {
     const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
@@ -30,7 +36,7 @@ const commandRows = [
     target: 'all',
     badge: 'FILTER',
     label: 'filter all projects',
-    hint: '08',
+    hint: totalCount,
     keywords: 'filter all projects work reset',
   },
   {
@@ -39,7 +45,7 @@ const commandRows = [
     target: 'vlsi',
     badge: 'FILTER',
     label: 'filter vlsi / arch',
-    hint: '03',
+    hint: countByCategory('vlsi'),
     keywords: 'filter vlsi arch architecture riscv moe hpc pmu',
   },
   {
@@ -48,7 +54,7 @@ const commandRows = [
     target: 'dsp',
     badge: 'FILTER',
     label: 'filter dsp / rf',
-    hint: '02',
+    hint: countByCategory('dsp'),
     keywords: 'filter dsp rf signal chronos modulation qpsk',
   },
   {
@@ -57,8 +63,8 @@ const commandRows = [
     target: 'systems',
     badge: 'FILTER',
     label: 'filter systems',
-    hint: '03',
-    keywords: 'filter systems life-os erp tasveer tauri',
+    hint: countByCategory('systems'),
+    keywords: 'filter systems kladde life-os erp tasveer tauri android journal',
   },
   {
     id: 'copy-email',

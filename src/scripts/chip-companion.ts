@@ -3,8 +3,20 @@ import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 const MOODS = ['curious', 'happy', 'wink', 'spark', 'sleepy'] as const;
 type Mood = (typeof MOODS)[number];
 
+const MOOD_META: Record<
+  Mood,
+  { rx: number; ry: number; rz: number; sticker: string; hop: number; blinkMs: number }
+> = {
+  curious: { rx: 12, ry: -15, rz: -2, sticker: 'hi!', hop: -6, blinkMs: 90 },
+  happy: { rx: 8, ry: -10, rz: 1.5, sticker: 'yay!', hop: -16, blinkMs: 75 },
+  wink: { rx: 11, ry: -21, rz: 5.5, sticker: 'heh', hop: -10, blinkMs: 110 },
+  spark: { rx: 5, ry: -12, rz: -4.5, sticker: 'whoa', hop: -19, blinkMs: 65 },
+  sleepy: { rx: 18, ry: -11, rz: -5.5, sticker: 'zzz', hop: 3, blinkMs: 170 },
+};
+
 const REST_RX = 12;
 const REST_RY = -15;
+const REST_RZ = -2;
 const MAX_TILT_X = 9;
 const MAX_TILT_Y = 11;
 const MAX_EYE_X = 7.5;
@@ -48,11 +60,14 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
   const caption = stage?.querySelector<HTMLElement>('[data-chip-caption]');
   const statusEl = stage?.querySelector<HTMLElement>('[data-chip-status]');
   const moodLabel = stage?.querySelector<HTMLElement>('[data-chip-mood-label]');
+  const countEl = stage?.querySelector<HTMLElement>('.chip-caption__hint');
+  const stickerEl = chip.querySelector<HTMLElement>('[data-chip-sticker]');
   if (trigger instanceof HTMLButtonElement) trigger.hidden = false;
   if (caption) caption.hidden = false;
 
   const rx = makeSpring(REST_RX);
   const ry = makeSpring(REST_RY);
+  const rz = makeSpring(REST_RZ);
   const eyeX = makeSpring(0);
   const eyeY = makeSpring(0);
   const press = makeSpring(0);
@@ -63,28 +78,45 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
   let rafId = 0;
   let lastTime = 0;
   let blinkTimer = 0;
+  let burstTimer = 0;
+  let greetTimer = 0;
+  let lastTapAt = 0;
+  let rapidTaps = 0;
   let moodIndex = Math.max(0, MOODS.indexOf((chip.dataset.mood as Mood) ?? 'curious'));
+  let restPose = MOOD_META[MOODS[moodIndex]!];
 
   const apply = () => {
     chip.style.setProperty('--chip-rx', `${rx.value.toFixed(2)}deg`);
     chip.style.setProperty('--chip-ry', `${ry.value.toFixed(2)}deg`);
+    chip.style.setProperty('--chip-rz', `${rz.value.toFixed(2)}deg`);
     chip.style.setProperty('--eye-x', `${eyeX.value.toFixed(2)}px`);
     chip.style.setProperty('--eye-y', `${eyeY.value.toFixed(2)}px`);
     chip.style.setProperty('--chip-press', `${press.value.toFixed(2)}px`);
     chip.style.setProperty('--eye-scale-y', `${eyeScale.value.toFixed(3)}`);
     chip.style.setProperty('--light-x', `${lightX.value.toFixed(1)}%`);
     chip.style.setProperty('--light-y', `${lightY.value.toFixed(1)}%`);
-    stage?.style.setProperty('--shadow-x', `${(16 - (ry.value - REST_RY) * 0.85).toFixed(1)}px`);
-    stage?.style.setProperty('--shadow-y', `${(26 + (rx.value - REST_RX) * 0.7).toFixed(1)}px`);
+    const lift = clamp(-press.value / 18, -0.35, 1);
+    stage?.style.setProperty('--shadow-x', `${(16 - (ry.value - REST_RY) * 0.9).toFixed(1)}px`);
+    stage?.style.setProperty(
+      '--shadow-y',
+      `${(28 + (rx.value - REST_RX) * 0.75 + lift * 10).toFixed(1)}px`,
+    );
+    stage?.style.setProperty('--shadow-scale', `${(1 - press.value * 0.012).toFixed(3)}`);
   };
 
   const resetInstant = () => {
     window.cancelAnimationFrame(rafId);
     window.clearTimeout(blinkTimer);
+    window.clearTimeout(burstTimer);
+    window.clearTimeout(greetTimer);
     rafId = 0;
     blinkTimer = 0;
-    rx.value = rx.target = REST_RX;
-    ry.value = ry.target = REST_RY;
+    burstTimer = 0;
+    greetTimer = 0;
+    stage?.classList.remove('is-bursting', 'is-delighted');
+    rx.value = rx.target = restPose.rx;
+    ry.value = ry.target = restPose.ry;
+    rz.value = rz.target = restPose.rz;
     eyeX.value = eyeX.target = 0;
     eyeY.value = eyeY.target = 0;
     press.value = press.target = 0;
@@ -103,11 +135,12 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     lastTime = now;
 
     const settled = [
-      stepSpring(rx, dt, 190, 22),
-      stepSpring(ry, dt, 190, 22),
+      stepSpring(rx, dt, 190, 20),
+      stepSpring(ry, dt, 190, 20),
+      stepSpring(rz, dt, 210, 19),
       stepSpring(eyeX, dt, 260, 24),
       stepSpring(eyeY, dt, 260, 24),
-      stepSpring(press, dt, 520, 24),
+      stepSpring(press, dt, 420, 20),
       stepSpring(eyeScale, dt, 580, 28),
       stepSpring(lightX, dt, 160, 22),
       stepSpring(lightY, dt, 160, 22),
@@ -133,30 +166,76 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     }
   };
 
+  const triggerBurst = (delighted = false) => {
+    if (!stage || isMotionReduced()) return;
+    stage.classList.remove('is-bursting', 'is-delighted');
+    // Force reflow so rapid mood clicks replay the one-shot burst crisply
+    void stage.offsetWidth;
+    stage.classList.add('is-bursting');
+    if (delighted) stage.classList.add('is-delighted');
+    window.clearTimeout(burstTimer);
+    burstTimer = window.setTimeout(() => {
+      stage.classList.remove('is-bursting', 'is-delighted');
+    }, 980);
+  };
+
   const setMood = (mood: Mood) => {
+    restPose = MOOD_META[mood];
     chip.dataset.mood = mood;
+    if (stage) stage.dataset.mood = mood;
     if (moodLabel) moodLabel.textContent = mood;
+    if (countEl) countEl.textContent = `mood ${moodIndex + 1}/${MOODS.length}`;
+    if (stickerEl) stickerEl.textContent = restPose.sticker;
     if (statusEl) statusEl.textContent = `Microchip companion expression: ${mood}.`;
   };
 
   const react = () => {
+    const now = performance.now();
+    rapidTaps = now - lastTapAt < 650 ? rapidTaps + 1 : 1;
+    lastTapAt = now;
+    const delighted = rapidTaps >= 3;
+    if (delighted) rapidTaps = 0;
+
     moodIndex = (moodIndex + 1) % MOODS.length;
-    setMood(MOODS[moodIndex]!);
+    const nextMood = MOODS[moodIndex]!;
+    setMood(nextMood);
     if (isMotionReduced()) return;
 
-    // Tactile ZIF-socket press + quick eye blink rebound
-    press.value = 8;
-    press.velocity = 85;
+    // Physical socket press + mood-specific hop, head cock, blink & hand-drawn burst
+    rx.target = restPose.rx;
+    ry.target = restPose.ry;
+    rz.target = restPose.rz;
+    press.value = delighted ? restPose.hop - 8 : 7;
+    press.velocity = delighted ? -190 : 120;
     press.target = 0;
+    rz.velocity += delighted ? 140 : nextMood === 'wink' ? 90 : nextMood === 'spark' ? -95 : 55;
     eyeScale.value = 1;
     eyeScale.velocity = 0;
-    eyeScale.target = 0.16;
+    eyeScale.target = 0.14;
     window.clearTimeout(blinkTimer);
     blinkTimer = window.setTimeout(() => {
       eyeScale.target = 1;
       wake();
-    }, 95);
+    }, restPose.blinkMs);
+    triggerBurst(delighted);
     wake();
+  };
+
+  const greet = () => {
+    if (isMotionReduced()) return;
+    // Brief one-shot hello tilt & blink as it meets you; settles well before idle checks
+    greetTimer = window.setTimeout(() => {
+      if (signal?.aborted || isMotionReduced()) return;
+      rz.value = REST_RZ - 5;
+      rx.value = REST_RX - 4;
+      eyeScale.value = 0.18;
+      blinkTimer = window.setTimeout(() => {
+        if (signal?.aborted || isMotionReduced()) return;
+        eyeScale.target = 1;
+        wake();
+      }, 90);
+      wake();
+    }, 180);
   };
 
   const onPointerMove = (e: PointerEvent) => {
@@ -168,19 +247,21 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     const dx = clamp((e.clientX - cx) / Math.max(260, window.innerWidth * 0.42), -1, 1);
     const dy = clamp((e.clientY - cy) / Math.max(220, window.innerHeight * 0.42), -1, 1);
 
-    ry.target = REST_RY + dx * MAX_TILT_Y;
-    rx.target = REST_RX - dy * MAX_TILT_X;
+    ry.target = restPose.ry + dx * MAX_TILT_Y;
+    rx.target = restPose.rx - dy * MAX_TILT_X;
+    rz.target = restPose.rz + dx * 2.2;
     eyeX.target = dx * MAX_EYE_X;
     eyeY.target = dy * MAX_EYE_Y;
-    lightX.target = clamp(50 + dx * 42, 8, 92);
-    lightY.target = clamp(50 + dy * 42, 8, 92);
+    lightX.target = clamp(50 + dx * 44, 8, 92);
+    lightY.target = clamp(50 + dy * 44, 8, 92);
     wake();
   };
 
   const onPointerLeave = () => {
     if (isMotionReduced()) return;
-    rx.target = REST_RX;
-    ry.target = REST_RY;
+    rx.target = restPose.rx;
+    ry.target = restPose.ry;
+    rz.target = restPose.rz;
     eyeX.target = 0;
     eyeY.target = 0;
     lightX.target = 28;
@@ -190,8 +271,9 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
 
   const onFocus = () => {
     if (isMotionReduced()) return;
-    rx.target = REST_RX - 3;
-    ry.target = REST_RY + 5;
+    rx.target = restPose.rx - 3.5;
+    ry.target = restPose.ry + 5;
+    rz.target = restPose.rz + 2;
     eyeY.target = -1.5;
     wake();
   };
@@ -214,16 +296,67 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
   signal?.addEventListener('abort', () => {
     window.cancelAnimationFrame(rafId);
     window.clearTimeout(blinkTimer);
+    window.clearTimeout(burstTimer);
+    window.clearTimeout(greetTimer);
     rafId = 0;
     blinkTimer = 0;
+    burstTimer = 0;
+    greetTimer = 0;
   });
 
+  if (stage) stage.dataset.mood = MOODS[moodIndex]!;
   apply();
+  greet();
 }
 
 export function initChipCompanions(): void {
   registerRouteLifecycle((signal) => {
     const chip = document.querySelector<HTMLElement>('[data-chip-companion]');
     if (chip) mountChipCompanion(chip, signal);
+  });
+}
+
+export function mountChipSnapshot(wrap: HTMLElement, signal?: AbortSignal): void {
+  const shutter = wrap.querySelector<HTMLButtonElement>('[data-snap-shutter]');
+  const moodEl = wrap.querySelector<HTMLElement>('[data-snap-mood]');
+  const frameEl = wrap.querySelector<HTMLElement>('[data-snap-frame]');
+  const statusEl = wrap.querySelector<HTMLElement>('[data-snap-status]');
+  if (!shutter) return;
+  shutter.hidden = false;
+
+  let index = Math.max(0, MOODS.indexOf((wrap.dataset.mood as Mood) ?? 'curious'));
+  let devTimer = 0;
+
+  const snap = () => {
+    index = (index + 1) % MOODS.length;
+    const mood = MOODS[index]!;
+    const frame = String(index + 1).padStart(2, '0');
+    wrap.dataset.mood = mood;
+    wrap.dataset.frame = String(index + 1);
+    if (moodEl) moodEl.textContent = mood;
+    if (frameEl) frameEl.textContent = `tasveer #${frame}/0${MOODS.length}`;
+    if (statusEl) statusEl.textContent = `Instant photo expression: ${mood}.`;
+
+    if (isMotionReduced()) return;
+    wrap.classList.remove('is-developing');
+    void wrap.offsetWidth;
+    wrap.classList.add('is-developing');
+    window.clearTimeout(devTimer);
+    devTimer = window.setTimeout(() => {
+      wrap.classList.remove('is-developing');
+    }, 820);
+  };
+
+  shutter.addEventListener('click', snap, { signal });
+  signal?.addEventListener('abort', () => {
+    window.clearTimeout(devTimer);
+    wrap.classList.remove('is-developing');
+  });
+}
+
+export function initChipSnapshots(): void {
+  registerRouteLifecycle((signal) => {
+    const wrap = document.querySelector<HTMLElement>('[data-chip-snapshot]');
+    if (wrap) mountChipSnapshot(wrap, signal);
   });
 }

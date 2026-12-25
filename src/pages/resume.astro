@@ -1,13 +1,13 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { featuredProjects } from '../data/curation';
+import { resumeProjects } from '../data/curation';
 import { requireProjectEntries } from '../data/projects';
 import { roleLabels, site, statusLabels } from '../data/site';
 import { toolkit } from '../data/toolkit';
 
-const entries = await Promise.all(featuredProjects.map((slug) => getEntry('projects', slug)));
-const projects = requireProjectEntries(featuredProjects, entries);
+const entries = await Promise.all(resumeProjects.map((slug) => getEntry('projects', slug)));
+const projects = requireProjectEntries(resumeProjects, entries);
 const description = 'Résumé for Leelansh Kharbanda, B.Tech ECE student at IIIT Delhi.';
 ---
 

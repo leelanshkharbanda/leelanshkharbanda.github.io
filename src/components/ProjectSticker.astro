@@ -1,0 +1,697 @@
+---
+interface Props {
+  projectId: string;
+  size?: 'card' | 'deck' | 'mini';
+  class?: string;
+}
+
+const { projectId, size = 'card', class: className = '' } = Astro.props;
+const dims = size === 'mini' ? 28 : size === 'deck' ? 56 : 78;
+const knownId = [
+  'hpc-boost',
+  'life-os',
+  'chronos-dsp',
+  'modulation-studio',
+  'moe-memory-wall',
+  'riscv-simulator',
+  'university-erp',
+  'tasveer',
+  'kladde',
+].includes(projectId)
+  ? projectId
+  : 'hpc-boost';
+---
+
+<span
+  class={`proj-sticker proj-sticker--${size} proj-sticker--${knownId} ${className}`.trim()}
+  data-project-sticker={knownId}
+  aria-hidden="true"
+>
+  <svg
+    viewBox="0 0 88 88"
+    width={dims}
+    height={dims}
+    focusable="false"
+    aria-hidden="true"
+    class="proj-sticker__svg"
+  >
+    {knownId === 'hpc-boost' && (
+      <g class="stk-chip">
+        {/* Die-cut vinyl backing */}
+        <rect
+          x="10"
+          y="10"
+          width="68"
+          height="68"
+          rx="18"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* 4 PMU pins top & bottom */}
+        <g stroke="#1d1e19" stroke-width="2" stroke-linejoin="round" fill="#ffdc63">
+          <rect x="24" y="15" width="7" height="10" rx="2" />
+          <rect x="35" y="15" width="7" height="10" rx="2" />
+          <rect x="46" y="15" width="7" height="10" rx="2" />
+          <rect x="57" y="15" width="7" height="10" rx="2" />
+          <rect x="24" y="63" width="7" height="10" rx="2" />
+          <rect x="35" y="63" width="7" height="10" rx="2" />
+          <rect x="46" y="63" width="7" height="10" rx="2" />
+          <rect x="57" y="63" width="7" height="10" rx="2" />
+        </g>
+        {/* Ceramic package body */}
+        <rect
+          x="17"
+          y="23"
+          width="54"
+          height="42"
+          rx="8"
+          fill="#ff8567"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Die window */}
+        <rect
+          x="25"
+          y="30"
+          width="38"
+          height="28"
+          rx="5"
+          fill="#1d1e19"
+          stroke="#1d1e19"
+          stroke-width="1.5"
+        />
+        {/* 4 glowing PMU counter LEDs */}
+        <circle class="stk-led stk-led--1" cx="32" cy="37" r="2.8" fill="#dfff68" />
+        <circle class="stk-led stk-led--2" cx="40" cy="37" r="2.8" fill="#ffdc63" />
+        <circle class="stk-led stk-led--3" cx="48" cy="37" r="2.8" fill="#75d6d2" />
+        <circle class="stk-led stk-led--4" cx="56" cy="37" r="2.8" fill="#ff8567" />
+        {/* Tiny gauge arc + animated needle */}
+        <path
+          d="M31 53 A13 13 0 0 1 57 53"
+          fill="none"
+          stroke="#f6f2e7"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <g class="stk-needle" transform-origin="44 53">
+          <line
+            x1="44"
+            y1="53"
+            x2="37"
+            y2="44"
+            stroke="#dfff68"
+            stroke-width="2.5"
+            stroke-linecap="round"
+          />
+          <circle cx="44" cy="53" r="2.8" fill="#f6f2e7" />
+        </g>
+        {/* Corner pin-1 dimple */}
+        <circle cx="21" cy="27" r="2" fill="#fbf8f0" stroke="#1d1e19" stroke-width="1" />
+      </g>
+    )}
+
+    {knownId === 'life-os' && (
+      <g class="stk-desk">
+        {/* Die-cut lime vinyl backing */}
+        <path
+          d="M16 14 Q44 6 72 14 Q80 44 74 72 Q44 82 14 72 Q8 44 16 14 Z"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* Floating sticky note behind monitor */}
+        <g class="stk-note">
+          <rect
+            x="55"
+            y="14"
+            width="19"
+            height="19"
+            rx="3"
+            fill="#ffdc63"
+            stroke="#1d1e19"
+            stroke-width="2"
+            transform="rotate(10 64 23)"
+          />
+          <line
+            x1="60"
+            y1="21"
+            x2="69"
+            y2="23"
+            stroke="#1d1e19"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+          <line
+            x1="59"
+            y1="26"
+            x2="66"
+            y2="27"
+            stroke="#1d1e19"
+            stroke-width="1.6"
+            stroke-linecap="round"
+          />
+        </g>
+        {/* Retro CRT body */}
+        <rect
+          x="19"
+          y="20"
+          width="46"
+          height="42"
+          rx="7"
+          fill="#dfff68"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Dark CRT bezel */}
+        <rect
+          x="25"
+          y="26"
+          width="34"
+          height="24"
+          rx="4"
+          fill="#1d1e19"
+          stroke="#1d1e19"
+          stroke-width="1.5"
+        />
+        {/* Cute prompt eyes + blinking cursor */}
+        <circle cx="34" cy="35" r="2.2" fill="#dfff68" />
+        <circle cx="49" cy="35" r="2.2" fill="#dfff68" />
+        <path
+          d="M36 42 Q41.5 46 47 42"
+          fill="none"
+          stroke="#dfff68"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <rect class="stk-cursor" x="52" y="40" width="4" height="6" rx="1" fill="#ff8567" />
+        {/* Floppy slot & power dot */}
+        <rect x="42" y="55" width="15" height="3" rx="1.5" fill="#1d1e19" />
+        <circle cx="27" cy="56.5" r="2.2" fill="#ff8567" stroke="#1d1e19" stroke-width="1.2" />
+        {/* Mini keyboard base */}
+        <path
+          d="M16 66 L68 66 L72 72 L12 72 Z"
+          fill="#f6f2e7"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+        <line
+          x1="23"
+          y1="69"
+          x2="61"
+          y2="69"
+          stroke="#1d1e19"
+          stroke-width="1.8"
+          stroke-dasharray="4 3"
+        />
+      </g>
+    )}
+
+    {knownId === 'chronos-dsp' && (
+      <g class="stk-dish">
+        {/* Die-cut backing */}
+        <circle cx="44" cy="44" r="35" fill="#fbf8f0" stroke="#1d1e19" stroke-width="2.2" />
+        {/* Tripod stand */}
+        <path
+          d="M31 71 L38 56 L47 71 M38 56 L38 71"
+          fill="none"
+          stroke="#1d1e19"
+          stroke-width="3"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect
+          x="29"
+          y="69"
+          width="20"
+          height="5"
+          rx="2.5"
+          fill="#ffdc63"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        {/* Rotating parabolic dish */}
+        <g class="stk-dish-head" transform-origin="38 53">
+          <path
+            d="M21 31 Q20 55 46 58 L55 24 Z"
+            fill="#6072f5"
+            stroke="#1d1e19"
+            stroke-width="2.4"
+            stroke-linejoin="round"
+          />
+          <ellipse
+            cx="40"
+            cy="41"
+            rx="10"
+            ry="20"
+            transform="rotate(20 40 41)"
+            fill="#f6f2e7"
+            stroke="#1d1e19"
+            stroke-width="2.2"
+          />
+          <line
+            x1="34"
+            y1="40"
+            x2="54"
+            y2="34"
+            stroke="#1d1e19"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+          <circle cx="55" cy="33" r="4" fill="#dfff68" stroke="#1d1e19" stroke-width="2" />
+        </g>
+        {/* Rippling RF wave arcs */}
+        <g fill="none" stroke-linecap="round" stroke-width="2.8">
+          <path class="stk-arc stk-arc--1" d="M61 25 A9 9 0 0 1 65 37" stroke="#ff8567" />
+          <path class="stk-arc stk-arc--2" d="M66 19 A16 16 0 0 1 72 39" stroke="#1d1e19" />
+          <path class="stk-arc stk-arc--3" d="M71 14 A22 22 0 0 1 77 41" stroke="#6072f5" />
+        </g>
+      </g>
+    )}
+
+    {knownId === 'modulation-studio' && (
+      <g class="stk-scope">
+        {/* Die-cut backing */}
+        <rect
+          x="9"
+          y="15"
+          width="70"
+          height="58"
+          rx="14"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* Body */}
+        <rect
+          x="14"
+          y="21"
+          width="60"
+          height="46"
+          rx="8"
+          fill="#ffdc63"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Screen */}
+        <rect
+          x="20"
+          y="27"
+          width="34"
+          height="34"
+          rx="5"
+          fill="#1d1e19"
+          stroke="#1d1e19"
+          stroke-width="1.5"
+        />
+        {/* Crosshair grid */}
+        <line x1="37" y1="30" x2="37" y2="58" stroke="#5c5a50" stroke-width="1" />
+        <line x1="23" y1="44" x2="51" y2="44" stroke="#5c5a50" stroke-width="1" />
+        {/* QPSK 4-dot constellation */}
+        <g class="stk-dots">
+          <circle cx="30" cy="36" r="3" fill="#dfff68" />
+          <circle cx="44" cy="36" r="3" fill="#75d6d2" />
+          <circle cx="30" cy="52" r="3" fill="#ff8567" />
+          <circle cx="44" cy="52" r="3" fill="#d9c9ff" />
+        </g>
+        {/* Rotary knob */}
+        <g class="stk-knob" transform-origin="64 36">
+          <circle cx="64" cy="36" r="6.5" fill="#f6f2e7" stroke="#1d1e19" stroke-width="2.2" />
+          <line
+            x1="64"
+            y1="36"
+            x2="64"
+            y2="30"
+            stroke="#a9341a"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+        </g>
+        {/* Small second dial */}
+        <circle cx="64" cy="53" r="5" fill="#ff8567" stroke="#1d1e19" stroke-width="2" />
+        <circle cx="64" cy="53" r="1.6" fill="#1d1e19" />
+      </g>
+    )}
+
+    {knownId === 'moe-memory-wall' && (
+      <g class="stk-hbm">
+        {/* Die-cut backing */}
+        <path
+          d="M44 8 L76 24 L76 62 L44 79 L12 62 L12 24 Z"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+        {/* Bottom wafer */}
+        <g class="stk-layer stk-layer--bot">
+          <polygon
+            points="44,44 68,55 44,67 20,55"
+            fill="#6072f5"
+            stroke="#1d1e19"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="20,55 44,67 44,72 20,60"
+            fill="#1d1e19"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="68,55 44,67 44,72 68,60"
+            fill="#4350b8"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+        </g>
+        {/* Middle wafer */}
+        <g class="stk-layer stk-layer--mid">
+          <polygon
+            points="44,32 68,43 44,55 20,43"
+            fill="#d9c9ff"
+            stroke="#1d1e19"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="20,43 44,55 44,60 20,48"
+            fill="#9e87d6"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="68,43 44,55 44,60 68,48"
+            fill="#7b61b8"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+        </g>
+        {/* Top wafer */}
+        <g class="stk-layer stk-layer--top">
+          <polygon
+            points="44,19 68,30 44,42 20,30"
+            fill="#ffdc63"
+            stroke="#1d1e19"
+            stroke-width="2.2"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="20,30 44,42 44,47 20,35"
+            fill="#e0b537"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="68,30 44,42 44,47 68,35"
+            fill="#c99c22"
+            stroke="#1d1e19"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+          <rect
+            x="38"
+            y="25"
+            width="12"
+            height="10"
+            rx="1.5"
+            transform="rotate(26 44 30)"
+            fill="#dfff68"
+            stroke="#1d1e19"
+            stroke-width="1.6"
+          />
+        </g>
+      </g>
+    )}
+
+    {knownId === 'riscv-simulator' && (
+      <g class="stk-tape">
+        {/* Die-cut backing */}
+        <rect
+          x="10"
+          y="14"
+          width="68"
+          height="60"
+          rx="14"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* Gear peeking top right */}
+        <g class="stk-gear" transform-origin="60 30">
+          <circle cx="60" cy="30" r="10" fill="#ffdc63" stroke="#1d1e19" stroke-width="2.2" />
+          <circle cx="60" cy="30" r="4" fill="#fbf8f0" stroke="#1d1e19" stroke-width="2" />
+          <rect x="58" y="16" width="4" height="5" rx="1" fill="#1d1e19" />
+          <rect x="58" y="39" width="4" height="5" rx="1" fill="#1d1e19" />
+          <rect x="46" y="28" width="5" height="4" rx="1" fill="#1d1e19" />
+          <rect x="69" y="28" width="5" height="4" rx="1" fill="#1d1e19" />
+        </g>
+        {/* Punch-card strip */}
+        <g class="stk-card-strip">
+          <rect
+            x="16"
+            y="34"
+            width="52"
+            height="32"
+            rx="4"
+            fill="#6072f5"
+            stroke="#1d1e19"
+            stroke-width="2.3"
+          />
+          <rect x="23" y="41" width="6" height="6" rx="1.5" fill="#fbf8f0" />
+          <rect x="33" y="41" width="6" height="6" rx="1.5" fill="#dfff68" />
+          <rect x="43" y="41" width="6" height="6" rx="1.5" fill="#fbf8f0" />
+          <rect x="53" y="41" width="8" height="6" rx="1.5" fill="#ff8567" />
+          <rect x="23" y="52" width="10" height="6" rx="1.5" fill="#ffdc63" />
+          <rect x="37" y="52" width="6" height="6" rx="1.5" fill="#fbf8f0" />
+          <rect x="47" y="52" width="6" height="6" rx="1.5" fill="#dfff68" />
+          <circle cx="59" cy="55" r="3" fill="#1d1e19" />
+        </g>
+      </g>
+    )}
+
+    {knownId === 'university-erp' && (
+      <g class="stk-folder">
+        {/* Die-cut backing */}
+        <rect
+          x="10"
+          y="14"
+          width="68"
+          height="60"
+          rx="14"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* 3 popping index tabs */}
+        <rect
+          class="stk-tab stk-tab--1"
+          x="18"
+          y="22"
+          width="17"
+          height="16"
+          rx="3"
+          fill="#ff8567"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        <rect
+          class="stk-tab stk-tab--2"
+          x="36"
+          y="20"
+          width="17"
+          height="18"
+          rx="3"
+          fill="#ffdc63"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        <rect
+          class="stk-tab stk-tab--3"
+          x="54"
+          y="24"
+          width="16"
+          height="14"
+          rx="3"
+          fill="#d9c9ff"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        {/* Folder body */}
+        <rect
+          x="16"
+          y="33"
+          width="56"
+          height="33"
+          rx="5"
+          fill="#dfff68"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Clasp */}
+        <rect
+          x="37"
+          y="44"
+          width="14"
+          height="10"
+          rx="3"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        <circle cx="44" cy="49" r="2.2" fill="#1d1e19" />
+      </g>
+    )}
+
+    {knownId === 'tasveer' && (
+      <g class="stk-cam">
+        {/* Die-cut backing */}
+        <rect
+          x="9"
+          y="15"
+          width="70"
+          height="58"
+          rx="15"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* Shutter button */}
+        <rect
+          class="stk-shutter"
+          x="21"
+          y="22"
+          width="12"
+          height="6"
+          rx="2"
+          fill="#ff8567"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        {/* Viewfinder hump */}
+        <rect
+          x="36"
+          y="19"
+          width="18"
+          height="10"
+          rx="3"
+          fill="#1d1e19"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        {/* Camera body */}
+        <rect
+          x="15"
+          y="28"
+          width="58"
+          height="38"
+          rx="8"
+          fill="#ffdc63"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Stripe */}
+        <rect x="16" y="38" width="56" height="20" fill="#1d1e19" opacity="0.1" />
+        {/* Concentric glass lens */}
+        <circle cx="44" cy="47" r="14" fill="#fbf8f0" stroke="#1d1e19" stroke-width="2.4" />
+        <circle cx="44" cy="47" r="9.5" fill="#1d1e19" stroke="#1d1e19" stroke-width="1.5" />
+        <circle cx="44" cy="47" r="5" fill="#6072f5" />
+        <circle cx="40.5" cy="43.5" r="2.2" fill="#fbf8f0" />
+        {/* Flash starburst */}
+        <path
+          class="stk-flash"
+          transform-origin="64 34"
+          d="M64 26 L66 32 L72 34 L66 36 L64 42 L62 36 L56 34 L62 32 Z"
+          fill="#dfff68"
+          stroke="#1d1e19"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+      </g>
+    )}
+
+    {knownId === 'kladde' && (
+      <g class="stk-kladde">
+        {/* Die-cut vinyl backing */}
+        <rect
+          x="14"
+          y="10"
+          width="60"
+          height="68"
+          rx="14"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="2.2"
+        />
+        {/* Bookmark ribbon peeking below cover */}
+        <path
+          class="stk-kladde-ribbon"
+          d="M50 56 V73 L55 68 L60 73 V56 Z"
+          fill="#dfff68"
+          stroke="#1d1e19"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        {/* Orange cloth cover */}
+        <rect
+          x="21"
+          y="16"
+          width="46"
+          height="52"
+          rx="7"
+          fill="#ef7d45"
+          stroke="#1d1e19"
+          stroke-width="2.4"
+        />
+        {/* Stitched spine */}
+        <rect
+          x="21"
+          y="16"
+          width="11"
+          height="52"
+          rx="4"
+          fill="#c95624"
+          stroke="#1d1e19"
+          stroke-width="2"
+        />
+        {/* Paper label plate */}
+        <rect
+          x="38"
+          y="25"
+          width="22"
+          height="16"
+          rx="3"
+          fill="#fbf8f0"
+          stroke="#1d1e19"
+          stroke-width="1.8"
+        />
+        <line
+          x1="42"
+          y1="31"
+          x2="56"
+          y2="31"
+          stroke="#1d1e19"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <line
+          x1="42"
+          y1="36"
+          x2="52"
+          y2="36"
+          stroke="#1d1e19"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        />
+        {/* Elastic strap */}
+        <line x1="62" y1="16" x2="62" y2="68" stroke="#1d1e19" stroke-width="2.4" />
+      </g>
+    )}
+  </svg>
+</span>

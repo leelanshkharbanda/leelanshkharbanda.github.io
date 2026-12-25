@@ -48,6 +48,21 @@ registerRouteLifecycle((signal) => {
         overwrite: 'auto',
       });
     }
+
+    const strokes = document.querySelectorAll<SVGGeometryElement>(
+      '.hero-swoop path, .hero-bridge path',
+    );
+    for (const [idx, path] of [...strokes].entries()) {
+      const len = Math.max(24, Math.ceil(path.getTotalLength?.() ?? 220));
+      gsap.from(path, {
+        strokeDashoffset: len,
+        strokeDasharray: len,
+        duration: idx < 2 ? 0.65 : 0.38,
+        delay: idx < 2 ? 0.14 + idx * 0.12 : 0.34 + (idx - 2) * 0.035,
+        ease: 'power2.out',
+        clearProps: 'strokeDashoffset,strokeDasharray',
+      });
+    }
   });
 
   return () => {

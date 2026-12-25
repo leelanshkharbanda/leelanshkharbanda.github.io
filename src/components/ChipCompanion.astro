@@ -14,9 +14,116 @@ for (let r = 0; r < matrixRows; r += 1) {
 }
 ---
 
-<div class="chip-stage" data-chip-stage>
+<div class="chip-stage" data-chip-stage data-mood="curious">
   <span class="chip-plinth" aria-hidden="true"></span>
   <span class="chip-shadow" aria-hidden="true"></span>
+
+  <div class="chip-bursts" aria-hidden="true">
+    <svg class="chip-burst chip-burst--curious" viewBox="0 0 90 70" fill="none">
+      <path
+        d="M34 24 C 34 10, 56 10, 56 23 C 56 32, 45 33, 45 43"
+        stroke="var(--ink)"
+        stroke-width="3.6"
+        stroke-linecap="round"
+      />
+      <circle cx="45" cy="54" r="3.2" fill="var(--ink)" />
+      <path
+        d="M16 14 L 24 20 M66 12 L 73 18"
+        stroke="var(--play-coral)"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg class="chip-burst chip-burst--happy" viewBox="0 0 110 74" fill="none">
+      <path
+        d="M32 48 C 12 33, 18 14, 32 24 C 46 14, 52 33, 32 48 Z"
+        fill="var(--play-coral)"
+        stroke="var(--ink)"
+        stroke-width="2.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M78 36 C 64 25, 68 12, 78 19 C 88 12, 92 25, 78 36 Z"
+        fill="var(--play-yellow)"
+        stroke="var(--ink)"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M54 12 L 54 2 M12 24 L 4 18 M96 18 L 104 12"
+        stroke="var(--ink)"
+        stroke-width="2.4"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg class="chip-burst chip-burst--wink" viewBox="0 0 100 72" fill="none">
+      <path
+        d="M48 8 L 53 26 L 71 31 L 53 36 L 48 54 L 43 36 L 25 31 L 43 26 Z"
+        fill="var(--play-green)"
+        stroke="var(--ink)"
+        stroke-width="2.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M82 14 L 84 22 L 92 24 L 84 26 L 82 34 L 80 26 L 72 24 L 80 22 Z"
+        fill="var(--play-yellow)"
+        stroke="var(--ink)"
+        stroke-width="1.8"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M14 52 L 22 46 M18 60 L 28 57"
+        stroke="var(--ink)"
+        stroke-width="2.2"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg class="chip-burst chip-burst--spark" viewBox="0 0 116 74" fill="none">
+      <path
+        d="M24 38 L 40 12 L 37 31 L 52 29 L 30 60 L 34 39 Z"
+        fill="var(--play-yellow)"
+        stroke="var(--ink)"
+        stroke-width="2.4"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M78 10 L 82 24 L 96 28 L 82 32 L 78 46 L 74 32 L 60 28 L 74 24 Z"
+        fill="var(--play-green)"
+        stroke="var(--ink)"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M98 46 L 110 42 M100 58 L 112 62 M8 14 L 18 20"
+        stroke="var(--play-coral)"
+        stroke-width="2.6"
+        stroke-linecap="round"
+      />
+    </svg>
+    <svg class="chip-burst chip-burst--sleepy" viewBox="0 0 104 72" fill="none">
+      <path
+        d="M20 50 H 36 L 20 64 H 36"
+        stroke="var(--ink)"
+        stroke-width="2.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M44 30 H 63 L 44 47 H 63"
+        stroke="var(--ink)"
+        stroke-width="3.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M70 10 H 92 L 70 30 H 92"
+        stroke="var(--ink)"
+        stroke-width="3.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </div>
 
   <div class="chip-companion" data-chip-companion data-mood="curious">
     <div class="chip-assembly" aria-hidden="true">
@@ -224,7 +331,9 @@ for (let r = 0; r < matrixRows; r += 1) {
         </span>
       </span>
 
-      <span class="chip-sticker">hi!</span>
+      <span class="chip-sticker" data-chip-sticker>
+        hi!
+      </span>
     </div>
 
     <button
@@ -240,7 +349,6 @@ for (let r = 0; r < matrixRows; r += 1) {
     Microchip companion expression: curious.
   </p>
   <p class="chip-caption" data-chip-caption hidden aria-hidden="true">
-    <span>tap or press enter</span>
     <span class="chip-caption__mood" data-chip-mood-label>
       curious
     </span>

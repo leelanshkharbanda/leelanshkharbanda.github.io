@@ -22,6 +22,7 @@ const proseSurfaces = [
   { route: '/resume/', selector: '.resume-page' },
   ...[
     'chronos-dsp',
+    'kladde',
     'life-os',
     'modulation-studio',
     'hpc-boost',

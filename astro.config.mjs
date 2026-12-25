@@ -15,6 +15,7 @@ export default defineConfig({
   integrations: [react(), sitemap()],
   vite: {
     build: {
+      cssCodeSplit: false,
       sourcemap: false,
       rollupOptions: {
         output: {
