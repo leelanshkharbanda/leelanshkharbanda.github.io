@@ -16,21 +16,21 @@ test('project visuals toggle named view-transition only under motion and navigat
   );
   expect(initialNames.every((name) => name === 'none')).toBe(true);
 
-  await page.locator('#project-chronos-dsp').hover();
-  await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-chronos-dsp');
+  await page.locator('#project-hpc-boost').hover();
+  await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-hpc-boost');
   await expect(visuals.nth(1)).toHaveCSS('view-transition-name', 'none');
   await page.mouse.move(0, 0);
   await expect(visuals.first()).toHaveCSS('view-transition-name', 'none');
 
-  const title = page.locator('#project-chronos-dsp h3 a');
+  const title = page.locator('#project-hpc-boost h3 a');
   await title.focus();
-  await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-chronos-dsp');
+  await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-hpc-boost');
   await page.keyboard.press('Enter');
-  await page.waitForURL('**/work/chronos-dsp/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronos-DSP');
+  await page.waitForURL('**/work/hpc-boost/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('HPC-Boost');
   await expect(page.locator('.case-body > .project-visual__root')).toHaveCSS(
     'view-transition-name',
-    'project-chronos-dsp',
+    'project-hpc-boost',
   );
   expect(consoleErrors).toEqual([]);
 });

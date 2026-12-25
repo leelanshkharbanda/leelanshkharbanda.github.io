@@ -25,4 +25,10 @@ describe('project curation', () => {
       expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
   });
+
+  it('orders homepage and featured projects hardware-first', () => {
+    expect(homepageProjects).toEqual(['hpc-boost', 'life-os', 'chronos-dsp']);
+    expect(featuredProjects.slice(0, 2)).toEqual(['hpc-boost', 'moe-memory-wall']);
+    expect(archiveProjects[0]).toBe('riscv-simulator');
+  });
 });

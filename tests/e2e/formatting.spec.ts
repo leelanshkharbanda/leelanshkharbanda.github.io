@@ -210,7 +210,7 @@ test('mobile case and next-project headings do not split words', async ({ page }
     });
     expect(lines, `Life OS heading at ${width}px`).toBe(1);
 
-    await page.goto('/work/chronos-dsp/');
+    await page.goto('/work/moe-memory-wall/');
     await page.evaluate(() => document.fonts.ready);
     const nextLines = await page
       .locator('.next-project a > span')

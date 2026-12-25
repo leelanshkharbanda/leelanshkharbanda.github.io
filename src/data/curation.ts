@@ -1,9 +1,9 @@
-export const homepageProjects = ['chronos-dsp', 'life-os', 'modulation-studio'] as const;
+export const homepageProjects = ['hpc-boost', 'life-os', 'chronos-dsp'] as const;
 export const featuredProjects = [
-  'chronos-dsp',
-  'life-os',
-  'modulation-studio',
   'hpc-boost',
   'moe-memory-wall',
+  'life-os',
+  'chronos-dsp',
+  'modulation-studio',
 ] as const;
 export const archiveProjects = ['riscv-simulator', 'university-erp', 'tasveer'] as const;

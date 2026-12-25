@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import ChipCompanion from '../components/ChipCompanion.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalToy from '../components/SignalToy.astro';
@@ -13,7 +14,7 @@ const entries = await Promise.all(homepageProjects.map((slug) => getEntry('proje
 const projects = requireProjectEntries(homepageProjects, entries);
 const totalCount = String(featuredProjects.length + archiveProjects.length).padStart(2, '0');
 const description =
-  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Signal processing, computer architecture, hardware telemetry, and software.';
+  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Computer architecture, hardware counters, and desktop apps.';
 ---
 
 <BaseLayout title={site.name} description={description} viewTransitions>
@@ -29,14 +30,9 @@ const description =
         <span class="hero-highlight">Leelansh.</span>
       </h1>
       <p class="hero-intro">
-        I’m an ECE undergrad at IIIT Delhi. I build software around signal processing, computer
-        architecture, ML systems, and desktop apps.
+        Lately I’ve been digging into what slows a CPU down. I also build desktop apps and help run
+        Tasveer, our campus media society.
       </p>
-      <a class="hero-project-callout" href="/work/chronos-dsp/">
-        <span>Latest project</span>
-        <strong>Chronos-DSP — 2D wireless channel simulator</strong>
-        <span>Read more →</span>
-      </a>
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
           <span>Projects</span>
@@ -59,10 +55,7 @@ const description =
       </div>
     </div>
 
-    <div class="hero-toy-wrap">
-      <p class="toy-sticker">channel sketch</p>
-      <SignalToy />
-    </div>
+    <ChipCompanion />
   </section>
 
   <nav class="home-ledger page-shell" aria-label="Featured projects">
@@ -102,15 +95,38 @@ const description =
     </div>
   </section>
 
+  <section class="sketch-band page-shell" aria-labelledby="sketch-band-title">
+    <div class="sketch-band__inner">
+      <div class="sketch-band__copy">
+        <p class="sketch-band__eyebrow">From Chronos-DSP</p>
+        <h2 id="sketch-band-title">Channel sketchpad</h2>
+        <p>
+          A small browser toy from my wireless channel simulator. Drag TX and RX around, try a
+          preset, or send a pulse along both paths.
+        </p>
+        <a class="arrow-link" href="/work/chronos-dsp/">
+          Read about Chronos-DSP <span aria-hidden="true">→</span>
+        </a>
+      </div>
+      <div class="sketch-band__toy">
+        <div class="hero-toy-wrap">
+          <p class="toy-sticker">channel sketch</p>
+          <SignalToy />
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="about-preview" aria-labelledby="about-preview-title">
     <div class="page-shell about-preview__inner">
       <SectionHeading id="02" headingId="about-preview-title" title="About" />
       <div class="about-preview__body">
         <div>
           <p>
-            I’m studying ECE at IIIT Delhi (batch of 2028). Outside classes, I mostly build DSP
-            tools, low-level architecture simulators, and desktop apps, and help run Tasveer, our
-            campus media society.
+            I’m studying ECE at IIIT Delhi (batch of 2028). Most of my recent builds test small
+            hardware questions with plain numbers, like checking whether a CPU needs more than four
+            performance counters to flag malware in HPC-Boost or simulating expert prefetching on an
+            80 GB GPU budget.
           </p>
           <a class="arrow-link" href="/about/">
             More about me <span aria-hidden="true">→</span>

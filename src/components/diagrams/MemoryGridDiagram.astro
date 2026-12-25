@@ -45,7 +45,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
     </text>
     <path
       class="memory-grid__predictor-path"
-      d="M 195 146 V 174 H 590 V 198"
+      d="M 195 146 V 174 H 602 V 198"
       marker-end={`url(#${traceArrowId})`}
       data-connector="predictor-cache"
       data-from="predictor"
@@ -55,7 +55,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--predicted"
-      x="392"
+      x="398"
       y="164"
       text-anchor="middle"
     >
@@ -69,14 +69,14 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
       data-node="experts"
       data-hnode="n2"
       data-deps="n2 n3"
-      width="288"
+      width="278"
       height="196"
       rx="3"
     />
     <text class="memory-grid__stage-title" x="56" y="226">
       OFF-CHIP EXPERTS
     </text>
-    <text class="memory-grid__section-note" x="312" y="226" text-anchor="end">
+    <text class="memory-grid__section-note" x="302" y="226" text-anchor="end">
       16-CELL VIEW
     </text>
     <g class="project-visual__expert-grid">
@@ -84,9 +84,9 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
         <rect
           class={`project-visual__expert-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__expert-cell--predicted' : ''}`}
           data-state={cell.state}
-          x={56 + (index % 4) * 68}
+          x={55 + (index % 4) * 65}
           y={242 + Math.floor(index / 4) * 34}
-          width="56"
+          width="54"
           height="24"
           rx="1"
         />
@@ -98,7 +98,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
 
     <path
       class="project-visual__path memory-grid__prefetch-path"
-      d="M 328 282 H 428"
+      d="M 318 282 H 440"
       marker-end={`url(#${traceArrowId})`}
       data-connector="experts-cache-prefetch"
       data-from="experts"
@@ -108,18 +108,18 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--predicted"
-      x="379"
+      x="380"
       y="270"
       text-anchor="middle"
     >
       PREDICTED PREFETCH
     </text>
-    <text class="memory-grid__link-label" x="378" y="310" text-anchor="middle">
+    <text class="memory-grid__link-label" x="380" y="310" text-anchor="middle">
       ONE COPY LINK
     </text>
     <path
       class="project-visual__path memory-grid__demand-path"
-      d="M 328 334 H 428"
+      d="M 318 334 H 440"
       marker-end={`url(#${traceArrowId})`}
       data-connector="experts-cache-demand"
       data-from="experts"
@@ -129,7 +129,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
     />
     <text
       class="memory-grid__path-label memory-grid__path-label--demand"
-      x="378"
+      x="380"
       y="354"
       text-anchor="middle"
     >
@@ -138,19 +138,19 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
 
     <rect
       class="project-visual__boundary memory-grid__stage-boundary"
-      x="430"
+      x="442"
       y="200"
       data-node="cache"
       data-hnode="n3"
       data-deps="n1 n2 n3 n4"
-      width="330"
+      width="320"
       height="196"
       rx="3"
     />
-    <text class="memory-grid__stage-title" x="448" y="226">
+    <text class="memory-grid__stage-title" x="460" y="226">
       BOUNDED HBM CACHE
     </text>
-    <text class="memory-grid__section-note" x="742" y="226" text-anchor="end">
+    <text class="memory-grid__section-note" x="744" y="226" text-anchor="end">
       C = 64
     </text>
     <g class="project-visual__cache-grid">
@@ -158,7 +158,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
         <rect
           class={`project-visual__cache-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__cache-cell--predicted' : cell.state === 'resident' ? 'project-visual__cache-cell--resident' : ''}`}
           data-state={cell.state}
-          x={448 + (index % 4) * 72}
+          x={460 + (index % 4) * 74}
           y={242 + Math.floor(index / 4) * 34}
           width="62"
           height="24"
@@ -171,13 +171,13 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
         <rect
           class="memory-grid__legend-swatch"
           data-state="predicted"
-          x="448"
+          x="460"
           y="378"
           width="14"
           height="10"
           rx="1"
         />
-        <text class="memory-grid__legend-label" x="468" y="386">
+        <text class="memory-grid__legend-label" x="480" y="386">
           PREDICTED
         </text>
       </g>
@@ -185,13 +185,13 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
         <rect
           class="memory-grid__legend-swatch"
           data-state="resident"
-          x="548"
+          x="560"
           y="378"
           width="14"
           height="10"
           rx="1"
         />
-        <text class="memory-grid__legend-label" x="568" y="386">
+        <text class="memory-grid__legend-label" x="580" y="386">
           RESIDENT
         </text>
       </g>
@@ -199,13 +199,13 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
         <rect
           class="memory-grid__legend-swatch"
           data-state="free"
-          x="648"
+          x="660"
           y="378"
           width="14"
           height="10"
           rx="1"
         />
-        <text class="memory-grid__legend-label" x="668" y="386">
+        <text class="memory-grid__legend-label" x="680" y="386">
           FREE
         </text>
       </g>
@@ -213,7 +213,7 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
 
     <path
       class="project-visual__path memory-grid__serve-path"
-      d="M 760 294 H 818"
+      d="M 762 294 H 818"
       marker-end={`url(#${traceArrowId})`}
       data-connector="cache-decode"
       data-from="cache"

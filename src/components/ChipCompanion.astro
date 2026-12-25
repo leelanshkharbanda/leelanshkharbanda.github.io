@@ -1,0 +1,254 @@
+---
+import '../styles/chip-companion.css';
+
+const matrixCols = 13;
+const matrixRows = 7;
+const pinSlots = [0, 1, 2, 3, 4];
+const slabLayers = [1, 2, 3, 4, 5, 6, 7];
+
+const dots: Array<{ cx: number; cy: number }> = [];
+for (let r = 0; r < matrixRows; r += 1) {
+  for (let c = 0; c < matrixCols; c += 1) {
+    dots.push({ cx: 14 + c * 11, cy: 13 + r * 11 });
+  }
+}
+---
+
+<div class="chip-stage" data-chip-stage>
+  <span class="chip-plinth" aria-hidden="true"></span>
+  <span class="chip-shadow" aria-hidden="true"></span>
+
+  <div class="chip-companion" data-chip-companion data-mood="curious">
+    <div class="chip-assembly" aria-hidden="true">
+      <span class="chip-pins chip-pins--top">
+        {pinSlots.map(() => (
+          <span class="chip-pin" />
+        ))}
+      </span>
+      <span class="chip-pins chip-pins--bottom">
+        {pinSlots.map((idx) => (
+          <span class:list={['chip-pin', idx === 3 && 'chip-pin--quirk']} />
+        ))}
+      </span>
+      <span class="chip-pins chip-pins--left">
+        {pinSlots.map(() => (
+          <span class="chip-pin" />
+        ))}
+      </span>
+      <span class="chip-pins chip-pins--right">
+        {pinSlots.map((idx) => (
+          <span class:list={['chip-pin', idx === 1 && 'chip-pin--quirk-side']} />
+        ))}
+      </span>
+
+      <span class="chip-slab">
+        {slabLayers.map((layer) => (
+          <span
+            class:list={[
+              'chip-slab__slice',
+              layer === slabLayers.length && 'chip-slab__slice--base',
+            ]}
+            style={`--slice-z:${layer * -4.2}px`}
+          />
+        ))}
+      </span>
+
+      <span class="chip-face">
+        <span class="chip-sheen"></span>
+
+        <span class="chip-top-mark">
+          <span class="chip-pin1-dot"></span>
+          <span class="chip-stencil">LK-28</span>
+          <span class="chip-stencil chip-stencil--right">REV 02</span>
+        </span>
+
+        <span class="chip-bezel">
+          <span class="chip-screen">
+            <svg
+              class="chip-matrix"
+              viewBox="0 0 160 92"
+              fill="none"
+              focusable="false"
+              aria-hidden="true"
+            >
+              <g class="chip-matrix__grid">
+                {dots.map((dot) => (
+                  <circle cx={dot.cx} cy={dot.cy} r="3.5" />
+                ))}
+              </g>
+
+              <g class="chip-face-group chip-face-group--curious">
+                <g class="chip-eyes">
+                  <rect
+                    class="chip-led chip-led--eye"
+                    x="30"
+                    y="21"
+                    width="24"
+                    height="34"
+                    rx="7"
+                  />
+                  <rect class="chip-pupil" x="38" y="34" width="8" height="10" rx="2.5" />
+                  <rect
+                    class="chip-led chip-led--eye"
+                    x="106"
+                    y="21"
+                    width="24"
+                    height="34"
+                    rx="7"
+                  />
+                  <rect class="chip-pupil" x="114" y="34" width="8" height="10" rx="2.5" />
+                  <rect
+                    class="chip-led chip-led--mouth"
+                    x="71"
+                    y="64"
+                    width="18"
+                    height="6"
+                    rx="3"
+                  />
+                </g>
+              </g>
+
+              <g class="chip-face-group chip-face-group--happy">
+                <g class="chip-eyes">
+                  <path
+                    class="chip-led-stroke"
+                    d="M28 47 L42 29 L56 47"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path
+                    class="chip-led-stroke"
+                    d="M104 47 L118 29 L132 47"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <circle class="chip-blush" cx="24" cy="59" r="4.2" />
+                  <circle class="chip-blush" cx="35" cy="59" r="4.2" />
+                  <circle class="chip-blush" cx="125" cy="59" r="4.2" />
+                  <circle class="chip-blush" cx="136" cy="59" r="4.2" />
+                  <path
+                    class="chip-led-stroke"
+                    d="M65 65 Q80 78 95 65"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </g>
+
+              <g class="chip-face-group chip-face-group--wink">
+                <g class="chip-eyes">
+                  <rect
+                    class="chip-led chip-led--eye"
+                    x="30"
+                    y="22"
+                    width="24"
+                    height="33"
+                    rx="7"
+                  />
+                  <rect class="chip-pupil" x="39" y="34" width="8" height="9" rx="2.5" />
+                  <path
+                    class="chip-led-stroke"
+                    d="M104 39 L131 39"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                  />
+                  <circle class="chip-blush" cx="124" cy="56" r="4" />
+                  <circle class="chip-blush" cx="135" cy="56" r="4" />
+                  <path
+                    class="chip-led-stroke"
+                    d="M65 67 Q82 76 97 60"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                  />
+                </g>
+              </g>
+
+              <g class="chip-face-group chip-face-group--spark">
+                <g class="chip-eyes">
+                  <path
+                    class="chip-led-stroke"
+                    d="M42 21 V53 M26 37 H58"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="chip-led-stroke"
+                    d="M118 21 V53 M102 37 H134"
+                    stroke-width="8"
+                    stroke-linecap="round"
+                  />
+                  <circle class="chip-blush" cx="24" cy="59" r="3.8" />
+                  <circle class="chip-blush" cx="136" cy="59" r="3.8" />
+                  <rect
+                    class="chip-led chip-led--mouth"
+                    x="72"
+                    y="61"
+                    width="16"
+                    height="12"
+                    rx="5"
+                  />
+                </g>
+              </g>
+
+              <g class="chip-face-group chip-face-group--sleepy">
+                <g class="chip-eyes">
+                  <path
+                    class="chip-led-stroke"
+                    d="M28 41 Q42 51 56 41"
+                    stroke-width="7.5"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    class="chip-led-stroke"
+                    d="M104 41 Q118 51 132 41"
+                    stroke-width="7.5"
+                    stroke-linecap="round"
+                  />
+                  <circle class="chip-led chip-led--mouth" cx="80" cy="67" r="4.8" />
+                </g>
+              </g>
+            </svg>
+            <span class="chip-screen-glare"></span>
+          </span>
+        </span>
+
+        <span class="chip-bottom-mark">
+          <span class="chip-stencil">DESK BUDDY</span>
+          <span class="chip-mark-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </span>
+      </span>
+
+      <span class="chip-sticker">hi!</span>
+    </div>
+
+    <button
+      type="button"
+      class="chip-hit"
+      data-chip-trigger
+      hidden
+      aria-label="Change desk chip expression"
+    ></button>
+  </div>
+
+  <p class="sr-only" data-chip-status role="status" aria-atomic="true">
+    Microchip companion expression: curious.
+  </p>
+  <p class="chip-caption" data-chip-caption hidden aria-hidden="true">
+    <span>tap or press enter</span>
+    <span class="chip-caption__mood" data-chip-mood-label>
+      curious
+    </span>
+  </p>
+</div>
+
+<script>
+  import { initChipCompanions } from '../scripts/chip-companion';
+
+  initChipCompanions();
+</script>

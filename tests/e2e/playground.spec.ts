@@ -1,13 +1,13 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('playground opens with a personal project hook and four-cell ledger', async ({ page }) => {
+test('playground opens with a personal intro, chip companion, and four-cell ledger', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Leelansh');
-  await expect(page.getByRole('link', { name: /Latest project/ })).toHaveAttribute(
-    'href',
-    '/work/chronos-dsp/',
-  );
+  await expect(page.locator('[data-chip-companion]')).toBeVisible();
+  await expect(page.locator('.sketch-band a[href="/work/chronos-dsp/"]')).toBeVisible();
   await expect(page.locator('.home-ledger a')).toHaveCount(4);
 });
 
@@ -224,7 +224,7 @@ test('project titles match hover color and underline on keyboard focus', async (
   page,
 }, testInfo) => {
   await page.goto('/');
-  const title = page.locator('#project-chronos-dsp h3 a');
+  const title = page.locator('#project-hpc-boost h3 a');
   const previous = page.locator('.home-ledger a').last();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await expect(title).toHaveCSS('color', 'rgb(29, 30, 25)');
@@ -298,7 +298,7 @@ test('home ledger links highlight ink-on-lime on hover and keyboard focus', asyn
 }, testInfo) => {
   await page.goto('/');
   const link = page.locator('.home-ledger a').first();
-  const previous = page.locator('.signal-toy__action-bar button').last();
+  const previous = page.locator('[data-chip-trigger]');
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await expect(link).toHaveCSS('background-color', 'rgb(29, 30, 25)');
   await link.hover();

@@ -10,9 +10,9 @@ import { toolkit } from '../data/toolkit';
 const entries = await Promise.all(homepageProjects.map((slug) => getEntry('projects', slug)));
 const threads = requireProjectEntries(homepageProjects, entries);
 const threadNotes: Record<string, string> = {
-  'chronos-dsp': 'Elixir + Rust channel sim',
+  'hpc-boost': 'CPU counters & malware checks',
   'life-os': 'Tauri + SQLite + ONNX',
-  'modulation-studio': 'Browser DSP & constellations',
+  'chronos-dsp': 'Elixir + Rust channel sim',
 };
 const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delhi.';
 ---
@@ -23,8 +23,8 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
       <p class="play-kicker">{site.education}</p>
       <h1 id="page-title">About me.</h1>
       <p class="about-hero__intro">
-        ECE undergrad at IIIT Delhi. I spend most of my time building software around signal
-        processing, computer architecture, and systems.
+        ECE undergrad at IIIT Delhi. Lately I spend most of my time around CPU counters, memory
+        simulators, and desktop apps.
       </p>
     </div>
     <div class="curiosity-map" aria-hidden="true">
@@ -83,20 +83,20 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
     <div class="about-story__grid">
       <div class="prose">
         <p>
-          I’m studying Electronics and Communication Engineering at IIIT Delhi (2024–present). Most
-          of my projects sit somewhere between hardware concepts and software—wireless channel
-          simulators, CPU performance counter experiments, memory hierarchy models, and desktop
-          apps.
+          I’m studying Electronics and Communication Engineering at IIIT Delhi (2024–present). In
+          second year I got hooked on signal processing and built a couple of wireless sims. These
+          days I’m much more curious about hardware, looking at CPU performance counters, memory
+          budgets, and how instructions actually run.
         </p>
-        <p>Right now I’m writing a lot of Rust, Python, TypeScript, and Elixir.</p>
+        <p>Across the repos here you’ll mostly find Python, C++, Rust, TypeScript, and Elixir.</p>
       </div>
       <aside class="about-principles" aria-label="Current interests">
         <p class="datum-label">INTO RIGHT NOW</p>
         <ol>
-          <li>Wireless &amp; DSP simulations</li>
-          <li>Computer architecture &amp; PMUs</li>
-          <li>Rust, Elixir &amp; local desktop apps</li>
-          <li>Campus media &amp; events at Tasveer</li>
+          <li>CPU counters &amp; performance</li>
+          <li>Memory &amp; ISA simulators</li>
+          <li>Rust &amp; local desktop apps</li>
+          <li>Photo essays and events at Tasveer</li>
         </ol>
       </aside>
     </div>
@@ -154,8 +154,9 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
         <h3>Event lead &amp; coordinator</h3>
       </div>
       <p>
-        Outside coding, I help run Tasveer, IIIT Delhi’s media society—mostly handling event
-        coordination and keeping our photo-essay website up to date.
+        Outside code, I help run Tasveer, IIIT Delhi’s media society. I coordinate campus events and
+        help keep our static archive site running, where photo essays live under THE ROLL and
+        photographers, editors, writers, and developers are credited under THE CREW.
       </p>
       <a
         class="arrow-link"

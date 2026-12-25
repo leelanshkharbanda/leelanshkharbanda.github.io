@@ -217,6 +217,52 @@ test('inline diagrams keep complete desktop geometry without text collisions', a
     expect(await root.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
       true,
     );
+    if (diagram.type === 'memory-grid') {
+      const gapViolations = await svg.evaluate((el) => {
+        const full = el.querySelector('[data-layout="full"]');
+        if (!full) return ['missing full layout'];
+        const experts = full.querySelector<SVGGraphicsElement>('[data-node="experts"]')?.getBBox();
+        const cache = full.querySelector<SVGGraphicsElement>('[data-node="cache"]')?.getBBox();
+        const decode = full.querySelector<SVGGraphicsElement>('[data-node="decode"]')?.getBBox();
+        if (!experts || !cache || !decode) return ['missing experts/cache/decode nodes'];
+        const gaps = [
+          { left: experts.x + experts.width + 2, right: cache.x - 2, maxX: cache.x + cache.width },
+          { left: cache.x + cache.width + 2, right: decode.x - 2, maxX: decode.x + decode.width },
+        ];
+        return [
+          ...full.querySelectorAll<SVGGraphicsElement>(
+            '.memory-grid__path-label, .memory-grid__link-label',
+          ),
+        ]
+          .map((label) => ({ text: label.textContent?.trim() ?? '', box: label.getBBox() }))
+          .filter((item) => item.box.y >= experts.y && item.box.y <= experts.y + experts.height)
+          .flatMap((item) => {
+            const centerX = item.box.x + item.box.width / 2;
+            const gap = gaps.find((g) => centerX > g.left - 30 && centerX < g.right + 30);
+            if (!gap) return [];
+            if (item.box.x < gap.left || item.box.x + item.box.width > gap.right) {
+              return [
+                `${item.text} (${item.box.x.toFixed(1)}..${(item.box.x + item.box.width).toFixed(1)} vs ${gap.left}..${gap.right})`,
+              ];
+            }
+            return [];
+          });
+      });
+      expect(gapViolations, 'memory-grid link labels touching panel borders').toEqual([]);
+    }
+    if (diagram.type === 'instruction-trace') {
+      const footerOverlap = await svg.evaluate((el) => {
+        const full = el.querySelector('[data-layout="full"]');
+        if (!full) return true;
+        const state = full.querySelector<SVGGraphicsElement>('[data-node="state"]')?.getBBox();
+        const limits = full
+          .querySelector<SVGGraphicsElement>('.instruction-trace__limits')
+          ?.getBBox();
+        if (!state || !limits) return true;
+        return limits.x + limits.width > state.x - 4 && limits.y + limits.height > state.y;
+      });
+      expect(footerOverlap, 'instruction-trace footer must not cross state panel').toBe(false);
+    }
   }
 });
 

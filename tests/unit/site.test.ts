@@ -14,10 +14,10 @@ describe('public site facts', () => {
 
   it('keeps themes specific to the verified domains', () => {
     expect(site.themes).toEqual([
-      'Signal processing',
       'Computer architecture',
       'Hardware telemetry',
       'Local-first software',
+      'Signal processing',
     ]);
   });
 });

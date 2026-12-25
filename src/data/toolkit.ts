@@ -1,28 +1,28 @@
 export const toolkit = [
   {
     label: 'Languages',
-    items: ['Rust', 'JavaScript', 'TypeScript', 'Python', 'C++', 'Elixir', 'Java', 'SQL'],
+    items: ['Python', 'C++', 'Rust', 'TypeScript', 'JavaScript', 'Elixir', 'Java', 'SQL'],
   },
   {
     label: 'Frameworks & tools',
     items: [
-      'Phoenix / LiveView',
       'Tauri 2',
       'React 19',
       'SQLx / SQLite',
       'ONNX Runtime',
       'LanceDB',
+      'Phoenix / LiveView',
     ],
   },
   {
     label: 'Areas',
     items: [
-      'Signal processing & DSP',
-      'Ray & channel modeling',
-      'FFT & constellations',
       'CPU performance counters',
       'Memory-system simulation',
+      'RISC-V & ISA simulation',
       'XGBoost & ML systems',
+      'Local desktop software',
+      'Signal & channel modeling',
     ],
   },
 ] as const;
