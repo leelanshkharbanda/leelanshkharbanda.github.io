@@ -1,4 +1,13 @@
 import type { resumeProjects } from './curation';
+import {
+  cmosEvidence,
+  processCornerLabel,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  zeroDbEer,
+  eerDisplay,
+} from './course-evidence';
 
 type ResumeProjectId = (typeof resumeProjects)[number];
 
@@ -25,9 +34,21 @@ const moe = {
   prefetched: '16.65 ms',
   additionalTraffic: '5.0%',
 };
-const inverter = { before: '43.7 ps', after: '45.2 ps', xor: '121.8 ps' };
-const fsm = { gray: 63, oneHot: 84, combinations: 20 };
-const voice = { clean: '3.06%', noisy: '42.63%', trials: '1,824' };
+const inverter = {
+  before: `${delayDisplay(cmosEvidence.inverter.beforePs)} ps`,
+  after: `${delayDisplay(cmosEvidence.inverter.afterPs)} ps`,
+  xor: `${delayDisplay(cmosEvidence.xor.worstPs)} ps`,
+};
+const fsm = {
+  gray: fsmEvidence.gray.cells,
+  oneHot: fsmEvidence.oneHot.cells,
+  combinations: fsmEvidence.combinations,
+};
+const voice = {
+  clean: eerDisplay(speakerEvidence.cleanEer),
+  noisy: eerDisplay(zeroDbEer),
+  trials: speakerEvidence.trials.toLocaleString('en-US'),
+};
 
 export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> = {
   'moe-memory-wall': {
@@ -45,8 +66,8 @@ export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> 
     },
   },
   'cmos-standard-cells': {
-    scope: 'Digital VLSI Design',
-    summary: `Designed a 65 nm inverter, NAND3, and 12-transistor XOR. Ran Calibre DRC, LVS, and extraction; post-layout simulation gave ${inverter.after} average inverter delay and ${inverter.xor} worst-corner XOR delay.`,
+    scope: cmosEvidence.course,
+    summary: `Designed a ${cmosEvidence.processNm} nm inverter, NAND3, and 12-transistor XOR. Ran Calibre DRC, LVS, and extraction; post-layout simulation gave ${inverter.after} average inverter delay and ${inverter.xor} worst-corner XOR delay.`,
     proof: {
       cue: `${inverter.after} post-layout`,
       question: 'Compare inverter delay',
@@ -54,13 +75,12 @@ export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> 
         { value: inverter.before, label: 'Before extraction' },
         { value: inverter.after, label: 'After extraction' },
       ],
-      limit:
-        'Slow process corner, 1.08 V and 125 °C. Both are simulations, not fabricated-silicon measurements.',
+      limit: `${processCornerLabel}, ${cmosEvidence.voltageV} V and ${cmosEvidence.temperatureC} °C. Both are simulations, not fabricated-silicon measurements.`,
       anchor: 'course-evidence',
     },
   },
   'fsm-encoding': {
-    scope: 'VLSI Design Flow',
+    scope: fsmEvidence.course,
     summary: `Verified all ${fsm.combinations} state/input pairs in a five-state Verilog FSM. Yosys synthesized ${fsm.gray} generic cells for Gray encoding and ${fsm.oneHot} for one-hot encoding.`,
     proof: {
       cue: `${fsm.gray} vs ${fsm.oneHot} cells`,
@@ -74,7 +94,7 @@ export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> 
     },
   },
   'speaker-verification': {
-    scope: 'Machine Learning',
+    scope: speakerEvidence.course,
     summary: `Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded ${voice.clean} raw equal error rate on clean development trials and tested noise sensitivity.`,
     proof: {
       cue: `${voice.clean} clean EER`,

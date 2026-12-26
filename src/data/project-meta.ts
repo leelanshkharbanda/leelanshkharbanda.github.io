@@ -1,4 +1,11 @@
 import type { WorkCategory } from '../scripts/site-actions';
+import {
+  cmosEvidence,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  eerDisplay,
+} from './course-evidence.ts';
 
 export type ProjectCategory = Exclude<WorkCategory, 'all'>;
 
@@ -15,8 +22,8 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
   'cmos-standard-cells': {
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
-    target: '65 nm CMOS',
-    metric: '45.2 ps extracted inverter delay',
+    target: `${cmosEvidence.processNm} nm CMOS`,
+    metric: `${delayDisplay(cmosEvidence.inverter.afterPs)} ps extracted inverter delay (sim)`,
     stackCell: 'Virtuoso · Calibre · ELDO',
     heroSpecs: [
       { label: 'Cell family', value: 'Inverter · NAND3 · XOR' },
@@ -27,7 +34,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'Five-state Mealy controller',
-    metric: '63 vs 84 generic cells',
+    metric: `${fsmEvidence.gray.cells} vs ${fsmEvidence.oneHot.cells} generic cells`,
     stackCell: 'Verilog · Icarus · Yosys',
     heroSpecs: [
       { label: 'Compared', value: 'Gray and one-hot RTL' },
@@ -38,7 +45,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     category: 'dsp',
     categoryLabel: 'DSP / ML',
     target: 'Speaker-disjoint evaluation',
-    metric: '3.06% clean dev EER',
+    metric: `${eerDisplay(speakerEvidence.cleanEer)} clean dev EER`,
     stackCell: 'PyTorch · GMM-UBM',
     heroSpecs: [
       { label: 'Signal', value: 'Phase-derived cepstral features' },
@@ -168,7 +175,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
       { label: 'Structure', value: 'THE ROLL · THE CREW' },
       { label: 'Key Result', value: 'Live IIITD media society archive' },
       { label: 'Stack', value: 'HTML · CSS · JavaScript · GSAP' },
-      { label: 'Role', value: 'Event lead & coordinator' },
+      { label: 'Role', value: 'Coordinator · former event lead' },
     ],
   },
 };

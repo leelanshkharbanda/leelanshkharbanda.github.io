@@ -1,3 +1,12 @@
+import {
+  cmosEvidence,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  zeroDbEer,
+  eerDisplay,
+} from './course-evidence.ts';
+
 export interface ProjectSocialCard {
   badge: string;
   title: readonly [string, string];
@@ -12,16 +21,16 @@ export interface ProjectSocialCard {
 export const projectSocialCards = {
   'cmos-standard-cells': {
     badge: 'VLSI DESIGN',
-    title: ['65 nm CMOS', 'Standard cells'],
-    result: '45.2 ps',
-    qualifier: 'Extracted simulation',
+    title: [`${cmosEvidence.processNm} nm CMOS`, 'Standard cells'],
+    result: `${delayDisplay(cmosEvidence.inverter.afterPs)} ps`,
+    qualifier: cmosEvidence.qualifier,
     detail: 'Average inverter delay',
     color: '#ffdc63',
   },
   'fsm-encoding': {
     badge: 'VLSI DESIGN FLOW',
     title: ['Verilog FSM', 'State encoding'],
-    result: '63 vs 84 cells',
+    result: `${fsmEvidence.gray.cells} vs ${fsmEvidence.oneHot.cells} cells`,
     qualifier: 'Generic Yosys synthesis',
     detail: 'Gray vs one-hot · not physical PPA',
     color: '#d9c9ff',
@@ -29,8 +38,8 @@ export const projectSocialCards = {
   'speaker-verification': {
     badge: 'DSP / ML',
     title: ['Speaker', 'verification'],
-    result: '3.06% → 42.63%',
-    qualifier: 'Raw development EER',
+    result: `${eerDisplay(speakerEvidence.cleanEer)} → ${eerDisplay(zeroDbEer)}`,
+    qualifier: speakerEvidence.qualifier,
     detail: 'Clean → 0 dB synthetic noise',
     color: '#f5b8ce',
   },

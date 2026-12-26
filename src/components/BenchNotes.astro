@@ -1,47 +1,54 @@
 ---
 import ProjectSticker from './ProjectSticker.astro';
 import { getProjectDatum } from '../data/curation';
+import {
+  cmosEvidence,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  zeroDbEer,
+} from '../data/course-evidence';
 const specimens = [
   {
     slug: 'cmos-standard-cells',
-    course: 'Digital VLSI Design',
+    course: cmosEvidence.course,
     title: 'After the layout',
     question: 'What did extraction add?',
-    condition: '1.08 V · 125 °C · slow corner',
+    condition: `${cmosEvidence.voltageV} V · ${cmosEvidence.temperatureC} °C · ${cmosEvidence.corner} corner`,
     kind: 'delay',
-    limit: 'Extracted simulation',
-    first: 43.7,
-    second: 45.2,
-    max: 60,
+    limit: cmosEvidence.qualifier,
+    first: delayDisplay(cmosEvidence.inverter.beforePs),
+    second: delayDisplay(cmosEvidence.inverter.afterPs),
+    max: cmosEvidence.inverter.targetPs,
     unit: 'ps',
     left: 'Before',
     right: 'After',
   },
   {
     slug: 'fsm-encoding',
-    course: 'VLSI Design Flow',
+    course: fsmEvidence.course,
     title: 'One controller, two encodings',
     question: 'How much logic changes?',
-    condition: '63 vs 84 generic cells',
+    condition: `${fsmEvidence.gray.cells} vs ${fsmEvidence.oneHot.cells} generic cells`,
     kind: 'encoding',
-    limit: 'Generic synthesis',
-    first: 3,
-    second: 5,
-    max: 5,
+    limit: fsmEvidence.qualifier,
+    first: fsmEvidence.gray.flipFlops,
+    second: fsmEvidence.oneHot.flipFlops,
+    max: Math.max(fsmEvidence.gray.flipFlops, fsmEvidence.oneHot.flipFlops),
     unit: 'flops',
     left: 'Gray',
     right: 'One-hot',
   },
   {
     slug: 'speaker-verification',
-    course: 'Machine Learning',
+    course: speakerEvidence.course,
     title: 'A voice in the noise',
     question: 'What happens at 0 dB?',
     condition: 'Synthetic noise on probes only',
     kind: 'noise',
     limit: 'Development EER',
-    first: 3.06,
-    second: 42.63,
+    first: speakerEvidence.cleanEer,
+    second: zeroDbEer,
     max: 50,
     unit: '%',
     left: 'Clean',
@@ -80,7 +87,7 @@ const textValue = (value: number, unit: string) =>
               <span>{item.kind === 'encoding' ? 'State flops' : item.limit}</span>
               <span class="specimen-unit">
                 {item.kind === 'delay'
-                  ? '0–60 ps'
+                  ? '0–' + item.max + ' ps'
                   : item.kind === 'noise'
                     ? '0–50% EER'
                     : item.limit}
