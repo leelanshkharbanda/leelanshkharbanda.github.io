@@ -1,48 +1,132 @@
 ---
 import ProjectSticker from './ProjectSticker.astro';
 import { getProjectDatum } from '../data/curation';
-const notes = [
+const specimens = [
   {
     slug: 'cmos-standard-cells',
     course: 'Digital VLSI Design',
     title: 'After the layout',
-    note: 'How much delay do the wires add?',
+    question: 'What did extraction add?',
+    condition: '1.08 V · 125 °C · slow corner',
+    kind: 'delay',
+    limit: 'Extracted simulation',
+    first: 43.7,
+    second: 45.2,
+    max: 60,
+    unit: 'ps',
+    left: 'Before',
+    right: 'After',
   },
   {
     slug: 'fsm-encoding',
     course: 'VLSI Design Flow',
     title: 'One controller, two encodings',
-    note: 'Compare two encodings before physical design.',
+    question: 'How much logic changes?',
+    condition: '63 vs 84 generic cells',
+    kind: 'encoding',
+    limit: 'Generic synthesis',
+    first: 3,
+    second: 5,
+    max: 5,
+    unit: 'flops',
+    left: 'Gray',
+    right: 'One-hot',
   },
   {
     slug: 'speaker-verification',
     course: 'Machine Learning',
     title: 'A voice in the noise',
-    note: 'See where a clean-audio result breaks down.',
+    question: 'What happens at 0 dB?',
+    condition: 'Synthetic noise on probes only',
+    kind: 'noise',
+    limit: 'Development EER',
+    first: 3.06,
+    second: 42.63,
+    max: 50,
+    unit: '%',
+    left: 'Clean',
+    right: '0 dB',
   },
-];
+] as const;
+const textValue = (value: number, unit: string) =>
+  unit === '%' ? value + '%' : value + ' ' + unit;
 ---
 
-<section class="bench" aria-labelledby="bench-title">
-  <header>
+<section class="bench evidence-sheet" aria-labelledby="bench-title">
+  <header class="sheet-header">
     <h3 id="bench-title">From the lab bench</h3>
+    <span class="sheet-edition">Three questions / three results</span>
   </header>
-  <ul>
-    {notes.map((note) => (
-      <li>
+  <ul class="sheet-specimens">
+    {specimens.map((item) => (
+      <li class:list={['sheet-leaf', 'leaf--' + item.kind]}>
         <a
-          id={`bench-${note.slug}`}
-          href={`/work/${note.slug}/?from=home&at=${note.slug}#course-evidence`}
+          id={'bench-' + item.slug}
+          class="specimen"
+          href={'/work/' + item.slug + '/?from=home&at=' + item.slug + '#course-evidence'}
         >
-          <ProjectSticker projectId={note.slug} size="mini" />
-          <span>
-            <small>
-              {getProjectDatum(note.slug)} · {note.course}
-            </small>
-            <strong>{note.title}</strong>
-            <span class="bench-note">{note.note}</span>
-          </span>
-          <span class="bench-arrow" aria-hidden="true">
+          <div class="specimen-copy">
+            <div class="specimen-meta">
+              <ProjectSticker projectId={item.slug} size="mini" />
+              <small>
+                {getProjectDatum(item.slug)} · {item.course}
+              </small>
+            </div>
+            <strong class="specimen-title">{item.title}</strong>
+            <span class="specimen-question">{item.question}</span>
+          </div>
+          <div class="specimen-visual">
+            <div class="specimen-scale">
+              <span>{item.kind === 'encoding' ? 'State flops' : item.limit}</span>
+              <span class="specimen-unit">
+                {item.kind === 'delay'
+                  ? '0–60 ps'
+                  : item.kind === 'noise'
+                    ? '0–50% EER'
+                    : item.limit}
+              </span>
+            </div>
+            {item.kind === 'encoding' ? (
+              <div class="specimen-data specimen-data--cells">
+                {[
+                  { count: item.first, label: item.left },
+                  { count: item.second, label: item.right },
+                ].map((row) => (
+                  <div class="specimen-lane">
+                    <span class="data-label">{row.label}</span>
+                    <span class="specimen-flops" aria-hidden="true">
+                      {Array.from({ length: item.max }, (_, i) => (
+                        <i class:list={['flop', { 'flop--filled': i < row.count }]}></i>
+                      ))}
+                    </span>
+                    <strong class="specimen-value">{row.count}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="specimen-data">
+                {[
+                  { value: item.first, label: item.left },
+                  { value: item.second, label: item.right },
+                ].map((row, i) => (
+                  <div class="specimen-lane">
+                    <div class="lane-readout">
+                      <span class="data-label">{row.label}</span>
+                      <strong class="specimen-value">{textValue(row.value, item.unit)}</strong>
+                    </div>
+                    <div class="specimen-track" aria-hidden="true">
+                      <div
+                        class:list={['specimen-fill', { 'specimen-fill--reference': i === 0 }]}
+                        style={'--size:' + (row.value / item.max) * 100 + '%'}
+                      ></div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+            <span class="specimen-condition">{item.condition}</span>
+          </div>
+          <span class="specimen-arrow" aria-hidden="true">
             →
           </span>
         </a>
@@ -51,91 +135,348 @@ const notes = [
   </ul>
 </section>
 <style>
-  .bench {
-    margin-block: clamp(2.25rem, 5vw, 4.5rem);
-    border-block: 2px solid var(--ink);
+  .evidence-sheet {
+    --sheet-line: #9b9788;
+    --sheet-muted: #5c5a50;
+    --sheet-ink: #1d1e19;
+    --sheet-fill: #fffaf0;
+    margin-block: clamp(2rem, 4vw, 4.15rem);
+    color: var(--sheet-ink);
   }
-  .bench header {
+  .sheet-header {
     display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.15rem;
-    row-gap: 0.15rem;
     align-items: baseline;
-    padding: 1.1rem 0 0.8rem;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+    padding: 0.5rem 0 0.8rem;
+    border-top: 2px solid var(--ink);
   }
-  .bench h3 {
+  .sheet-header h3 {
+    color: var(--ink);
     margin: 0;
-  }
-  .bench h3 {
     font: 650 clamp(1.45rem, 3vw, 2.25rem)/1.08 var(--display);
     letter-spacing: -0.045em;
   }
-  .bench ul {
+  .sheet-edition {
+    font: 500 0.75rem/1.3 var(--mono);
+    color: var(--secondary);
+  }
+  .sheet-specimens {
     list-style: none;
     padding: 0;
     margin: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    border-top: 1px solid var(--rule);
+    align-items: stretch;
+    gap: 0.85rem;
   }
-  .bench li + li {
-    border-inline-start: 1px solid var(--rule);
+  .sheet-leaf {
+    min-width: 0;
+    --accent: #116b60;
+    --tag: #dfff68;
   }
-  .bench li a {
+  .leaf--encoding {
+    --accent: #7954a8;
+    --tag: #d9c9ff;
+  }
+  .leaf--noise {
+    --accent: #a9341a;
+    --tag: #f5b8ce;
+  }
+  .specimen {
+    position: relative;
     display: grid;
-    color: var(--ink);
-    grid-template-columns: auto 1fr auto;
-    gap: 0.7rem;
-    align-items: start;
-    min-height: 5rem;
-    padding: 1.15rem 0.75rem;
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    height: 100%;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--sheet-fill);
+    border: 1.5px solid var(--sheet-ink);
+    border-top: 5px solid var(--tag);
+    color: var(--sheet-ink);
     text-decoration: none;
+    box-shadow: 3px 3px 0 var(--sheet-ink);
   }
-  .bench small {
+  .specimen-copy {
+    min-width: 0;
+  }
+  .specimen-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .specimen-meta small {
+    font: 650 0.71rem/1.25 var(--mono);
+    color: var(--sheet-muted);
+  }
+  .specimen-title {
     display: block;
-    margin: 0 0 0.25rem;
-    color: var(--secondary);
-    font: 600 0.72rem/1.3 var(--mono);
+    font: 650 clamp(1.18rem, 2.1vw, 1.75rem)/1.03 var(--display);
+    letter-spacing: -0.04em;
+    overflow-wrap: normal;
   }
-  .bench strong {
+  .specimen-question {
     display: block;
-    font: 650 clamp(1.04rem, 1.6vw, 1.35rem)/1.1 var(--display);
-    letter-spacing: -0.025em;
+    margin-top: 0.32rem;
+    color: var(--sheet-muted);
+    font-size: 1rem;
+    line-height: 1.3;
   }
-  .bench-note {
+  .specimen-visual {
+    min-width: 0;
+    position: relative;
+    border-top: 1px solid var(--sheet-line);
+    border-bottom: 1px solid var(--sheet-line);
+    padding: 0.55rem 0;
+  }
+  .specimen-scale,
+  .specimen-condition,
+  .data-label {
+    color: var(--sheet-muted);
+    font: 500 0.72rem/1.25 var(--mono);
+  }
+  .specimen-scale {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .specimen-unit {
+    text-align: right;
+  }
+  .specimen-data {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.55rem 0;
+  }
+  .specimen-lane {
+    min-width: 0;
+  }
+  .lane-readout {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+    align-items: baseline;
+    margin-bottom: 0.18rem;
+  }
+  .specimen-value {
+    font: 650 1.12rem/1.1 var(--display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .specimen-track {
+    width: 100%;
+    height: 0.65rem;
+    background: repeating-linear-gradient(
+      to right,
+      transparent 0 calc(25% - 1px),
+      var(--sheet-line) calc(25% - 1px) 25%
+    );
+    border-left: 1px solid var(--sheet-line);
+  }
+  .specimen-fill {
+    width: var(--size);
+    height: 100%;
+    background: var(--accent);
+    border: 1px solid var(--sheet-ink);
+  }
+  .specimen-fill--reference {
+    background: repeating-linear-gradient(
+      130deg,
+      transparent 0 3px,
+      var(--sheet-line) 3px 4px,
+      transparent 4px 7px
+    );
+  }
+  .specimen-data--cells .specimen-lane {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(3.2rem, 1fr) minmax(6rem, 10rem) auto;
+    gap: 0.45rem;
+  }
+  .specimen-flops {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  .flop {
+    background: transparent;
+    border: 1px solid var(--sheet-line);
+    aspect-ratio: 1;
+  }
+  .flop--filled {
+    background: var(--accent);
+    border-color: var(--sheet-ink);
+  }
+  .specimen-condition {
     display: block;
-    font: 400 0.97rem/1.3 var(--body);
-    color: var(--secondary);
-    margin-top: 0.35rem;
+    padding-right: 1.15rem;
   }
-  .bench-arrow {
-    font: 500 1.1rem/1.2 var(--mono);
+  .specimen-arrow {
+    position: absolute;
+    right: 1rem;
+    bottom: 1.2rem;
+    font: 650 1rem/1 var(--mono);
   }
-  .bench li a:is(:hover, :focus-visible) strong {
-    color: var(--signal);
+  .specimen:focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+  .specimen:focus-visible .specimen-title {
     text-decoration: underline;
-    text-underline-offset: 0.18em;
+    text-underline-offset: 0.16em;
   }
-  @media (max-width: 750px) {
+  @media (hover: hover) and (pointer: fine) {
+    .specimen {
+      transition: transform 120ms ease;
+    }
+    .specimen:hover {
+      transform: translate(-2px, -2px);
+    }
+    .specimen:hover .specimen-title {
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+    }
+  }
+
+  @media (max-width: 900px) {
     :global(#selected-work > .section-heading) {
-      margin-bottom: 1rem;
+      margin-bottom: 0.2rem;
     }
-    .bench {
-      margin-block-start: 1rem;
+    .evidence-sheet {
+      margin-block-start: 0;
     }
-    .bench header {
-      padding-block: 0.65rem 0.55rem;
+    .sheet-header {
+      padding: 0.3rem 0 0.48rem;
+      margin: 0;
     }
-    .bench ul {
+    .sheet-edition {
+      display: none;
+    }
+    .sheet-specimens {
       grid-template-columns: 1fr;
+      gap: 0;
     }
-    .bench li + li {
-      border-inline-start: 0;
-      border-top: 1px solid var(--rule);
+    .specimen {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+      grid-template-rows: 1fr;
+      align-items: start;
+      gap: 0.6rem;
+      padding: 0.42rem 0.5rem 0.45rem;
+      min-height: 100px;
+      border-top: 1.5px solid var(--sheet-ink);
+      border-left: 4px solid var(--tag);
+      box-shadow: none;
     }
-    .bench li a {
-      padding: 0.75rem 0.2rem;
-      align-items: center;
+    .sheet-leaf + .sheet-leaf .specimen {
+      border-top: 0;
     }
+    .specimen-meta {
+      gap: 0.25rem;
+      margin-bottom: 0.32rem;
+    }
+    .specimen-meta :global(.proj-sticker) {
+      display: none;
+    }
+    .specimen-meta small {
+      font-size: 0.72rem;
+    }
+    .specimen-title {
+      font-size: 1.06rem;
+    }
+    .specimen-question {
+      font-size: 0.79rem;
+      line-height: 1.15;
+      margin-top: 0.2rem;
+    }
+    .specimen-visual {
+      padding: 0.05rem 0 0 0.42rem;
+      border-top: 0;
+      border-bottom: 0;
+      border-left: 1px solid var(--sheet-line);
+    }
+    .specimen-unit {
+      display: none;
+    }
+    .specimen-data {
+      gap: 0.2rem;
+      margin: 0.28rem 0;
+    }
+    .specimen-value {
+      font-size: 0.86rem;
+    }
+    .data-label {
+      font-size: 0.68rem;
+    }
+    .specimen-track {
+      height: 0.31rem;
+    }
+    .lane-readout {
+      margin-bottom: 0.08rem;
+      gap: 0.1rem;
+    }
+    .specimen-data--cells .specimen-lane {
+      grid-template-columns: 3.15rem minmax(2.5rem, 1fr) auto;
+      gap: 0.2rem;
+    }
+    .specimen-data--cells .data-label {
+      white-space: nowrap;
+    }
+    .specimen-flops {
+      gap: 1.5px;
+    }
+    .specimen-condition {
+      font-size: 0.68rem;
+      line-height: 1.18;
+      padding-right: 0;
+    }
+    .specimen-arrow {
+      right: calc(46% + 0.4rem);
+      bottom: 0.3rem;
+      font-size: 0.85rem;
+    }
+    .specimen-copy {
+      padding-bottom: 0.55rem;
+    }
+  }
+  @media (max-width: 600px) {
+    :global(#selected-work > .section-heading) {
+      row-gap: 0.65rem;
+    }
+  }
+  @media (max-width: 359px) {
+    .specimen {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.4rem;
+      padding: 0.65rem;
+    }
+    .specimen-copy {
+      padding-bottom: 0;
+    }
+    .specimen-visual {
+      border-left: 0;
+      border-top: 1px solid var(--sheet-line);
+      padding: 0.4rem 0 0;
+    }
+    .specimen-condition {
+      padding-right: 1.2rem;
+    }
+    .specimen-arrow {
+      right: 0.6rem;
+      bottom: 0.4rem;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .specimen {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+  :global(html[data-motion='reduced']) .specimen {
+    transition: none !important;
+    transform: none !important;
   }
 </style>

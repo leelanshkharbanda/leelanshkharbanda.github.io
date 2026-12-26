@@ -2,6 +2,7 @@
 import { getEntry } from 'astro:content';
 import BenchNotes from '../components/BenchNotes.astro';
 import ChipCompanion from '../components/ChipCompanion.astro';
+import HeroBenchNote from '../components/HeroBenchNote.astro';
 import KladdeSlip from '../components/KladdeSlip.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import ProjectSticker from '../components/ProjectSticker.astro';
@@ -63,11 +64,10 @@ const description =
         </span>
       </h1>
       <p class="hero-intro">
-        Lately I’ve been{' '}
-        <a href="/work/cmos-standard-cells/#course-evidence">laying out logic gates</a> and
-        simulating GPU memory stalls. I also build software and help run Tasveer, our campus media
-        society.
+        Lately I’ve been laying out logic gates and simulating GPU memory stalls. I also build
+        software and help run Tasveer, our campus media society.
       </p>
+      <HeroBenchNote />
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
           <span>Selected work</span>
@@ -253,3 +253,7 @@ const description =
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  import '../scripts/home-hero';
+</script>

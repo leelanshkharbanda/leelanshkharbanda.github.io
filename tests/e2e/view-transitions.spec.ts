@@ -115,3 +115,17 @@ test('five-cycle client router navigation leaves zero errors and clean persisten
   await expect(page.locator('[data-signal-toy]')).toHaveAttribute('data-pulse', /running|complete/);
   expect(errors).toEqual([]);
 });
+
+test('reduced-motion navigation skips animation without an unhandled abort', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  await page.locator('.desktop-nav .nav-list--base a[href="/work/"]').click();
+  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page.locator('[data-work-toolbar]')).toBeVisible();
+  await page.locator('.identity-link').click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('[data-magnetic]').first()).toBeVisible();
+  expect(errors).toEqual([]);
+});

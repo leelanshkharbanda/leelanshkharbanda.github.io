@@ -7,9 +7,9 @@
 /* -------------------------------------------------------------------------- */
 .playground-hero {
   position: relative;
-  min-height: min(736px, calc(100svh - 8.95rem));
+  min-height: min(630px, calc(100svh - 12rem));
   grid-template-columns: minmax(0, 1.12fr) minmax(24rem, 0.94fr);
-  gap: clamp(1rem, 2.8vw, 2.75rem);
+  gap: clamp(1rem, 3vw, 3rem);
   padding-block: clamp(1.25rem, 2.8vw, 2.75rem);
 }
 
@@ -79,7 +79,7 @@
 .playground-hero h1 {
   max-width: none;
   margin-bottom: 1rem;
-  font-size: clamp(4.1rem, 7.8vw, 7.55rem);
+  font-size: clamp(3.8rem, 6.7vw, 6.6rem);
   line-height: 0.87;
   letter-spacing: -0.055em;
 }
@@ -119,10 +119,14 @@
 
 .playground-hero .hero-intro {
   max-width: 45ch;
-  margin-bottom: 1.45rem;
+  margin-bottom: 0.8rem;
   font-size: clamp(1.08rem, 1.38vw, 1.28rem);
   line-height: 1.54;
   color: #3f3d35;
+}
+
+.playground-hero .hero-actions {
+  margin-top: 0.25rem;
 }
 
 /* Single strong hand-drawn "Poke me" gesture pointing straight at the chip */
@@ -1083,6 +1087,35 @@
   .sketch-band__toy {
     justify-self: start;
     max-width: 560px;
+  }
+}
+
+@media (max-width: 640px) {
+  .playground-hero {
+    padding-block: 1.45rem 0.45rem;
+    gap: 2rem;
+  }
+
+  .playground-hero h1 {
+    font-size: clamp(3.2rem, 12vw, 4.8rem);
+  }
+
+  .playground-hero .hero-intro {
+    font-size: clamp(1rem, 4.2vw, 1.1rem);
+    line-height: 1.45;
+  }
+
+  .playground-hero .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.65rem;
+  }
+
+  .playground-hero .hero-actions .button {
+    justify-content: center;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0.6rem 0.5rem;
   }
 }
 

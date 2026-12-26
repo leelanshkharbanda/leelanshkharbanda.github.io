@@ -13,6 +13,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjectDatum, resumeProjects } from '../../data/curation';
 import { projectTechMeta } from '../../data/project-meta';
 import { getRelatedProject } from '../../data/related-projects';
+import { getProjectSocialMetadata } from '../../data/project-social';
 import { SIGNAL_STAGES, formatSignalMetric } from '../../lib/signal-model';
 import { roleLabels, statusLabels } from '../../data/site';
 
@@ -41,6 +42,7 @@ const credit = data.creditLabel
 const description = data.metaDescription;
 const pageTitle = data.title.includes(':') ? data.title.split(':')[0] : data.title;
 const projectDatum = getProjectDatum(project.id);
+const social = getProjectSocialMetadata(project.id);
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
 const heroSpecs = meta?.heroSpecs.filter((spec) => spec.label !== 'Credit') ?? [];
@@ -76,7 +78,13 @@ const tocLinks = [
 ];
 ---
 
-<BaseLayout title={pageTitle} description={description} viewTransitions>
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  viewTransitions
+  socialImage={social.image}
+  socialImageAlt={social.alt}
+>
   <article class={`case-study case-study--${data.depth}`}>
     <header class="case-hero page-shell" id="case-overview">
       <a class="back-link" data-work-return href="/work/">
@@ -185,7 +193,7 @@ const tocLinks = [
           </div>
           <div class="trace-inspector-shell">
             <!-- html-validate-disable void-style -->
-            <TraceInspector client:idle />
+            <TraceInspector client:visible={{ rootMargin: '420px 0px' }} />
             <!-- html-validate-enable void-style -->
           </div>
           <details class="trace-static-details">
@@ -355,4 +363,8 @@ const tocLinks = [
 <script>
   import { initWorkReturn } from '../../scripts/work-return';
   initWorkReturn();
+</script>
+
+<script>
+  import '../../scripts/home-hero';
 </script>

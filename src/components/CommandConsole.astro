@@ -229,4 +229,29 @@ const commandRows: CommandRow[] = [
   :global(html:not(.js) [data-open-cmd]) {
     display: none;
   }
+
+  /* Keep the field still as the local result list grows or shrinks on a phone. */
+  @media (max-width: 640px) {
+    .cmd-console {
+      --cmd-top-gap: max(env(safe-area-inset-top, 0px), clamp(1rem, 8svh, 4rem));
+      position: fixed;
+      inset-block-start: var(--cmd-top-gap);
+      inset-block-end: auto;
+      margin-block: 0;
+      max-block-size: calc(
+        100dvh - var(--cmd-top-gap) - max(1rem, env(safe-area-inset-bottom, 0px))
+      );
+      overflow: hidden;
+      transform-origin: center top;
+    }
+
+    .cmd-console[open] {
+      grid-template-rows: auto minmax(0, 1fr) auto;
+    }
+
+    .cmd-console__list {
+      min-block-size: 0;
+      max-block-size: min(360px, 55dvh);
+    }
+  }
 </style>

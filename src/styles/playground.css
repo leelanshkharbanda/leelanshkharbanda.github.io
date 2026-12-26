@@ -1240,8 +1240,7 @@
   }
 
   .work-section,
-  .contact-section,
-  .leadership-section {
+  .contact-section {
     padding-block: clamp(4rem, 8vw, 7rem);
   }
 
@@ -1543,7 +1542,6 @@
   }
 
   .about-preview,
-  .toolkit-section,
   .archive-section {
     border-block: 2px solid var(--ink);
     background: rgb(246 242 231 / 92%);
@@ -1961,8 +1959,7 @@
     line-height: 0.9;
   }
 
-  .playground-page-hero__intro,
-  .about-hero__intro {
+  .playground-page-hero__intro {
     max-width: 57ch;
     color: var(--secondary);
     font-size: clamp(1.12rem, 1.5vw, 1.35rem);
