@@ -422,44 +422,26 @@ test('about chip snapshot shutter cycles by keyboard and handles reduced motion 
   await noJsCtx.close();
 });
 
-test('work project deck shuffles by keyboard and handles reduced motion and no-JS', async ({
+test('compact Work discovery opens a real policy comparison by keyboard and without JavaScript', async ({
   page,
   browser,
 }) => {
   await page.goto('/work/');
-  const deck = page.locator('[data-project-deck]');
-  const btn = page.locator('[data-deck-btn]');
-  const count = page.locator('[data-deck-count]');
-  const status = page.locator('[data-deck-status]');
-  const topSheet = () => deck.locator('[data-deck-sheet][data-depth="0"]');
-
-  await expect(btn).toBeVisible();
-  await expect(count).toHaveText('01/03');
-  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Hardware & systems');
-
-  await btn.focus();
+  const discovery = page.locator('[data-work-discovery]');
+  await expect(discovery).toBeInViewport();
+  await discovery.focus();
   await page.keyboard.press('Enter');
-  await expect(count).toHaveText('02/03');
-  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Team builds');
-  await expect(status).toContainText('Team builds (2 of 3)');
-  await expect(deck.locator('.is-settling')).toHaveCount(0);
-
-  await page.keyboard.press('Space');
-  await expect(count).toHaveText('03/03');
-  await expect(topSheet()).toHaveAttribute('data-sheet-title', 'Earlier work');
-  await expect(status).toContainText('Earlier work (3 of 3)');
-
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/work/');
-  await page.locator('[data-deck-btn]').click();
-  await expect(page.locator('[data-deck-count]')).toHaveText('02/03');
-  await expect(page.locator('[data-deck-sheet].is-peeling')).toHaveCount(0);
+  await page.waitForURL(/\/work\/moe-memory-wall\/.*#prefetch-comparison$/);
+  await page.locator('#prefetch-policy-lru').check();
+  await expect(page.locator('#prefetch-policy-lru')).toBeChecked();
 
   const noJsCtx = await browser.newContext({ javaScriptEnabled: false });
   const noJsPage = await noJsCtx.newPage();
   await noJsPage.goto('/work/');
-  await expect(noJsPage.locator('[data-project-deck]')).toBeVisible();
-  await expect(noJsPage.locator('[data-deck-btn]')).toBeHidden();
+  await noJsPage.locator('[data-work-discovery]').click();
+  await noJsPage.waitForURL(/\/work\/moe-memory-wall\/#prefetch-comparison$/);
+  await noJsPage.locator('#prefetch-policy-lru').check();
+  await expect(noJsPage.locator('#prefetch-policy-lru')).toBeChecked();
   await noJsCtx.close();
 });
 

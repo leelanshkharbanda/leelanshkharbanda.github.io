@@ -314,7 +314,7 @@ test('inspector keeps the detailed layout when the inline phone diagram is compa
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const root = page.locator('#project-chronos-dsp .project-visual__root');
   await expect(root.locator('[data-layout="compact"]')).toBeVisible();
   await page

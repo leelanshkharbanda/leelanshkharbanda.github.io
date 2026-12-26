@@ -237,7 +237,7 @@ test('mobile case and next-project headings do not split words', async ({ page }
 
 test('shared formatting regressions stay fixed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const stageGaps = await page.locator('.project-visual__root').evaluateAll((figures) =>
     figures.map((figure) => {
       const stage = figure.closest('.project-card__stage')!;
@@ -258,7 +258,7 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
   await expect(page.locator('.resume-toolkit p').first()).toHaveCSS('font-size', '15.2px');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const cardOrder = await page.locator('.project-list .project-card').evaluateAll((cards) =>
     cards.map((card) => {
       const heading = card.querySelector('h3');

@@ -5,50 +5,61 @@
     padding-block: clamp(4rem, 8vw, 7rem);
   }
 
-  .project-stack {
-    position: relative;
-    min-height: 20rem;
+  .work-heading.playground-page-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: 1.4rem;
+    padding-block: clamp(1.4rem, 3.5vw, 3rem);
+    border-bottom: 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--paper) 85%, transparent) 0%,
+      transparent 100%
+    );
+  }
+  .work-heading.playground-page-hero h1 {
+    margin-block: 0.45rem 0.65rem;
+    font-size: clamp(2.75rem, 5.5vw, 4.8rem);
+  }
+  .work-heading .playground-page-hero__intro {
+    margin: 0;
   }
 
-  .project-stack__sheet {
-    position: absolute;
-    inset: 1rem 1.5rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    border: 2px solid var(--ink);
-    border-radius: 1rem;
-    padding: 1.5rem;
-    box-shadow: 6px 6px 0 var(--ink);
+  .work-discovery {
+    display: inline-grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.8rem;
+    min-height: 44px;
+    width: fit-content;
+    justify-self: end;
+    padding: 0.45rem 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .work-discovery strong {
+    display: block;
+    font-family: var(--display);
+    font-size: 1rem;
+  }
+  .work-discovery strong + span {
+    display: block;
     font-family: var(--mono);
     font-size: 0.72rem;
-    line-height: 1.5;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .work-discovery:hover strong + span,
+  .work-discovery:focus-visible strong + span {
+    color: var(--signal);
+  }
+  .work-toolbar {
+    display: none;
+  }
+  .js .work-toolbar {
+    display: block;
   }
 
-  .project-stack__sheet:nth-child(1) {
-    background: var(--play-lilac);
-    transform: rotate(-7deg) translate(-0.5rem, 0.5rem);
-  }
-
-  .project-stack__sheet:nth-child(2) {
-    background: var(--play-coral);
-    transform: rotate(5deg) translate(0.7rem, -0.2rem);
-  }
-
-  .project-stack__sheet:nth-child(3) {
-    background: var(--play-green);
-    transform: rotate(-1deg);
-  }
-
-  .project-stack__sheet strong {
-    font-family: var(--display);
-    font-size: clamp(1.5rem, 2.5vw, 2.4rem);
-    line-height: 1;
-  }
-
-  .project-stack__sheet span:last-child {
-    text-transform: uppercase;
-  }
   .work-toolbar {
     position: sticky;
     top: var(--header-h);
@@ -169,13 +180,17 @@
     font-weight: 650;
   }
 
+  .work-search-btn__label {
+    display: none;
+  }
+
   .work-search-btn:hover,
   .work-search-btn:focus-visible {
     background: var(--play-green);
   }
 
   .work-section:has(.work-grid) {
-    padding-top: 2rem;
+    padding-top: 1.2rem;
   }
 
   .work-grid {
@@ -427,17 +442,71 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .project-stack {
-      min-height: 16rem;
+    .work-heading.playground-page-hero {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.7rem;
+      padding-block: 1.3rem 0.85rem;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--paper) 94%, transparent),
+        color-mix(in srgb, var(--paper) 75%, transparent)
+      );
     }
-
-    .project-stack__sheet {
-      inset-inline: 0.5rem;
-      padding: 1rem;
+    .work-heading.playground-page-hero h1 {
+      font-size: clamp(2.6rem, 10vw, 3rem);
     }
-
+    .work-heading .playground-page-hero__intro {
+      font-size: 1rem;
+    }
+    .work-discovery {
+      justify-self: start;
+      gap: 0.55rem;
+      padding: 0;
+    }
+    .work-discovery strong {
+      font-size: 0.93rem;
+    }
+    .work-toolbar {
+      height: auto;
+    }
+    .work-toolbar__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+      padding-block: 0.25rem;
+    }
+    .work-toolbar__filters {
+      overflow: visible;
+    }
+    .work-filter-wrap {
+      display: block;
+    }
+    .work-filter-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .work-filter-btn {
+      justify-content: center;
+      min-height: 44px;
+      padding-inline: 0.2rem;
+      white-space: normal;
+      text-align: center;
+    }
+    .work-toolbar__right {
+      justify-content: flex-end;
+    }
+    .work-view-btn,
     .work-search-btn {
+      min-height: 44px;
+    }
+    .work-search-btn {
+      padding-inline: 0.6rem;
+    }
+    .work-search-btn kbd {
       display: none;
+    }
+    .work-search-btn__label {
+      display: inline;
     }
   }
 
@@ -454,7 +523,7 @@
   }
 
   @media print {
-    .project-stack {
+    .work-toolbar {
       display: none !important;
     }
   }

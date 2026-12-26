@@ -9,7 +9,7 @@ test('project visuals toggle named view-transition only under motion and navigat
   });
   page.on('pageerror', (err) => consoleErrors.push(err.message));
 
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const visuals = page.locator('.project-visual__root');
   const initialNames = await visuals.evaluateAll((items) =>
     items.map((item) => getComputedStyle(item).viewTransitionName),
@@ -26,7 +26,7 @@ test('project visuals toggle named view-transition only under motion and navigat
   await title.focus();
   await expect(visuals.first()).toHaveCSS('view-transition-name', 'project-hpc-boost');
   await page.keyboard.press('Enter');
-  await page.waitForURL('**/work/hpc-boost/');
+  await page.waitForURL(/\/work\/hpc-boost\/\?view=cards$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('HPC-Boost');
   await expect(page.locator('.case-body > .project-visual__root')).toHaveCSS(
     'view-transition-name',
@@ -93,8 +93,8 @@ test('five-cycle client router navigation leaves zero errors and clean persisten
   for (let cycle = 0; cycle < 5; cycle += 1) {
     await page.locator('.desktop-nav .nav-list--base a[href="/work/"]').click();
     await page.waitForURL('**/work/');
-    await page.locator('#project-chronos-dsp h3 a').click();
-    await page.waitForURL('**/work/chronos-dsp/');
+    await page.locator('#entry-chronos-dsp .work-item__row').click();
+    await page.waitForURL(/\/work\/chronos-dsp\/\?view=index$/);
     await page.locator('.desktop-nav .nav-list--base a[href="/about/"]').click();
     await page.waitForURL('**/about/');
     await page.locator('.desktop-nav .nav-list--base a[href="/resume/"]').click();
