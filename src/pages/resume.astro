@@ -1,40 +1,19 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { resumeProjects } from '../data/curation';
+import { getProjectDatum, resumeProjects } from '../data/curation';
+import { resumeProjectDetails, type ResumeProof } from '../data/resume-evidence';
 import { site } from '../data/site';
 import '../styles/resume-evidence.css';
 
 const description =
   'Leelansh Kharbanda’s engineering résumé: hardware–software co-design, RTL, FPGA, and computer architecture.';
 const pdfName = 'Leelansh-Kharbanda-Resume.pdf';
-const projectDetails: Record<string, { scope: string; summary: string }> = {
-  'moe-memory-wall': {
-    scope: 'Group architecture project',
-    summary:
-      'Simulated expert prefetching and bounded HBM caching in C++/Python. At a 64-expert cache budget, decode was 1.27× faster on TinyMoE prose and 1.04× on Mixtral-calibrated routing versus on-demand LRU.',
-  },
-  'cmos-standard-cells': {
-    scope: 'Digital VLSI Design',
-    summary:
-      'Designed a 65 nm inverter, NAND3, and 12-transistor XOR. Ran Calibre DRC, LVS, and extraction; post-layout simulation gave 45.2 ps average inverter delay and 121.8 ps worst-corner XOR delay.',
-  },
-  'fsm-encoding': {
-    scope: 'VLSI Design Flow',
-    summary:
-      'Verified all 20 state/input pairs in a five-state Verilog FSM. Yosys synthesized 63 generic cells for Gray encoding and 84 for one-hot encoding.',
-  },
-  'speaker-verification': {
-    scope: 'Machine Learning',
-    summary:
-      'Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded 3.06% raw equal error rate on clean development trials and tested noise sensitivity.',
-  },
-};
-type ResumeRow = { id: string; title: string; scope: string; summary: string };
+type ResumeRow = { id: string; title: string; scope: string; summary: string; proof?: ResumeProof };
 const projects: ResumeRow[] = await Promise.all(
   resumeProjects.map(async (id) => {
     const project = await getEntry('projects', id);
-    const detail = projectDetails[id];
+    const detail = resumeProjectDetails[id];
     if (!project || !detail) throw new Error(`Résumé evidence is missing for ${id}`);
     return { id, title: project.data.title, ...detail };
   }),
@@ -96,10 +75,20 @@ rows.splice(verificationIndex < 0 ? rows.length : verificationIndex, 0, fft);
 
       <section class="resume-section" aria-labelledby="resume-research-title">
         <h2 id="resume-research-title">Research</h2>
-        <div class="resume-research">
+        <div
+          class="resume-research"
+          id="resume-project-hpc-boost"
+          data-project-datum={getProjectDatum('hpc-boost')}
+        >
           <div class="resume-project__heading">
             <h3>
-              <a href="/work/hpc-boost/">HPC-Boost</a>
+              <a
+                href="/work/hpc-boost/?from=resume"
+                data-resume-print-href="/work/hpc-boost/"
+                data-resume-title
+              >
+                HPC-Boost
+              </a>
             </h3>
             <p class="resume-scope">Research with Dr. Sujay Deb</p>
           </div>
@@ -116,14 +105,71 @@ rows.splice(verificationIndex < 0 ? rows.length : verificationIndex, 0, fft);
       <section class="resume-section" aria-labelledby="resume-projects-title">
         <h2 id="resume-projects-title">Selected engineering projects</h2>
         {rows.map((row) => (
-          <div class="resume-project">
+          <div
+            class="resume-project"
+            id={`resume-project-${row.id}`}
+            data-project-datum={row.proof ? getProjectDatum(row.id) : undefined}
+          >
             <div class="resume-project__heading">
               <h3>
-                {row.id === fft.id ? row.title : <a href={`/work/${row.id}/`}>{row.title}</a>}
+                {row.id === fft.id ? (
+                  row.title
+                ) : (
+                  <a
+                    href={`/work/${row.id}/?from=resume`}
+                    data-resume-print-href={`/work/${row.id}/`}
+                    data-resume-title
+                  >
+                    {row.title}
+                  </a>
+                )}
               </h3>
               <p class="resume-scope">{row.scope}</p>
+              {row.proof && (
+                <a
+                  href={`/work/${row.id}/?from=resume#${row.proof.anchor}`}
+                  class="resume-proof-cue"
+                  data-resume-web
+                  data-resume-proof
+                  aria-label={`${row.proof.cue}: ${row.proof.question}`}
+                >
+                  {row.proof.cue}
+                  <span aria-hidden="true">↘</span>
+                </a>
+              )}
             </div>
             <p>{row.summary}</p>
+            {row.proof && (
+              <div
+                class="resume-proof-panel"
+                data-resume-web
+                data-resume-proof-panel
+                hidden
+                id={`resume-proof-${row.id}`}
+              >
+                <h4>{row.proof.question}</h4>
+                <div class="resume-proof-comparison">
+                  {row.proof.comparison.map(({ value, label }) => (
+                    <div>
+                      <strong>{value}</strong>
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+                <p class="resume-proof-limit">{row.proof.limit}</p>
+                <div class="resume-proof-foot">
+                  <a
+                    href={`/work/${row.id}/?from=resume#${row.proof.anchor}`}
+                    data-resume-full-evidence
+                  >
+                    Full evidence →
+                  </a>
+                  <button type="button" class="resume-proof-close" data-resume-proof-close>
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         ))}
       </section>
@@ -149,3 +195,8 @@ rows.splice(verificationIndex < 0 ? rows.length : verificationIndex, 0, fft);
     </article>
   </div>
 </BaseLayout>
+
+<script>
+  import { initResumeEvidence } from '../scripts/resume-evidence';
+  initResumeEvidence();
+</script>

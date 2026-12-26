@@ -22,11 +22,15 @@ try {
   const snapshot = await page.locator('.resume-artifact').evaluate((article) => {
     const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
     if (!canonical) throw new Error('The public résumé must have a canonical URL.');
+    // Remove optional web notes before capture; the PDF remains a standalone résumé.
+    article.querySelectorAll('[data-resume-web]').forEach((node) => node.remove());
     const anchors = Array.from(article.querySelectorAll('a[href]'));
-    const links = anchors.map((anchor) => anchor.getAttribute('href'));
-    for (const anchor of anchors) {
-      anchor.setAttribute('href', new URL(anchor.getAttribute('href'), canonical).href);
-    }
+    const links = anchors.map(
+      (anchor) => anchor.getAttribute('data-resume-print-href') ?? anchor.getAttribute('href'),
+    );
+    anchors.forEach((anchor, index) => {
+      anchor.setAttribute('href', new URL(links[index], canonical).href);
+    });
     return {
       text: (article.textContent ?? '').replace(/\s+/gu, ' ').trim(),
       links,
