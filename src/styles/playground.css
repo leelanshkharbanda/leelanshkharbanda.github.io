@@ -95,7 +95,7 @@
     font-size: 0.72rem;
     letter-spacing: -0.06em;
     transform: rotate(-9deg);
-    transition: transform 180ms ease;
+    transition: none;
   }
 
   .identity-link:hover .identity-link__mark,
@@ -103,9 +103,11 @@
     transform: rotate(8deg);
   }
 
-  /* Keyboard focus feedback is immediate even when the compositor is busy. */
-  .identity-link:focus-visible .identity-link__mark {
-    transition: none;
+  /* Animate deliberate pointer entry; keyboard focus and idle handoff are immediate. */
+  @media (hover: hover) and (pointer: fine) {
+    .identity-link:hover:not(:focus-visible) .identity-link__mark {
+      transition: transform 180ms ease;
+    }
   }
 
   .identity-link__name {
