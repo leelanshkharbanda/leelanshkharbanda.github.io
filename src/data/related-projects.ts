@@ -11,17 +11,17 @@ const relatedProjects: Record<ProjectSlug, RelatedProject> = {
   'hpc-boost': {
     slug: 'moe-memory-wall',
     reason:
-      'Compare selected CPU counter traces for detection with simulated GPU cache residency and decode latency.',
+      'HPC-Boost uses recorded CPU counter traces; MoE Memory Wall simulates how GPU cache residency affects decode latency.',
   },
   'moe-memory-wall': {
     slug: 'hpc-boost',
     reason:
-      'From simulated cache latency to observed CPU counter traces used for malware detection.',
+      'HPC-Boost uses recorded CPU counter traces for malware detection, rather than simulated memory stalls.',
   },
   'cmos-standard-cells': {
     slug: 'fsm-encoding',
     reason:
-      'Physical cell layouts and extracted timing are a different stage of VLSI design from comparing generic synthesis of state encodings.',
+      'The cell study simulates timing after layout; the FSM compares state encodings using generic synthesis before layout.',
   },
   'fsm-encoding': {
     slug: 'cmos-standard-cells',
@@ -46,7 +46,7 @@ const relatedProjects: Record<ProjectSlug, RelatedProject> = {
   'speaker-verification': {
     slug: 'modulation-studio',
     reason:
-      'Compare two different uses of phase and noisy signals: speech features for verification, and modulation and receiver recovery.',
+      'Speaker verification uses phase-derived features. In Modulation Studio, phase offsets and noise affect receiver recovery.',
   },
   kladde: {
     slug: 'life-os',
@@ -55,8 +55,7 @@ const relatedProjects: Record<ProjectSlug, RelatedProject> = {
   },
   'life-os': {
     slug: 'kladde',
-    reason:
-      'Compare desktop local data retrieval with an offline-first journal that encrypts captured notes, photos and voice.',
+    reason: 'Life OS retrieves local desktop records; Kladde is an offline-first phone journal.',
   },
   'university-erp': {
     slug: 'life-os',

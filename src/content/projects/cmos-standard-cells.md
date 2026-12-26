@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I designed and characterized three CMOS standard cells in a 65 nm process. I took each one through transistor-level design, physical layout, design-rule checking (DRC), layout-versus-schematic verification (LVS), parasitic extraction, and electrical simulation. I wanted to see how the layout changed the timing and whether the cells still met their targets in simulation.
+I designed an inverter, a NAND3, and a 12-transistor XOR in 65 nm CMOS. I drew their layouts, ran design-rule checks (DRC) and layout-versus-schematic verification (LVS), then extracted the parasitics. The next question was whether the cells still met their timing targets in electrical simulation.
 
 ## Three cells, one design flow
 

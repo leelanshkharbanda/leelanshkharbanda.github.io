@@ -28,7 +28,7 @@ draft: false
 
 ## Overview
 
-Built by a team of four for computer organization coursework: a two-pass Python assembler and functional simulator for an RV32I instruction subset. It resolves labels, encodes R-, I-, S-, B-, and J-type instructions into binary words, and steps through execution while printing the program counter and all 32 registers after each instruction. The `Simulator_new.py` implementation allocates 128 KiB of byte-addressed memory and the CLI prints a final window of 32 words (128 bytes, 0x00010000–0x0001007c).
+Four of us built a two-pass Python assembler and functional simulator for an RV32I instruction subset in computer organization coursework. The assembler resolves labels and encodes R-, I-, S-, B-, and J-type instructions into binary words. The simulator prints the program counter and all 32 registers after each instruction. The `Simulator_new.py` implementation allocates 128 KiB of byte-addressed memory, and the CLI prints a final window of 32 words (128 bytes, 0x00010000–0x0001007c).
 
 ## Source
 

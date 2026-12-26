@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I implemented the same five-state Mealy finite state machine twice, using Gray and one-hot state encoding. A Mealy controller produces outputs based on both its current state and the input. Both versions behave the same, so I could see how the encoding changed the synthesized logic.
+I implemented the same five-state Mealy finite state machine twice, once with Gray encoding and once with one-hot. A Mealy controller's outputs depend on both state and input. Both versions passed the functional tests, so I could compare how much logic each encoding produced in synthesis.
 
 ## Verifying behavior
 

@@ -47,9 +47,9 @@ draft: false
 
 ## Overview
 
-Chronos-DSP is a wireless-channel simulator I built in Elixir/Phoenix and Rust. It models a small 3D scene of transmitters, receivers, and walls, with a top-down 2D workbench and an optional 3D view. Moving the scene shows how path length, reflections, knife-edge diffraction, wall attenuation, and Doppler shift change the simulated QPSK constellation, waveform, spectrum, and BER.
+I built Chronos-DSP in Elixir/Phoenix and Rust to see how changes in a room affect a simulated wireless link. The model is 3D, with a top-down 2D workbench and an optional 3D view. Move a transmitter, receiver, or wall and see how path length, reflections, knife-edge diffraction, wall attenuation, and Doppler shift change the simulated QPSK constellation, waveform, spectrum, and BER.
 
-I also wanted to wire Phoenix LiveView together with a Rust NIF. Phoenix handles browser sessions and UI state, while Rust runs the DSP math on a dirty CPU scheduler. There's also a pure-Elixir fallback renderer that implements the exact same interpolation, phase rotation, and `xorshift64*` PRNG behavior so both backends match sample-for-sample.
+Phoenix LiveView handles the browser sessions and UI state. A Rust NIF runs the DSP math on a dirty CPU scheduler, with a pure-Elixir fallback using the same interpolation, phase rotation, and `xorshift64*` PRNG behavior. Both renderers match sample-for-sample.
 
 ## How it works
 
