@@ -105,12 +105,19 @@ test('About topics lead to the promised evidence without discarding canonical id
     await expect(readingList.getByRole('link')).toHaveCount(topics.length);
     const link = readingList.getByRole('link', { name: new RegExp(datum + '.*' + credit) });
     await expect(link).toHaveCount(1);
-    await expect(link).toHaveAttribute('href', '/work/' + slug + '/#' + anchor);
+    const destination = '/work/' + slug + '/?from=about&at=' + slug + '#' + anchor;
+    await expect(link).toHaveAttribute('href', destination);
     await expect(link).toContainText(datum);
     await expect(link).toContainText(credit);
     await link.click();
-    await expect(page).toHaveURL(new RegExp('/work/' + slug + '/#' + anchor + '$'));
+    await expect(page).toHaveURL((url) => url.pathname + url.search + url.hash === destination);
     await visibleBelowHeader(page, heading);
+    const back = page.locator('[data-work-return]');
+    await expect(back).toHaveAttribute('href', '/about/#reading-' + slug);
+    await back.click();
+    await expect(page).toHaveURL(new RegExp('/about/#reading-' + slug + '$'));
+    await expect(link).toBeFocused();
+    await visibleBelowHeader(page, '#reading-' + slug);
   }
 });
 

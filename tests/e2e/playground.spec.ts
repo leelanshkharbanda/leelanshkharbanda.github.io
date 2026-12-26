@@ -7,7 +7,9 @@ test('playground opens with a personal intro, chip companion, and four-cell ledg
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Leelansh');
   await expect(page.locator('[data-chip-companion]')).toBeVisible();
-  await expect(page.locator('.sketch-band a[href="/work/chronos-dsp/"]')).toBeVisible();
+  const chronos = page.getByRole('link', { name: 'Read about Chronos-DSP' });
+  await expect(chronos).toBeVisible();
+  await expect(chronos).toHaveAttribute('href', '/work/chronos-dsp/?from=home&at=channel-sketch');
   await expect(page.locator('.home-ledger a')).toHaveCount(4);
 });
 

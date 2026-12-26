@@ -495,10 +495,9 @@ test('signal toy remains positioned without JavaScript and readable on mobile', 
   await expect(page.locator('[data-toy-echo]')).toHaveText('365 units');
   await expect(page.locator('.toy-sticker')).toHaveText('channel sketch');
   await expect(page.locator('.signal-toy__interactive-note')).toBeHidden();
-  await expect(page.locator('.signal-toy__readouts noscript')).toBeVisible();
-  expect(await page.locator('.signal-toy__readouts noscript').textContent()).toBe(
-    'Fixed direct and reflected path lengths.',
-  );
+  const staticNote = page.locator('[data-toy-static-note]');
+  await expect(staticNote).toBeVisible();
+  await expect(staticNote).toHaveText('Fixed direct and reflected path lengths.');
   await expect(page.locator('.signal-toy__handle-label').first()).toHaveText('TX / SOURCE');
 
   await page.goto('/work/life-os/');
