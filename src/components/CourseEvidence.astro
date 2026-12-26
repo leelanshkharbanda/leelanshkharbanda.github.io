@@ -1,9 +1,12 @@
 ---
+import ProofPageMark from './ProofPageMark.astro';
+
 interface Props {
   slug: string;
+  projectTitle: string;
 }
 
-const { slug } = Astro.props;
+const { slug, projectTitle } = Astro.props;
 const isCells = slug === 'cmos-standard-cells';
 const isFsm = slug === 'fsm-encoding';
 const isSpeaker = slug === 'speaker-verification';
@@ -49,14 +52,12 @@ const scope = isCells
     id="course-evidence"
     aria-labelledby="course-evidence-title"
   >
+    <ProofPageMark slug={slug} title={projectTitle} />
     <header class="course-evidence__header">
       <div>
         <p class="course-evidence__scope">{scope}</p>
         <h2 id="course-evidence-title">{title}</h2>
       </div>
-      <span class="course-evidence__tag" aria-hidden="true">
-        FIELD NOTE / 26
-      </span>
     </header>
 
     {isCells && (

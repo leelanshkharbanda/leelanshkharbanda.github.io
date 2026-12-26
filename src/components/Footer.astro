@@ -20,6 +20,7 @@ import { site } from '../data/site';
             <button
               class="copy-email"
               type="button"
+              hidden
               data-copy-email={site.email}
               data-copy-state="idle"
               aria-label="Copy email"
@@ -91,12 +92,20 @@ import { site } from '../data/site';
           </p>
 
           <div class="closing-rail__controls">
-            <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
+            <button
+              class="motion-toggle"
+              type="button"
+              data-motion-toggle
+              aria-pressed="false"
+              hidden
+            >
               <span class="motion-toggle__led" aria-hidden="true"></span>
               <span class="motion-toggle__label">Reduce motion</span>
             </button>
             <a class="return-top" href="#main-content" data-return-top>
-              ↑ 0x0000
+              <span>
+                <span aria-hidden="true">↑</span> Back to top · 0x0000
+              </span>
             </a>
           </div>
         </div>

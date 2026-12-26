@@ -1,0 +1,123 @@
+---
+import { getProjectDatum } from '../data/curation';
+import ProjectSticker from './ProjectSticker.astro';
+
+interface Props {
+  slug: string;
+  title: string;
+}
+const { slug, title } = Astro.props;
+---
+
+<aside class="proof-page-mark" aria-label="Project context">
+  <a class="proof-page-mark__identity" href="#case-overview">
+    <ProjectSticker projectId={slug} size="mini" />
+    <span>
+      <small>{getProjectDatum(slug)}</small>
+      <strong>
+        {title} <span aria-hidden="true">↑</span>
+        <span class="sr-only"> — project overview</span>
+      </strong>
+    </span>
+  </a>
+  <a class="proof-page-mark__return" href="/work/" data-proof-return>
+    <span aria-hidden="true">←</span>
+    <span data-back-label>Projects</span>
+  </a>
+</aside>
+<style>
+  .proof-page-mark {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0 0.75rem;
+    border-bottom: 1px solid var(--rule);
+    border-left: 3px solid var(--play-green);
+    background: color-mix(in srgb, var(--play-green) 8%, var(--paper));
+    color: var(--ink);
+  }
+
+  .proof-page-mark__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 0.2rem 0;
+    min-height: 44px;
+    text-decoration: none;
+  }
+
+  .proof-page-mark__identity > span {
+    display: flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .proof-page-mark small {
+    font: 500 0.71rem/1.2 var(--mono);
+    color: var(--secondary);
+  }
+
+  .proof-page-mark strong {
+    font: 650 1rem/1.2 var(--display);
+    overflow-wrap: anywhere;
+  }
+
+  .proof-page-mark__identity:focus-visible strong {
+    text-decoration: underline;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .proof-page-mark__identity:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  .proof-page-mark__return {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.2rem 0;
+    min-height: 44px;
+    flex: none;
+    text-align: right;
+    font: 500 0.76rem/1.2 var(--mono);
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+
+  @media (max-width: 620px) {
+    .proof-page-mark__identity > span {
+      flex-direction: column;
+      gap: 0.09rem;
+    }
+
+    .proof-page-mark {
+      padding-inline: 0.55rem;
+    }
+
+    .proof-page-mark strong {
+      font-size: 0.95rem;
+    }
+
+    .proof-page-mark__return {
+      max-width: 7.2rem;
+    }
+  }
+
+  @media (max-width: 340px) {
+    .proof-page-mark {
+      flex-wrap: wrap;
+      gap: 0;
+    }
+
+    .proof-page-mark__identity {
+      flex: 1 1 auto;
+    }
+  }
+</style>

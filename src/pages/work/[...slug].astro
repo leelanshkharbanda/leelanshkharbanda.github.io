@@ -1,15 +1,18 @@
 ---
 import '../../styles/case-route.css';
+import '../../styles/trace-inspector.css';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
 import PrefetchComparison from '../../components/PrefetchComparison.astro';
 import CourseEvidence from '../../components/CourseEvidence.astro';
+import RvBranchTrace from '../../components/RvBranchTrace.astro';
 import KladdeVisual from '../../components/KladdeVisual.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import TraceInspector from '../../components/react/TraceInspector.tsx';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getProjectDatum, projectOrder, resumeProjects } from '../../data/curation';
+import { getProjectDatum, resumeProjects } from '../../data/curation';
 import { projectTechMeta } from '../../data/project-meta';
+import { getRelatedProject } from '../../data/related-projects';
 import { SIGNAL_STAGES, formatSignalMetric } from '../../lib/signal-model';
 import { roleLabels, statusLabels } from '../../data/site';
 
@@ -28,10 +31,8 @@ interface Props {
 const { project } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
-const order = projectOrder;
-const currentIndex = order.indexOf(project.id as (typeof order)[number]);
-const nextSlug = order[(currentIndex + 1) % order.length];
-const nextProject = await getEntry('projects', nextSlug);
+const relation = getRelatedProject(project.id);
+const nextProject = await getEntry('projects', relation.slug);
 const credit = data.creditLabel
   ? data.creditLabel
   : data.teamSize
@@ -51,17 +52,25 @@ const primaryEvidence =
     ? { href: '#prefetch-comparison', text: 'Compare prefetch policies' }
     : project.id === 'chronos-dsp'
       ? { href: '#trace-title', text: 'Explore the signal path' }
-      : data.evidenceNote
-        ? { href: '#course-evidence', text: 'See the lab results' }
-        : data.results.length > 0
-          ? { href: '#ledger-title', text: 'View results & sources' }
-          : null;
+      : project.id === 'riscv-simulator'
+        ? { href: '#riscv-branch-trace', text: 'Compare branch paths' }
+        : data.evidenceNote
+          ? { href: '#course-evidence', text: 'See the lab results' }
+          : data.results.length > 0
+            ? { href: '#ledger-title', text: 'View results & sources' }
+            : null;
 const tocLinks = [
   ...(data.evidenceNote ? [{ slug: 'course-evidence', text: 'Lab results' }] : []),
   ...(project.id === 'moe-memory-wall'
     ? [{ slug: 'prefetch-comparison', text: 'Compare policies' }]
     : []),
   ...(project.id === 'chronos-dsp' ? [{ slug: 'trace-title', text: 'Signal path' }] : []),
+  ...(project.id === 'riscv-simulator'
+    ? [
+        { slug: 'riscv-branch-trace', text: 'Branch paths' },
+        { slug: 'riscv-encoding', text: 'Encoding diagram' },
+      ]
+    : []),
   ...(data.results.length > 0 ? [{ slug: 'ledger-title', text: 'Results & links' }] : []),
   ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
 ];
@@ -69,7 +78,7 @@ const tocLinks = [
 
 <BaseLayout title={pageTitle} description={description} viewTransitions>
   <article class={`case-study case-study--${data.depth}`}>
-    <header class="case-hero page-shell">
+    <header class="case-hero page-shell" id="case-overview">
       <a class="back-link" data-work-return href="/work/">
         <span class="back-link__arrow" aria-hidden="true">
           ←
@@ -130,7 +139,26 @@ const tocLinks = [
     <div class="page-shell case-body">
       {project.id === 'kladde' && <KladdeVisual variant="hero" caption={data.diagramCaption} />}
 
-      {data.diagram !== 'none' && (
+      {project.id === 'riscv-simulator' && (
+        <>
+          <RvBranchTrace projectTitle={pageTitle} />
+          <details class="rv-diagram-disclosure" id="riscv-encoding">
+            <summary>Instruction encoding and state diagram</summary>
+            <ProjectVisual
+              id={`case-${project.id}`}
+              diagram={data.diagram}
+              alt={data.diagramAlt}
+              caption={data.diagramCaption}
+              variant="hero"
+              transitionName={`project-${project.id}`}
+              projectTitle={pageTitle}
+              credit={credit}
+            />
+          </details>
+        </>
+      )}
+
+      {data.diagram !== 'none' && project.id !== 'riscv-simulator' && (
         <ProjectVisual
           id={`case-${project.id}`}
           diagram={data.diagram}
@@ -143,8 +171,8 @@ const tocLinks = [
         />
       )}
 
-      {project.id === 'moe-memory-wall' && <PrefetchComparison />}
-      {data.evidenceNote && <CourseEvidence slug={project.id} />}
+      {project.id === 'moe-memory-wall' && <PrefetchComparison projectTitle={pageTitle} />}
+      {data.evidenceNote && <CourseEvidence slug={project.id} projectTitle={pageTitle} />}
       {project.id === 'chronos-dsp' && (
         <section class="trace-section case-breakout" aria-labelledby="trace-title">
           <div class="trace-section__heading">
@@ -268,12 +296,23 @@ const tocLinks = [
     </div>
 
     {nextProject && (
-      <nav class="next-project" aria-label="Next project">
+      <nav class="next-project" aria-label="Related work">
         <div class="page-shell next-project__inner">
-          <p class="datum-label">NEXT PROJECT</p>
-          <a href={`/work/${nextProject.id}/`}>
+          <p class="datum-label">RELATED WORK · {getProjectDatum(nextProject.id)}</p>
+          <a
+            class="next-project__related"
+            data-related-project
+            href={`/work/${nextProject.id}/`}
+            aria-describedby="related-project-reason"
+          >
             <span>{nextProject.data.title}</span>
             <span aria-hidden="true">→</span>
+          </a>
+          <p class="next-project__reason" id="related-project-reason">
+            {relation.reason}
+          </p>
+          <a class="next-project__browse" href="/work/">
+            Browse all projects <span aria-hidden="true">→</span>
           </a>
         </div>
       </nav>
@@ -282,6 +321,25 @@ const tocLinks = [
 </BaseLayout>
 
 <style>
+  .rv-diagram-disclosure {
+    border-block: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .rv-diagram-disclosure summary {
+    padding: 0.9rem 0;
+    min-height: 44px;
+    font-family: var(--display);
+    font-weight: 650;
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+  .rv-diagram-disclosure[open] summary {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rv-diagram-disclosure[open] :global(.project-visual__root) {
+    margin-block: 1rem;
+  }
+
   .evidence-kind {
     display: block;
     color: var(--secondary);

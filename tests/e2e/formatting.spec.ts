@@ -149,6 +149,7 @@ test('project diagrams fit inside their containers without horizontal cutoff', a
     ...diagramProjects.map((slug) => `/work/${slug}/`),
   ]) {
     await page.goto(route);
+    if (route === '/work/riscv-simulator/') await page.locator('#riscv-encoding summary').click();
     for (const width of [320, 390, 768, 1024, 1100, 1101, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const dimensions = await page.locator('.project-visual__root').evaluateAll((figures) =>

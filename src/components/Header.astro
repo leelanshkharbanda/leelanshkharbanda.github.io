@@ -9,7 +9,7 @@ const links = [
   { href: '/work/', label: 'Projects', count: totalProjects, current: isWork },
   { href: '/about/', label: 'About', current: path === '/about/' },
   { href: '/resume/', label: 'Résumé', current: path === '/resume/' },
-  { href: '/#contact', label: 'Say hi', current: false },
+  { href: '#contact', label: 'Say hi', current: false },
 ];
 ---
 
@@ -79,3 +79,13 @@ const links = [
     </div>
   </div>
 </header>
+
+<style>
+  /* Without a script to close the open menu, let the header scroll away rather
+     than leaving the open popup on top of an in-page destination. */
+  @media (max-width: 900px) {
+    :global(html:not(.js)) .site-header:has(.mobile-nav[open]) {
+      position: relative;
+    }
+  }
+</style>

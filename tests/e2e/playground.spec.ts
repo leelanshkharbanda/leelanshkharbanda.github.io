@@ -265,7 +265,7 @@ test('project titles match hover color and underline on keyboard focus', async (
 
 test('next-project links match hover coral on keyboard focus', async ({ page }, testInfo) => {
   await page.goto('/work/chronos-dsp/');
-  const link = page.locator('.next-project a');
+  const link = page.locator('[data-related-project]');
   const previous = page.locator('.case-body a').last();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await expect(link).toHaveCSS('color', 'rgb(246, 242, 231)');

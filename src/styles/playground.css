@@ -1883,7 +1883,9 @@
   .closing-rail__controls {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.45rem 1.25rem;
   }
 
   .motion-toggle {
@@ -1928,6 +1930,8 @@
   .return-top {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
+    max-width: 100%;
     min-height: 2.5rem;
     color: var(--dark-trace);
     font-family: var(--mono);
@@ -2042,7 +2046,53 @@
     }
   }
 
+  /* These are navigational tabs: never let the optional domain abbreviation
+   * displace a project name in the tight two-column or four-column layouts. */
+  @media (min-width: 1101px) and (max-width: 1320px) {
+    .home-ledger__domain {
+      display: none;
+    }
+
+    .home-ledger__title {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+    }
+
+    .home-ledger__cell {
+      height: auto;
+      min-height: 56px;
+      padding-block: 0.5rem;
+    }
+  }
+
   @media (max-width: 640px) {
+    .home-ledger__cell {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      height: auto;
+      min-height: 56px;
+      gap: 0.2rem 0.45rem;
+      padding: 0.55rem 0.7rem;
+      align-content: center;
+      justify-content: stretch;
+    }
+
+    .home-ledger__cell--all .home-ledger__idx {
+      grid-column: 1 / -1;
+    }
+
+    .home-ledger__domain {
+      display: none;
+    }
+
+    .home-ledger__title {
+      grid-column: 1 / -1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+    }
+
     .site-header__inner {
       min-height: 4.5rem;
     }
@@ -2236,7 +2286,6 @@
     .return-top,
     .signal-toy__action-bar button,
     .signal-toy__preset-btn,
-    .trace-inspector__controls button,
     .project-card h3 a,
     .arrow-link span,
     .back-link__arrow,
@@ -2281,7 +2330,6 @@
   html[data-motion='reduced'] .return-top,
   html[data-motion='reduced'] .signal-toy__action-bar button,
   html[data-motion='reduced'] .signal-toy__preset-btn,
-  html[data-motion='reduced'] .trace-inspector__controls button,
   html[data-motion='reduced'] .project-card h3 a,
   html[data-motion='reduced'] .arrow-link span,
   html[data-motion='reduced'] .back-link__arrow,

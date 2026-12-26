@@ -1,4 +1,11 @@
 ---
+import ProofPageMark from './ProofPageMark.astro';
+
+interface Props {
+  projectTitle: string;
+}
+const { projectTitle } = Astro.props;
+
 const policies = [
   {
     id: 'lru',
@@ -37,6 +44,7 @@ const source =
   class="prefetch case-breakout"
   aria-labelledby="prefetch-comparison-title"
 >
+  <ProofPageMark slug="moe-memory-wall" title={projectTitle} />
   <header class="prefetch__intro">
     <p class="datum-label">GROUP COURSEWORK · SIMULATION</p>
     <h2 id="prefetch-comparison-title">When does prefetching pay off?</h2>
@@ -149,6 +157,7 @@ const source =
   }
 
   .prefetch__intro {
+    margin-top: 1rem;
     display: grid;
     gap: 0.45rem;
     margin-bottom: clamp(1.15rem, 2.2vw, 1.6rem);

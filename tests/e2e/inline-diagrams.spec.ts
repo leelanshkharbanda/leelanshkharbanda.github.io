@@ -199,7 +199,12 @@ test('inline diagrams keep complete desktop geometry without text collisions', a
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const diagram of diagrams) {
     await page.goto(`/work/${diagram.slug}/`);
-    const root = page.locator('.case-body > .project-visual__root');
+    if (diagram.slug === 'riscv-simulator') await page.locator('#riscv-encoding summary').click();
+    const root = page.locator(
+      diagram.slug === 'riscv-simulator'
+        ? '#riscv-encoding .project-visual__root'
+        : '.case-body > .project-visual__root',
+    );
     const svg = root.locator('svg');
     await expect(root).toHaveAttribute('data-diagram', diagram.type);
     await expect(svg).toHaveCount(1);
@@ -270,7 +275,12 @@ test('inline diagrams switch to simpler readable phone layouts', async ({ page }
   await page.setViewportSize({ width: 320, height: 844 });
   for (const diagram of diagrams) {
     await page.goto(`/work/${diagram.slug}/`);
-    const root = page.locator('.case-body > .project-visual__root');
+    if (diagram.slug === 'riscv-simulator') await page.locator('#riscv-encoding summary').click();
+    const root = page.locator(
+      diagram.slug === 'riscv-simulator'
+        ? '#riscv-encoding .project-visual__root'
+        : '.case-body > .project-visual__root',
+    );
     const svg = root.locator('svg');
     await expect(root.locator('[data-layout="full"]')).toBeHidden();
     await expect(root.locator('[data-layout="compact"]')).toBeVisible();
@@ -302,7 +312,12 @@ test('compact inline diagrams remain available without JavaScript', async ({ bro
   const page = await context.newPage();
   for (const diagram of diagrams) {
     await page.goto(`/work/${diagram.slug}/`);
-    const root = page.locator('.case-body > .project-visual__root');
+    if (diagram.slug === 'riscv-simulator') await page.locator('#riscv-encoding summary').click();
+    const root = page.locator(
+      diagram.slug === 'riscv-simulator'
+        ? '#riscv-encoding .project-visual__root'
+        : '.case-body > .project-visual__root',
+    );
     await expect(root.locator('svg')).toBeVisible();
     await expect(root.locator('[data-layout="compact"]')).toBeVisible();
     await expect(page.getByRole('button', { name: /Inspect/ })).toBeHidden();

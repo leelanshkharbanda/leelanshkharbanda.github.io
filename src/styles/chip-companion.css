@@ -1156,15 +1156,24 @@
 
   .chip-eyes,
   .chip-pupil,
-  .chip-plinth,
   .chip-sticker,
   .chip-face-group,
   .chip-burst,
   .chip-snapshot,
-  .snap-pose,
   .chip-snapshot__flash,
   .chip-snapshot__dev {
     transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .chip-plinth {
+    transform: translate(-53%, -52%) rotate(5.8deg) !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .snap-pose {
     transition: none !important;
     animation: none !important;
   }
@@ -1180,15 +1189,24 @@ html[data-motion='reduced'] .chip-assembly {
 
 html[data-motion='reduced'] .chip-eyes,
 html[data-motion='reduced'] .chip-pupil,
-html[data-motion='reduced'] .chip-plinth,
 html[data-motion='reduced'] .chip-sticker,
 html[data-motion='reduced'] .chip-face-group,
 html[data-motion='reduced'] .chip-burst,
 html[data-motion='reduced'] .chip-snapshot,
-html[data-motion='reduced'] .snap-pose,
 html[data-motion='reduced'] .chip-snapshot__flash,
 html[data-motion='reduced'] .chip-snapshot__dev {
   transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-motion='reduced'] .chip-plinth {
+  transform: translate(-53%, -52%) rotate(5.8deg) !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-motion='reduced'] .snap-pose {
   transition: none !important;
   animation: none !important;
 }
