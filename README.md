@@ -63,6 +63,12 @@ npm run build
 
 Pass the actual preview port if different. The résumé tests check the generated PDF against the article and its links.
 
+If the coursework case pages are not yet live, generate a separate shareable copy with those three project titles rendered as plain text. The same HTML, print styles, and facts are used; the bundled website PDF is not changed. Supply a new absolute output path:
+
+```bash
+node scripts/generate-resume-pdf.mjs http://localhost:4321/ --standalone-output /tmp/engineering-resume.pdf
+```
+
 Project share images use reviewed copy in `src/data/project-social.ts`, rather than automatically turning a card metric into a claim. Keep simulation, development, prototype, and earlier-study qualifiers in the image. The local generator reuses the original project stickers, self-hosted Bricolage font, and locked Astro/Sharp dependencies; it produces the 1200×630 case images and LK favicon offline.
 
 After editing social copy, a coursework result used on a share card, or sticker artwork, run:
