@@ -20,3 +20,5 @@ This update makes the connection between electronics, computer architecture, and
 [Keyboard demonstration](./policy-keys.webm) shows the MoE comparison switching between its three policies. The chart keeps all three rows visible while changing the selection and explanation.
 
 The coursework figures report simulated or evaluated results under their stated conditions; they are not fabricated-silicon measurements, general model benchmarks, or redistributed assignment solutions. The screenshots and recording show the portfolio interface only.
+
+[Watch the filtered Work journey](./work-return.mp4): VLSI / ARCH → Index → CMOS case → Back. The original filter, layout, focused project, and position return together.
