@@ -170,10 +170,13 @@ export function initResumeEvidence(): void {
       { signal },
     );
 
-    // The explicit case Back link works via a stable fragment even without stored state.
+    // Enhanced Back links use ?at=slug; the native anchor remains available
+    // for direct links and no-JavaScript navigation.
+    const at = new URLSearchParams(window.location.search).get('at');
     const fragment = window.location.hash.slice(1);
-    if (!fragment.startsWith('resume-project-')) return;
-    const row = document.getElementById(fragment);
+    const returnId = at && /^[a-z0-9-]+$/.test(at) ? `resume-project-${at}` : fragment;
+    if (!returnId.startsWith('resume-project-')) return;
+    const row = document.getElementById(returnId);
     if (!row || !article.contains(row)) return;
     const stored = readReturn();
     const target =
@@ -182,10 +185,16 @@ export function initResumeEvidence(): void {
         : null) ?? row.querySelector<HTMLElement>('[data-resume-title]');
     if (!target) return;
     const restore = requestAnimationFrame(() => {
-      if (signal.aborted) return;
+      if (signal.aborted || !target.isConnected) return;
       if (stored?.rowId === row.id && stored.width === window.innerWidth) {
         window.scrollBy({
           top: row.getBoundingClientRect().top - stored.top,
+          behavior: 'instant',
+        });
+      } else if (at) {
+        // Fresh or resized return: align the row under the sticky header.
+        window.scrollBy({
+          top: row.getBoundingClientRect().top - headerBottom() - 12,
           behavior: 'instant',
         });
       }

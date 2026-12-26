@@ -175,13 +175,11 @@ const description =
         </a>
       );
     })}
-    <a
-      class="home-ledger__cell home-ledger__cell--all"
-      href="/work/"
-      aria-label={`All ${totalCount} projects`}
-    >
+    <a class="home-ledger__cell home-ledger__cell--all" href="/work/">
       <span class="home-ledger__idx">{totalCount}</span>
-      <strong class="home-ledger__title">All Projects →</strong>
+      <strong class="home-ledger__title">
+        All Projects <span aria-hidden="true">→</span>
+      </strong>
     </a>
   </nav>
 

@@ -67,7 +67,9 @@ export function initWorkReturn(): void {
       raw.get('from') === 'resume' &&
       (slug === 'hpc-boost' || resumeProjects.some((project) => project === slug))
     ) {
-      back.href = `/resume/#resume-project-${slug}`;
+      // Use an explicit return query so a browser's native fragment scroll
+      // cannot undo the restored résumé focus and position after the swap.
+      back.href = `/resume/?at=${slug}`;
       const label = back.querySelector<HTMLElement>('[data-back-label]');
       if (label) label.textContent = 'Back to résumé';
       return;

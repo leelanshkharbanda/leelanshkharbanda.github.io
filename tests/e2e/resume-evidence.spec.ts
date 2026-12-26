@@ -151,10 +151,43 @@ test('résumé proofs point to the corresponding public case evidence and return
     await expect(evidence).toBeVisible();
     for (const value of item.values) await expect(evidence).toContainText(value);
     const back = page.locator('[data-work-return]');
-    await expect(back).toHaveAttribute('href', `/resume/#resume-project-${item.slug}`);
+    await expect(back).toHaveAttribute('href', `/resume/?at=${item.slug}`);
     await back.click();
-    await expect(page).toHaveURL(new RegExp(`/resume/#resume-project-${item.slug}$`));
-    await expect(row.locator('[data-resume-proof]')).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(`/resume/[?]at=${item.slug}$`));
+    const restored = row.locator('[data-resume-proof]');
+    await expect(restored).toBeFocused();
+    await page.evaluate(
+      () =>
+        new Promise<void>((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+        ),
+    );
+    await expect(restored).toBeFocused();
     await expect(row.locator('[data-resume-proof-panel]')).toBeHidden();
+    expect(
+      await restored.evaluate((element) => {
+        const cue = element.getBoundingClientRect();
+        const sticky = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        return cue.top >= sticky && cue.bottom <= innerHeight;
+      }),
+    ).toBe(true);
   }
+});
+
+test('an explicit fresh résumé return aligns a real row beneath the sticky header', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/resume/?at=moe-memory-wall');
+  const title = page.locator('#resume-project-moe-memory-wall [data-resume-title]');
+  await expect(title).toBeFocused();
+  await expect
+    .poll(() =>
+      title.evaluate((element) => {
+        const box = element.getBoundingClientRect();
+        const sticky = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+        return box.top >= sticky && box.bottom <= innerHeight;
+      }),
+    )
+    .toBe(true);
 });

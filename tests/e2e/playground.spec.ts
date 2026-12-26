@@ -225,7 +225,11 @@ test('project titles match hover color and underline on keyboard focus', async (
 }, testInfo) => {
   await page.goto('/');
   const title = page.locator('#project-hpc-boost h3 a');
-  const previous = page.locator('.home-ledger a').last();
+  // Lab questions deliberately precede the selected cards in the tab order.
+  const previous = page
+    .getByRole('region', { name: 'From the lab bench' })
+    .getByRole('link')
+    .last();
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   await expect(title).toHaveCSS('color', 'rgb(29, 30, 25)');
   await expect(title).toHaveCSS('text-decoration-line', 'none');
