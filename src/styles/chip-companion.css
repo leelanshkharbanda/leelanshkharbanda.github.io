@@ -13,6 +13,15 @@
   padding-block: clamp(1.25rem, 2.8vw, 2.75rem);
 }
 
+/* On the four-column ledger, a physical ticket rises into the hero. Keep its
+ * resting/animated footprint below both the CTA row and the desk companion.
+ * The two-column ledger already has room; do not shift the tablet/phone hero. */
+@media (min-width: 1101px) {
+  .playground-hero {
+    padding-block-end: 6.25rem;
+  }
+}
+
 /* Full-bleed left-anchored paper wash with subtle sticker-palette atmospheric
  * dyed edges, reaching the left viewport edge with zero seam or hard band. */
 .playground-hero::before,
