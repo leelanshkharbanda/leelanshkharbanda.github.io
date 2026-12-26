@@ -16,9 +16,10 @@
     "test:e2e": "npm run build && playwright test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "verify": "npm run format:check && npm run build && npm run social:static && node scripts/check-budgets.mjs && npx html-validate dist && npx playwright test",
+    "verify": "npm run format:check && npm run build && npm run social:source && npm run social:static && node scripts/check-budgets.mjs && npx html-validate dist && npx playwright test",
     "social:generate": "node scripts/generate-social-cards.mjs",
     "social:check": "node scripts/generate-social-cards.mjs --check",
+    "social:source": "node scripts/generate-social-cards.mjs --check-source",
     "social:static": "node scripts/check-social-previews.mjs"
   },
   "dependencies": {

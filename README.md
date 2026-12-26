@@ -65,14 +65,16 @@ Pass the actual preview port if different. The résumé tests check the generate
 
 Project share images use reviewed copy in `src/data/project-social.ts`, rather than automatically turning a card metric into a claim. Keep simulation, development, prototype, and earlier-study qualifiers in the image. The local generator reuses the original project stickers, self-hosted Bricolage font, and locked Astro/Sharp dependencies; it produces the 1200×630 case images and LK favicon offline.
 
-After editing social copy or sticker artwork, run:
+After editing social copy, a coursework result used on a share card, or sticker artwork, run:
 
 ```bash
 npm run social:generate
-npm run social:check
+npm run social:source
 npm run build
 npm run social:static
 ```
+
+Commit the generated images and `scripts/social-card-manifest.json` together. `npm run verify` checks the vector-source and committed-file digests without rasterizing new images. The optional `npm run social:check` also compares newly rendered image bytes on the same local rendering setup.
 
 The central content is framed for a square share-thumbnail crop. The regular build uses the checked-in optimized images, so site visitors never load the image-generation tools.
 
