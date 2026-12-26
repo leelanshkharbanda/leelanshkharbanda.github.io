@@ -55,6 +55,7 @@ test('phone-height constrained search keeps the input visible and results scroll
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/work/');
   await page.locator('[data-work-toolbar] [data-open-cmd]').click();
+  await expect(page.locator(input)).toBeFocused();
   // Reduced browser viewport is a keyboard-sized proxy, not a physical keyboard test.
   await page.setViewportSize({ width: 390, height: 430 });
   const constrained = await consoleGeometry(page);
