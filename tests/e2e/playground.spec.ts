@@ -1402,7 +1402,7 @@ test('secondary touch does not move the active signal handle', async ({ browser,
 
 test('diagrams remain accessible and clean at 320px and 200% text', async ({ page }) => {
   const largeText = 'html { font-size: 200% !important; }';
-  for (const route of ['/', '/work/', '/work/chronos-dsp/']) {
+  for (const route of ['/', '/work/?view=cards', '/work/chronos-dsp/']) {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(route);
     await page.addStyleTag({ content: largeText });
@@ -1431,7 +1431,7 @@ test('mobile project title precedes its schematic', async ({ page }) => {
 test('project cards keep diagram captions and evidence inside their bounds', async ({ page }) => {
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/work/']) {
+    for (const route of ['/', '/work/?view=cards']) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       for (const textScale of [100, 200]) {
@@ -1460,7 +1460,7 @@ test('project cards keep diagram captions and evidence inside their bounds', asy
 test('project diagram stages do not leave empty space below captions', async ({ page }) => {
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/work/']) {
+    for (const route of ['/', '/work/?view=cards']) {
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const gaps = await page.locator('.project-visual__root').evaluateAll((figures) =>

@@ -483,16 +483,26 @@
     }
     .work-filter-list {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr));
     }
     .work-filter-btn {
       justify-content: center;
       min-height: 44px;
       padding-inline: 0.2rem;
+      min-width: 0;
       white-space: normal;
+      overflow-wrap: anywhere;
       text-align: center;
     }
+    .work-filter-list--overlay {
+      display: none;
+    }
+    .work-filter-btn[aria-pressed='true'] {
+      color: var(--play-green);
+      background: var(--ink);
+    }
     .work-toolbar__right {
+      flex-wrap: wrap;
       justify-content: flex-end;
     }
     .work-view-btn,

@@ -155,7 +155,7 @@ test('diagram inspector retains credit and fits long titles at 200% mobile text'
 });
 
 test('diagram inspector works from home and work previews', async ({ page }) => {
-  for (const route of ['/', '/work/']) {
+  for (const route of ['/', '/work/?view=cards']) {
     await page.goto(route);
     const trigger = page.getByRole('button', { name: /Inspect/ }).first();
     await trigger.scrollIntoViewIfNeeded();

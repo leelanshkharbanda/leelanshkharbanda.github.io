@@ -143,7 +143,11 @@ test('trace inspector connectors terminate at the next stage', async ({ page }) 
 });
 
 test('project diagrams fit inside their containers without horizontal cutoff', async ({ page }) => {
-  for (const route of ['/', '/work/', ...diagramProjects.map((slug) => `/work/${slug}/`)]) {
+  for (const route of [
+    '/',
+    '/work/?view=cards',
+    ...diagramProjects.map((slug) => `/work/${slug}/`),
+  ]) {
     await page.goto(route);
     for (const width of [320, 390, 768, 1024, 1100, 1101, 1440]) {
       await page.setViewportSize({ width, height: 900 });
