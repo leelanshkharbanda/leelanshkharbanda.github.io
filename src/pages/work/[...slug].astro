@@ -242,8 +242,8 @@ const tocLinks = [
       )}
 
       {proofFirst && heroSpecs.length > 0 && (
-        <div class="case-proof-facts" aria-label="Project details">
-          <p class="datum-label">Project details</p>
+        <section class="case-proof-facts" aria-labelledby="proof-facts-title">
+          <h2 class="datum-label" id="proof-facts-title">Project details</h2>
           <dl class="spec-strip">
             {heroSpecs.map((spec) => (
               <div>
@@ -252,7 +252,7 @@ const tocLinks = [
               </div>
             ))}
           </dl>
-        </div>
+        </section>
       )}
       {proofFirst && data.diagram !== 'none' && (
         <ProjectVisual
