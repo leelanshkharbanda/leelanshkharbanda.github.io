@@ -30,7 +30,10 @@ const notes = [
   <ul>
     {notes.map((note) => (
       <li>
-        <a href={`/work/${note.slug}/#course-evidence`}>
+        <a
+          id={`bench-${note.slug}`}
+          href={`/work/${note.slug}/?from=home&at=${note.slug}#course-evidence`}
+        >
           <ProjectSticker projectId={note.slug} size="mini" />
           <span>
             <small>

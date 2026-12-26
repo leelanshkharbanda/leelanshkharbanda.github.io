@@ -2042,7 +2042,53 @@
     }
   }
 
+  /* These are navigational tabs: never let the optional domain abbreviation
+   * displace a project name in the tight two-column or four-column layouts. */
+  @media (min-width: 1101px) and (max-width: 1320px) {
+    .home-ledger__domain {
+      display: none;
+    }
+
+    .home-ledger__title {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+    }
+
+    .home-ledger__cell {
+      height: auto;
+      min-height: 56px;
+      padding-block: 0.5rem;
+    }
+  }
+
   @media (max-width: 640px) {
+    .home-ledger__cell {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      height: auto;
+      min-height: 56px;
+      gap: 0.2rem 0.45rem;
+      padding: 0.55rem 0.7rem;
+      align-content: center;
+      justify-content: stretch;
+    }
+
+    .home-ledger__cell--all .home-ledger__idx {
+      grid-column: 1 / -1;
+    }
+
+    .home-ledger__domain {
+      display: none;
+    }
+
+    .home-ledger__title {
+      grid-column: 1 / -1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      line-height: 1.15;
+    }
+
     .site-header__inner {
       min-height: 4.5rem;
     }

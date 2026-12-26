@@ -58,18 +58,45 @@ export function carryWorkStateToCase(path: string, params: URLSearchParams): str
 
 export function initWorkReturn(): void {
   registerRouteLifecycle(() => {
-    const back = document.querySelector<HTMLAnchorElement>('[data-work-return]');
+    const backs = [
+      ...document.querySelectorAll<HTMLAnchorElement>('[data-work-return], [data-proof-return]'),
+    ];
     const slug = workCasePattern.exec(window.location.pathname)?.[1];
-    if (!back || !slug) return;
+    if (!backs.length || !slug) return;
+    const updateBack = (href: string, fullLabel: string, compactLabel: string) => {
+      for (const back of backs) {
+        back.href = href;
+        const label = back.querySelector<HTMLElement>('[data-back-label]');
+        if (label)
+          label.textContent = back.hasAttribute('data-proof-return') ? compactLabel : fullLabel;
+      }
+    };
 
     const raw = new URLSearchParams(window.location.search);
+    const related = document.querySelector<HTMLAnchorElement>('[data-related-project]');
+    const relatedPath = related?.getAttribute('href');
+    const carryRelated = (params: URLSearchParams) => {
+      if (related && relatedPath && workCasePattern.test(relatedPath)) {
+        related.href = `${relatedPath}?${params}`;
+      }
+    };
+
+    const resumeOrigin = raw.get('from') === 'resume' ? (raw.get('at') ?? slug) : null;
     if (
-      raw.get('from') === 'resume' &&
-      (slug === 'hpc-boost' || resumeProjects.some((project) => project === slug))
+      resumeOrigin &&
+      (resumeOrigin === 'hpc-boost' || resumeProjects.some((project) => project === resumeOrigin))
     ) {
-      back.href = `/resume/#resume-project-${slug}`;
-      const label = back.querySelector<HTMLElement>('[data-back-label]');
-      if (label) label.textContent = 'Back to résumé';
+      // After a related detour, return to the actual originating résumé row, not the new case.
+      updateBack(`/resume/#resume-project-${resumeOrigin}`, 'Back to résumé', 'Résumé');
+      carryRelated(new URLSearchParams({ from: 'resume', at: resumeOrigin }));
+      return;
+    }
+
+    const homeOrigin = raw.get('from') === 'home' ? raw.get('at') : null;
+    const benchSlugs = ['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'];
+    if (homeOrigin && benchSlugs.includes(homeOrigin)) {
+      updateBack(`/#bench-${homeOrigin}`, 'Back to selected work', 'Selected work');
+      carryRelated(new URLSearchParams({ from: 'home', at: homeOrigin }));
       return;
     }
 
@@ -78,8 +105,9 @@ export function initWorkReturn(): void {
     if (explicitView || state.category !== 'all') {
       // A fragment starts a second native scroll that can move focus off the restored row.
       const params = new URLSearchParams(getWorkStateQuery(state));
+      carryRelated(params);
       params.set('at', slug);
-      back.href = `/work/?${params}`;
+      updateBack(`/work/?${params}`, 'Back to work', 'Projects');
     }
   });
 }
