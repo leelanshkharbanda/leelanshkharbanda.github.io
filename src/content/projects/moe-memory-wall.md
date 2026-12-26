@@ -47,7 +47,7 @@ draft: false
 
 ## Overview
 
-Mixtral-8x7B has 256 FP16 experts, about 352 MB each. They don't all fit on an 80 GB GPU alongside the non-expert weights and KV cache. For our group computer architecture project, we built a discrete-event simulator using modified C++ roofline models from LLMSimulator and Duplex. With room for 64 resident experts (`C = 64`), we tested how much waiting time causal next-layer prefetching could hide on DRAM-to-HBM transfers.
+Mixtral-8x7B has 256 FP16 experts, about 352 MB each. They don't all fit on an 80 GB GPU alongside the non-expert weights and KV cache. Our computer architecture team, Group 24, built a discrete-event simulator using modified C++ roofline models from LLMSimulator and Duplex. With room for 64 resident experts (`C = 64`), we tested how much waiting time causal next-layer prefetching could hide on DRAM-to-HBM transfers.
 
 ## How it works
 
