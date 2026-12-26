@@ -34,7 +34,7 @@ The static-first Home was tested against a deliberately delayed font and ordinar
 
 | Before: the first populated frame of a Cards bookmark shows Index | After: the first populated frame shows Cards |
 | --- | --- |
-| ![Desktop compositor capture showing the Work index even though the bookmark requested cards](work-first-paint-before.png) | ![Desktop compositor capture showing the requested cards on first project paint](work-first-paint-after.png) |
+| ![Phone compositor capture showing the Work index even though the bookmark requested cards](work-first-paint-before.png) | ![Phone compositor capture showing the requested cards on first project paint](work-first-paint-after.png) |
 
 This was an actual wrong-layout flash, not an argument for animating the view switch faster. The selected control and list are now settled before the first project renders. With JavaScript disabled, the index still shows every project.
 
