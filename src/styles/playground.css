@@ -1881,7 +1881,9 @@
   .closing-rail__controls {
     display: inline-flex;
     align-items: center;
-    gap: 1.25rem;
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: 0.45rem 1.25rem;
   }
 
   .motion-toggle {
@@ -1926,6 +1928,8 @@
   .return-top {
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
+    max-width: 100%;
     min-height: 2.5rem;
     color: var(--dark-trace);
     font-family: var(--mono);

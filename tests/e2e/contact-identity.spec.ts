@@ -167,3 +167,54 @@ test('native no-JS contact stays local and shows only working controls; the port
     await context.close();
   }
 });
+
+test('footer controls remain legible and keyboard-reachable at 320px and 200% text', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 664 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/about/#contact');
+  await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+
+  const controls = page.locator('.closing-rail__controls');
+  const toggle = controls.locator('[data-motion-toggle]');
+  const top = controls.getByRole('link', { name: /Back to top.*0x0000/ });
+  await expect(toggle).toBeVisible();
+  await expect(top).toBeVisible();
+  await controls.scrollIntoViewIfNeeded();
+  const layout = await controls.evaluate((element) => {
+    const link = element.querySelector('.return-top')!;
+    const button = element.querySelector('[data-motion-toggle]')!;
+    const linkBox = link.getBoundingClientRect();
+    const buttonBox = button.getBoundingClientRect();
+    const fontSize = parseFloat(getComputedStyle(link).fontSize);
+    const range = document.createRange();
+    range.selectNodeContents(link.querySelector('span')!);
+    const lineTops = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+    return {
+      overflow: document.documentElement.scrollWidth - innerWidth,
+      bothInside: [linkBox, buttonBox].every(
+        (box) => box.left >= -1 && box.right <= innerWidth + 1,
+      ),
+      separate:
+        linkBox.bottom <= buttonBox.top + 1 ||
+        buttonBox.bottom <= linkBox.top + 1 ||
+        linkBox.right <= buttonBox.left + 1 ||
+        buttonBox.right <= linkBox.left + 1,
+      linkWidthEm: linkBox.width / fontSize,
+      linkLines: lineTops.size,
+    };
+  });
+  expect(layout.overflow).toBeLessThanOrEqual(1);
+  expect(layout.bothInside).toBe(true);
+  expect(layout.separate).toBe(true);
+  expect(layout.linkWidthEm).toBeGreaterThanOrEqual(7);
+  expect(layout.linkLines).toBeLessThanOrEqual(3);
+  await toggle.focus();
+  await expect(toggle).toBeFocused();
+  await top.focus();
+  await expect(top).toBeFocused();
+  await top.click();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
+  await expect(page.locator('#main-content')).toBeFocused();
+});
