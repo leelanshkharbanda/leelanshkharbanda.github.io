@@ -11,8 +11,7 @@ import { site } from '../data/site';
         <div class="closing-contact">
           <p class="closing-contact__kicker">03 / CONTACT</p>
           <p class="closing-contact__availability">
-            Open to summer internships and collaborations in hardware, computer architecture and
-            systems.
+            If you work on hardware, computer architecture, or systems, I’d like to hear about it.
           </p>
           <a class="closing-contact__email" href={`mailto:${site.email}?subject=Portfolio`}>
             {site.email}
@@ -31,7 +30,6 @@ import { site } from '../data/site';
               </span>
               <span class="copy-email__roll" aria-hidden="true">
                 <span class="copy-email__face copy-email__face--default">Copy email</span>
-                <span class="copy-email__face copy-email__face--hover">{site.email}</span>
                 <span class="copy-email__face copy-email__face--copied">COPIED TO CLIPBOARD</span>
                 <span class="copy-email__face copy-email__face--error">
                   COPY FAILED — CLICK MAILTO
@@ -70,12 +68,14 @@ import { site } from '../data/site';
           <a class="closing-matrix__cell" href="/resume/">
             <span class="closing-matrix__eyebrow">DOCUMENT</span>
             <span class="closing-matrix__label">
-              Résumé <span aria-hidden="true">↗</span>
+              Résumé <span aria-hidden="true">→</span>
             </span>
           </a>
           <a class="closing-matrix__cell" href="/about/">
-            <span class="closing-matrix__eyebrow">CAMPUS</span>
-            <span class="closing-matrix__label">IIIT Delhi</span>
+            <span class="closing-matrix__eyebrow">PROFILE</span>
+            <span class="closing-matrix__label">
+              About me <span aria-hidden="true">→</span>
+            </span>
           </a>
         </nav>
 

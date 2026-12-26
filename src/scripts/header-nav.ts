@@ -48,15 +48,41 @@ export function attachClipPill(
 
 registerRouteLifecycle((signal) => {
   const mobileNav = document.querySelector<HTMLDetailsElement>('.mobile-nav');
-  mobileNav?.addEventListener(
-    'click',
-    (event) => {
-      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+  if (mobileNav) {
+    const summary = mobileNav.querySelector<HTMLElement>('summary');
+    mobileNav.addEventListener(
+      'click',
+      (event) => {
+        if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+          mobileNav.open = false;
+        }
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (mobileNav.open && event.target instanceof Node && !mobileNav.contains(event.target)) {
+          // Dismiss only the disclosure. Do not cancel the outside control's own action.
+          mobileNav.open = false;
+        }
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'keydown',
+      (event) => {
+        if (event.key !== 'Escape' || event.defaultPrevented || !mobileNav.open) return;
+        const focusWasInside = mobileNav.contains(document.activeElement);
         mobileNav.open = false;
-      }
-    },
-    { signal },
-  );
+        if (focusWasInside) {
+          summary?.focus({ preventScroll: true });
+          event.preventDefault();
+        }
+      },
+      { signal },
+    );
+  }
 
   const wrap = document.querySelector<HTMLElement>('[data-nav-wrap]');
   const overlay = document.querySelector<HTMLElement>('[data-nav-overlay]');
