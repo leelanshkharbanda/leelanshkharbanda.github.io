@@ -14,4 +14,16 @@ These are browser renders, not design composites proposed as working screens. Ea
 | A single optional DSP widget pulled in a framework renderer. | Retain real keyboard/hover/pin, four stages, three presets and a readable static table with native controls. In a matched instrument navigation the relevant compressed script resources dropped from 74,911 to 4,693 bytes; that is not a claim about device latency. |
 | The résumé had to work in two places. | The website PDF links to its new local case pages. The separately generated personal standalone variant retains the same contents and removes only the three project links that are not yet live. Research and group work remain attributed, simulations explicitly labeled, and the evidence links pin the source rows. |
 
+### Get in touch without a detour
+
+| Before | Candidate |
+| --- | --- |
+| ![Original phone contact area, with a misleading campus link partly out of view](contact-before.webp) | ![Contact area with the correct internal Profile destination and all four destinations fully visible](contact-after.webp) |
+
+In the settled 390×664 test, the footer is 565 rather than 733 CSS pixels high. All four destinations fit at 174×83 pixels; both utility controls are visible without a further scroll. The compact layout becomes one column again if two comfortable columns no longer fit. The mobile menu keeps its native fallback, closes on an outside tap, and returns focus to its trigger on Escape. Copy email keeps the action label until there is an actual copy result.
+
+The static-first Home was tested against a deliberately delayed font and ordinary Back/return, not just a screenshot after everything loaded. The trip back to the channel sketch now lands at that sketch, whereas scrolling between sections *on the same page* retains its normal motion. Reduced-motion users can read the same results and operate the controls without depending on an animation.
+
+**Implementation tradeoffs.** The native DSP controller costs about 129 more lines than its previous component, but eliminates the optional React renderer and keeps native/static controls. The field-sheet cleanup removed 307 superseded CSS lines; 19 matched desktop/mobile, contrast and no-JavaScript configurations had the same measured geometry and controls before/after that cleanup. Keeping hidden Cards markup is intentional: a tested template saved no meaningful transfer and broke a nested control. Loading Work's optional motion chunk on actual intent instead saved about 8.8 KB compressed on cold Index without holding up a click. None of these figures is a human timing study.
+
 **Review, not release.** The personal website isn't deployed by opening this PR. Some cases, including the three coursework pages, will not exist at the live domain until a future authorized merge/deployment.
