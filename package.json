@@ -23,12 +23,9 @@
     "social:static": "node scripts/check-social-previews.mjs"
   },
   "dependencies": {
-    "@astrojs/react": "7.1.9",
     "@astrojs/sitemap": "3.7.6",
     "astro": "7.4.13",
-    "gsap": "^3.15.1",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "gsap": "^3.15.1"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
@@ -37,8 +34,6 @@
     "@fontsource-variable/source-sans-3": "5.3.1",
     "@playwright/test": "1.65.1",
     "@types/node": "26.6.10",
-    "@types/react": "19.3.2",
-    "@types/react-dom": "19.3.0",
     "html-validate": "11.22.1",
     "pdf-lib": "1.17.1",
     "prettier": "3.10.1",

@@ -16,9 +16,21 @@ const files = readdirSync(assetDirectory);
 const builtCssBytes = files
   .filter((file) => file.endsWith('.css'))
   .reduce((total, file) => total + gzipSize(readFileSync(join(assetDirectory, file))), 0);
-const inspectorBytes = files
-  .filter((file) => /^(TraceInspector|client|react)\./.test(file) && file.endsWith('.js'))
-  .reduce((total, file) => total + gzipSize(readFileSync(join(assetDirectory, file))), 0);
+// Count the native trace loader, deferred controller, URL helper, and shared
+// Vite preload helper conservatively. Missing chunks must not read as a win.
+const inspectorFiles = files.filter(
+  (file) =>
+    /^(TraceInspector|trace-native|finding-url|preload-helper)\./.test(file) &&
+    file.endsWith('.js'),
+);
+const inspectorBytes = inspectorFiles.reduce(
+  (total, file) => total + gzipSize(readFileSync(join(assetDirectory, file))),
+  0,
+);
+for (const prefix of ['TraceInspector.', 'trace-native.', 'finding-url.']) {
+  if (!inspectorFiles.some((file) => file.startsWith(prefix)))
+    failures.push(`Missing native inspector chunk: ${prefix}`);
+}
 const signalToyBytes = files
   .filter((file) => /^SignalToy\./.test(file) && file.endsWith('.js'))
   .reduce((total, file) => total + gzipSize(readFileSync(join(assetDirectory, file))), 0);
@@ -29,8 +41,8 @@ const fontBytes = readdirSync(fontDirectory)
   .filter((file) => file.endsWith('.woff2'))
   .reduce((total, file) => total + statSync(join(fontDirectory, file)).size, 0);
 
-if (inspectorBytes > 75_000)
-  failures.push(`Inspector JavaScript exceeds 75 KB gzip: ${inspectorBytes}`);
+if (inspectorBytes > 6_000)
+  failures.push(`Inspector JavaScript exceeds 6 KB gzip: ${inspectorBytes}`);
 if (signalToyBytes > 6_000)
   failures.push(`SignalToy JavaScript exceeds 6 KB gzip: ${signalToyBytes}`);
 if (diagramInspectorBytes > 6_000)
