@@ -59,7 +59,7 @@ test('related detour preserves the actual résumé parent row even when the deto
   const back = page.getByRole('link', { name: 'Back to résumé' });
   await expect(back).toHaveAttribute('href', '/resume/?at=speaker-verification');
   await back.click();
-  await expect(page).toHaveURL(/\/resume\/#resume-project-speaker-verification$/);
+  await expect(page).toHaveURL(/\/resume\/\?at=speaker-verification$/);
   await expect(page.locator('#resume-project-speaker-verification')).toBeInViewport();
   await expect(page.locator('#resume-project-modulation-studio')).toHaveCount(0);
   await page.goto('/work/modulation-studio/?from=resume');
