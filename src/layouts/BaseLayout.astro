@@ -113,6 +113,10 @@ const structuredData = {
               matchMedia('(prefers-reduced-motion: reduce)').matches) &&
             event.viewTransition
           ) {
+            // An intentional skip rejects ready with AbortError; unrelated failures still surface.
+            event.viewTransition.ready.catch((reason) => {
+              if (reason?.name !== 'AbortError') throw reason;
+            });
             event.viewTransition.skipTransition();
           }
         });
