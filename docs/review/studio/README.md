@@ -26,4 +26,16 @@ The static-first Home was tested against a deliberately delayed font and ordinar
 
 **Implementation tradeoffs.** The native DSP controller costs about 129 more lines than its previous component, but eliminates the optional React renderer and keeps native/static controls. The field-sheet cleanup removed 307 superseded CSS lines; 19 matched desktop/mobile, contrast and no-JavaScript configurations had the same measured geometry and controls before/after that cleanup. Keeping hidden Cards markup is intentional: a tested template saved no meaningful transfer and broke a nested control. Loading Work's optional motion chunk on actual intent instead saved about 8.8 KB compressed on cold Index without holding up a click. None of these figures is a human timing study.
 
+### Follow the evidence, then get back to the same place
+
+[Watch the phone walkthrough (6.56-second MP4)](phone-journey.mp4). An actual 390 × 844 browser opens the Strong Multipath sketch, follows it into the receiver trace, chooses the CFO stage, reopens that same share URL in a fresh context and returns to the original named sketch. Recorded from `ff8bc67`; no soundtrack or synthetic transition. The companion [field-sheet comparison](dsp-field-sheets.webp) shows the matching controls and source explanation.
+
+### A bookmark should open in the view it names
+
+| Before: the first populated frame of a Cards bookmark shows Index | After: the first populated frame shows Cards |
+| --- | --- |
+| ![Desktop compositor capture showing the Work index even though the bookmark requested cards](work-first-paint-before.png) | ![Desktop compositor capture showing the requested cards on first project paint](work-first-paint-after.png) |
+
+This was an actual wrong-layout flash, not an argument for animating the view switch faster. The selected control and list are now settled before the first project renders. With JavaScript disabled, the index still shows every project.
+
 **Review, not release.** The personal website isn't deployed by opening this PR. Some cases, including the three coursework pages, will not exist at the live domain until a future authorized merge/deployment.
