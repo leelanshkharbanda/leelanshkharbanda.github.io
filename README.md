@@ -7,7 +7,7 @@ Personal project showcase spanning digital circuits, computer architecture, sign
 ## Stack
 
 - Astro 7 static multipage site
-- React 19 for the Chronos-DSP Trace Inspector island
+- Native HTML/SVG for the Chronos-DSP Trace Inspector, with a small route-local TypeScript controller
 - TypeScript, Zod-validated Markdown content, and Vitest
 - Playwright + Axe for cross-browser and accessibility checks
 - Self-hosted variable fonts and original SVG/Canvas visuals
@@ -46,7 +46,7 @@ npm run test:e2e
 - `src/data/` — site facts, curation, schema, and labels
 - `src/pages/` — Home, Work, About, résumé, and case-study routes
 - `src/components/` — cards, diagrams, SignalToy, and shared UI
-- `src/components/react/` — the interactive Trace Inspector
+- `src/components/TraceInspector.astro` and `src/scripts/trace-native.ts` — readable, static instrument plus optional interaction
 - `src/styles/` — global, Playground, and dithering styles
 - `public/` — fonts, favicon, and social artwork
 
