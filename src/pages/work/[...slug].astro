@@ -9,7 +9,7 @@ import CourseEvidence from '../../components/CourseEvidence.astro';
 import RvBranchTrace from '../../components/RvBranchTrace.astro';
 import KladdeVisual from '../../components/KladdeVisual.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
-import TraceInspector from '../../components/react/TraceInspector.tsx';
+import TraceInspector from '../../components/TraceInspector.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getProjectDatum, resumeProjects } from '../../data/curation';
 import { projectTechMeta } from '../../data/project-meta';
@@ -202,9 +202,7 @@ const tocLinks = [
           </div>
           <ProofPageMark slug={project.id} title={pageTitle} />
           <div class="trace-inspector-shell">
-            <!-- html-validate-disable void-style -->
-            <TraceInspector client:visible={{ rootMargin: '420px 0px' }} />
-            <!-- html-validate-enable void-style -->
+            <TraceInspector />
           </div>
           <details class="trace-static-details">
             <summary>Stage table</summary>

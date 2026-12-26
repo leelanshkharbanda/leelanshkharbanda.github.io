@@ -1,0 +1,306 @@
+---
+import {
+  FIXTURE_NOTICE,
+  SIMULATION_LABEL,
+  SIGNAL_STAGES,
+  getSignalSnapshot,
+  formatStagePosition,
+  projectConstellationPoint,
+} from '../lib/signal-model';
+import { ANOMALY_PRESETS } from '../lib/trace-presets';
+import TraceStageReadout from './TraceStageReadout.astro';
+interface Props {
+  id?: string;
+}
+const { id = 'chronos-trace-inspector' } = Astro.props;
+const stageIndex = 0;
+const { stage, points } = getSignalSnapshot({ stageIndex });
+const safeId =
+  id
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'chronos-trace-inspector';
+const headingId = `trace-inspector-${safeId}-heading`;
+const titleId = `trace-inspector-${safeId}-svg-title`;
+const descriptionId = `trace-inspector-${safeId}-svg-description`;
+const scrollDescriptionId = `trace-inspector-${safeId}-scroll-description`;
+const markerId = `trace-inspector-${safeId}-arrow`;
+const panelId = `trace-inspector-${safeId}-panel`;
+const activeHeadingId = `trace-inspector-${safeId}-active-heading`;
+const CHRONOS_SOURCE_URL = 'https://github.com/leelanshkharbanda/Chronos-DSP';
+---
+
+<trace-instrument style="display:contents">
+  <section
+    class="trace-inspector__root"
+    id={`trace-inspector-${safeId}`}
+    aria-labelledby={headingId}
+    data-stage={stage.id}
+    data-active-stage={stage.id}
+    data-hydrated="false"
+  >
+    <header class="trace-inspector__header">
+      <div>
+        <p class="trace-inspector__eyebrow">Chronos-DSP</p>
+        <h2 class="trace-inspector__heading" id={headingId}>
+          Signal stages
+        </h2>
+        <p class="trace-inspector__introduction">{FIXTURE_NOTICE}</p>
+      </div>
+      <p class="trace-inspector__evidence-label">{SIMULATION_LABEL}</p>
+    </header>
+
+    <div
+      class="trace-inspector__controls"
+      role="group"
+      aria-label="Signal sketch controls"
+      aria-busy="true"
+    >
+      <button
+        class="trace-inspector__button"
+        type="button"
+        disabled
+        data-trace-action="previous"
+        aria-controls={panelId}
+      >
+        Previous
+      </button>
+      <button
+        class="trace-inspector__button"
+        type="button"
+        disabled
+        data-trace-action="next"
+        aria-controls={panelId}
+      >
+        Next
+      </button>
+      <button
+        class="trace-inspector__button trace-inspector__button--reset"
+        data-trace-action="reset"
+        type="button"
+        disabled
+        aria-controls={panelId}
+      >
+        Reset
+      </button>
+      <label class="trace-inspector__scrubber">
+        <span class="trace-inspector__scrubber-heading">
+          <span>Signal stage</span>
+          <span aria-hidden="true" data-trace-position>
+            {formatStagePosition(stageIndex)}
+          </span>
+        </span>
+        <input
+          data-trace-scrubber
+          type="range"
+          min={0}
+          max={SIGNAL_STAGES.length - 1}
+          step={1}
+          value={stageIndex}
+          disabled
+          aria-valuetext={formatStagePosition(stageIndex)}
+          aria-controls={panelId}
+        />
+      </label>
+      <div class="trace-inspector__presets" role="group" aria-label="Channel anomaly presets">
+        {ANOMALY_PRESETS.map((item) => (
+          <button
+            type="button"
+            class="trace-inspector__preset-btn"
+            aria-pressed="false"
+            data-trace-preset={item.id}
+            disabled
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <p class="trace-inspector__loading">
+      Showing the first stage. All four stages are in the table below.
+    </p>
+
+    <ol class="trace-inspector__stages" aria-label="Signal path stages">
+      {SIGNAL_STAGES.map((row) => {
+        const isActive = row.id === stage.id;
+        return (
+          <li
+            class={`trace-inspector__stage-row${isActive ? ' trace-inspector__stage-row--active' : ''}`}
+            aria-current={isActive ? 'step' : undefined}
+            data-stage={row.id}
+          >
+            <span class="trace-inspector__stage-datum" aria-hidden="true">
+              {row.datum}
+            </span>
+            <div class="trace-inspector__stage-copy">
+              <h3 class="trace-inspector__stage-label">{row.label}</h3>
+              <p class="trace-inspector__stage-summary">{row.summary}</p>
+            </div>
+            <span class="trace-inspector__stage-state">
+              {isActive ? 'Active stage' : `Stage ${row.index + 1}`}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+
+    <p class="trace-inspector__status">
+      <span data-trace-status>
+        {formatStagePosition(stageIndex)}. {stage.output}.
+      </span>
+      <span class="trace-inspector__hud" hidden></span>
+    </p>
+    <p class="sr-only" data-trace-announcement role="status" aria-live="polite" aria-atomic="true">
+      Initial illustrative source stage.
+    </p>
+
+    <div class="trace-inspector__panel" id={panelId}>
+      <div class="trace-inspector__readout">
+        <div data-trace-readout data-stage={stage.id} style="display:contents">
+          <TraceStageReadout stage={stage} headingId={activeHeadingId} />
+        </div>
+        {SIGNAL_STAGES.map((row) => (
+          <template data-trace-readout-template={row.id}>
+            <TraceStageReadout stage={row} headingId={activeHeadingId} />
+          </template>
+        ))}
+        <p class="trace-inspector__source-note">
+          Code:{' '}
+          <a class="trace-inspector__source-link" href={CHRONOS_SOURCE_URL}>
+            Chronos-DSP on GitHub
+          </a>
+          .
+        </p>
+      </div>
+
+      <figure
+        class="trace-inspector__figure"
+        data-visual-scroll
+        tabindex={0}
+        aria-label="Interactive signal path and constellation"
+        aria-describedby={scrollDescriptionId}
+      >
+        <span class="sr-only" id={scrollDescriptionId}>
+          If the sketch is wider than its frame, use Left and Right Arrow keys or scroll
+          horizontally.
+        </span>
+        <svg
+          class="trace-inspector__svg"
+          viewBox="0 0 720 390"
+          width="720"
+          height="390"
+          role="img"
+          aria-labelledby={`${titleId} ${descriptionId}`}
+          focusable="false"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <title id={titleId}>Illustrative signal path and QPSK constellation</title>
+          <desc id={descriptionId}>
+            Active stage: {stage.label}. {stage.summary} The constellation uses fixed illustrative
+            values and is not hardware-measured.
+          </desc>
+          <defs>
+            <marker
+              id={markerId}
+              class="trace-inspector__arrow"
+              viewBox="0 0 10 10"
+              refX="8"
+              refY="5"
+              markerWidth="7"
+              markerHeight="7"
+              orient="auto-start-reverse"
+            >
+              <path class="trace-inspector__arrow-path" d="M 0 0 L 10 5 L 0 10 z" />
+            </marker>
+          </defs>
+
+          <g class="trace-inspector__path" aria-hidden="true">
+            {SIGNAL_STAGES.map((row) => {
+              const x = 52 + row.index * 166;
+              const isActive = row.id === stage.id;
+              return (
+                <g
+                  class={`trace-inspector__path-node${isActive ? ' trace-inspector__path-node--active' : ''}`}
+                  data-stage={row.id}
+                >
+                  <rect
+                    class="trace-inspector__path-box"
+                    x={x}
+                    y="34"
+                    width="132"
+                    height="62"
+                    rx="2"
+                  />
+                  <text class="trace-inspector__path-datum" x={x + 12} y="55">
+                    {row.datum}
+                  </text>
+                  <text class="trace-inspector__path-label" x={x + 12} y="80">
+                    {row.label}
+                  </text>
+                </g>
+              );
+            })}
+            <path
+              class="trace-inspector__path-link"
+              d="M 184 65 L 216 65"
+              marker-end={`url(#${markerId})`}
+            />
+            <path
+              class="trace-inspector__path-link"
+              d="M 350 65 L 382 65"
+              marker-end={`url(#${markerId})`}
+            />
+            <path
+              class="trace-inspector__path-link"
+              d="M 516 65 L 548 65"
+              marker-end={`url(#${markerId})`}
+            />
+          </g>
+
+          <g
+            class="trace-inspector__constellation"
+            transform="translate(250 132)"
+            aria-hidden="true"
+          >
+            <rect class="trace-inspector__plot-frame" x="0" y="0" width="220" height="220" rx="2" />
+            <path class="trace-inspector__axis" d="M 110 12 L 110 208 M 12 110 L 208 110" />
+            <text class="trace-inspector__plot-label" x="208" y="102" text-anchor="end">
+              I
+            </text>
+            <text class="trace-inspector__plot-label" x="118" y="20">
+              Q
+            </text>
+            <g class="trace-inspector__crosshair" visibility="hidden">
+              <line x1="0" y1="12" x2="0" y2="208" />
+              <line x1="12" y1="0" x2="208" y2="0" />
+              <circle cx="0" cy="0" r="7" />
+            </g>
+            {points.map((point) => {
+              const projected = projectConstellationPoint(point, 220);
+              return (
+                <circle
+                  class="trace-inspector__point"
+                  cx={0}
+                  cy={0}
+                  r="3.5"
+                  style={`transform:translate(${projected.x}px, ${projected.y}px)`}
+                />
+              );
+            })}
+          </g>
+          <text class="trace-inspector__plot-caption" x="360" y="378" text-anchor="middle">
+            FIXED ILLUSTRATIVE QPSK VIEW / {stage.label.toUpperCase()}
+          </text>
+        </svg>
+        <figcaption class="trace-inspector__figure-caption">
+          <span>Active stage, numbers, and constellation update together.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+</trace-instrument>
+<script>
+  import '../scripts/trace-loader';
+</script>
