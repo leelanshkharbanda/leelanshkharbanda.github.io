@@ -61,7 +61,7 @@ test('contact in an engineering case preserves its own route, closes Menu, and r
   await expect(page.locator('.mobile-nav')).toHaveJSProperty('open', false);
   await visibleBelowHeader(page, '.closing-contact__email');
   await expect(page.getByRole('button', { name: 'Copy email' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Back to top' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Back to top/ })).toBeVisible();
 
   await page.goBack();
   await expect(page).toHaveURL(/\/work\/moe-memory-wall\/\?view=index#prefetch-comparison$/);
@@ -76,7 +76,7 @@ test('desktop About contact stays local and the return-to-top action has a plain
   await page.locator('.nav-list--base').getByRole('link', { name: 'Say hi' }).click();
   await expect(page).toHaveURL(/\/about\/#contact$/);
   await visibleBelowHeader(page, '.closing-contact__email');
-  const top = page.getByRole('link', { name: 'Back to top' });
+  const top = page.getByRole('link', { name: /Back to top/ });
   await expect(top).toContainText('0x0000');
   await top.click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1);
@@ -159,7 +159,7 @@ test('native no-JS contact stays local and shows only working controls; the port
     await expect(page.locator('.closing-contact__email')).toHaveAttribute('href', /^mailto:/);
     await expect(page.locator('[data-copy-email]')).toBeHidden();
     await expect(page.locator('[data-motion-toggle]')).toBeHidden();
-    const top = page.getByRole('link', { name: 'Back to top' });
+    const top = page.getByRole('link', { name: /Back to top/ });
     await expect(top).toHaveAttribute('href', '#main-content');
     await top.click();
     await expect(page).toHaveURL(/\/about\/#main-content$/);
