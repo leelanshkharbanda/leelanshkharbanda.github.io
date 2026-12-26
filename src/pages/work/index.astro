@@ -10,6 +10,7 @@ import { archiveProjects, featuredProjects, getProjectDatum } from '../../data/c
 import { projectTechMeta } from '../../data/project-meta';
 import { requireProjectEntries } from '../../data/projects';
 import { site } from '../../data/site';
+import { workViewPolicy } from '../../scripts/work-return';
 
 async function resolveProjects(slugs: readonly string[]) {
   const entries = await Promise.all(slugs.map((slug) => getEntry('projects', slug)));
@@ -31,7 +32,7 @@ const description =
   'Projects by Leelansh Kharbanda. Computer architecture, CPU counters, memory simulation, and desktop apps.';
 ---
 
-<BaseLayout title="Work" description={description} viewTransitions>
+<BaseLayout title="Work" description={description}>
   <section class="playground-page-hero work-heading page-shell" aria-labelledby="page-title">
     <div>
       <p class="play-kicker">Work · {totalCount} builds</p>
@@ -108,6 +109,25 @@ const description =
 
   <section class="work-section page-shell" aria-labelledby="featured-title">
     <div class="work-grid" data-work-grid data-view="index">
+      <script is:inline define:vars={{ workViewPolicy }}>
+        // The grid's first children should be painted in the already selected
+        // view, not switched after the route's interaction module loads.
+        const grid = document.currentScript?.parentElement;
+        if (grid?.hasAttribute('data-work-grid') && location.pathname === '/work/') {
+          const candidates = [new URLSearchParams(location.search).get('view')];
+          try {
+            candidates.push(localStorage.getItem(workViewPolicy.storageKey));
+          } catch {}
+          const view =
+            candidates.find((candidate) => workViewPolicy.choices.includes(candidate)) ??
+            workViewPolicy.defaultView;
+          grid.dataset.view = view;
+          grid.dataset.workViewResolved = '';
+          for (const button of document.querySelectorAll('[data-view-btn]')) {
+            button.setAttribute('aria-pressed', String(button.dataset.viewBtn === view));
+          }
+        }
+      </script>
       <div class="work-index-header" aria-hidden="true">
         <span>ID</span>
         <span>PROJECT</span>

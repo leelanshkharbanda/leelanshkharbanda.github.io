@@ -62,6 +62,10 @@
     background: var(--paper);
   }
 
+  html[data-route-anchor] {
+    scroll-behavior: auto;
+  }
+
   body {
     overflow-x: clip;
     margin: 0;

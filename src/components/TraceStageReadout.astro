@@ -1,0 +1,32 @@
+---
+import { formatSignalMetric, formatStagePosition, type SignalStage } from '../lib/signal-model';
+interface Props {
+  stage: SignalStage;
+  headingId: string;
+}
+const { stage, headingId: activeHeadingId } = Astro.props;
+---
+
+<p class="trace-inspector__readout-position">{formatStagePosition(stage.index)}</p>
+<h3 class="trace-inspector__readout-heading" id={activeHeadingId}>
+  {stage.label} <span class="trace-inspector__readout-datum">{stage.datum}</span>
+</h3>
+<p class="trace-inspector__readout-detail">{stage.detail}</p>
+<p class="trace-inspector__readout-change">
+  <strong>What changes:</strong> {stage.change}
+</p>
+<p class="trace-inspector__readout-output">
+  <strong>Output:</strong> {stage.output}
+</p>
+
+<dl class="trace-inspector__metrics">
+  {stage.metrics.map((metric) => (
+    <div class="trace-inspector__metric">
+      <dt class="trace-inspector__metric-label">{metric.label}</dt>
+      <dd class="trace-inspector__metric-value">
+        {formatSignalMetric(metric)}
+        {metric.unit ? <span class="trace-inspector__metric-unit"> {metric.unit}</span> : null}
+      </dd>
+    </div>
+  ))}
+</dl>

@@ -3,7 +3,11 @@ import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 registerRouteLifecycle((signal) => {
   const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cursor = document.querySelector<HTMLElement>('.playground-cursor');
+  // Project reading and signal inspection use the native pointer. Keep the
+  // playful follower on the cover and other pages, including route revisits.
+  const isCaseStudy = document.querySelector('.case-study') !== null;
+  const cursor = isCaseStudy ? null : document.querySelector<HTMLElement>('.playground-cursor');
+  const tracksPointer = cursor !== null || document.querySelector('[data-project-card]') !== null;
   const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')];
 
   let lastX = -1;
@@ -57,22 +61,24 @@ registerRouteLifecycle((signal) => {
     }
   };
 
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      lastX = event.clientX;
-      lastY = event.clientY;
-      if (!motionAllowed()) return;
-      if (cursor) {
-        cursor.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
-        cursor.classList.add('is-visible');
-      }
-      syncPointerTarget();
-    },
-    { passive: true, signal },
-  );
+  if (tracksPointer) {
+    document.addEventListener(
+      'pointermove',
+      (event) => {
+        lastX = event.clientX;
+        lastY = event.clientY;
+        if (!motionAllowed()) return;
+        if (cursor) {
+          cursor.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+          cursor.classList.add('is-visible');
+        }
+        syncPointerTarget();
+      },
+      { passive: true, signal },
+    );
 
-  window.addEventListener('scroll', syncPointerTarget, { passive: true, signal });
+    window.addEventListener('scroll', syncPointerTarget, { passive: true, signal });
+  }
 
   if (cursor) {
     document.addEventListener('pointerdown', () => cursor.classList.add('is-pressed'), {

@@ -1,5 +1,4 @@
 import { gsap } from 'gsap';
-import { Flip } from 'gsap/Flip';
 import { attachClipPill } from './header-nav';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
@@ -9,9 +8,23 @@ import {
   readWorkState,
   saveWorkView,
   writeWorkState,
+  workViewPolicy,
 } from './work-return';
 
-gsap.registerPlugin(Flip);
+let flip: typeof import('gsap/Flip').Flip | null = null;
+let flipLoading: Promise<void> | null = null;
+function prepareFlip(): void {
+  if (flip || flipLoading || isMotionReduced()) return;
+  flipLoading = import('gsap/Flip')
+    .then(({ Flip }) => {
+      gsap.registerPlugin(Flip);
+      flip = Flip;
+    })
+    .catch(() => {
+      // Missing animation never blocks the native state transition.
+      flipLoading = null;
+    });
+}
 
 registerRouteLifecycle((signal) => {
   const grid = document.querySelector<HTMLElement>('[data-work-grid]');
@@ -120,17 +133,19 @@ registerRouteLifecycle((signal) => {
       activeFlip = null;
     }
 
-    if (isMotionReduced()) {
+    if (isMotionReduced() || !flip) {
+      // Do not wait for an animation chunk before changing an ordinary view.
+      prepareFlip();
       applyDOMState(nextCategory, nextView);
       grid.style.minHeight = '';
       return;
     }
 
     grid.style.minHeight = `${grid.offsetHeight}px`;
-    const state = Flip.getState(items, { props: 'opacity' });
+    const state = flip.getState(items, { props: 'opacity' });
     applyDOMState(nextCategory, nextView);
 
-    activeFlip = Flip.from(state, {
+    activeFlip = flip.from(state, {
       targets: items,
       duration: 0.42,
       ease: 'power3.out',
@@ -172,6 +187,18 @@ registerRouteLifecycle((signal) => {
         null,
     );
   }
+
+  const prepareOnIntent = (event: Event) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-work-filter], [data-view-btn]')
+    ) {
+      prepareFlip();
+    }
+  };
+  // Actual movement, not incidental pointer-enter caused by a route paint.
+  toolbar.addEventListener('pointermove', prepareOnIntent, { signal });
+  toolbar.addEventListener('focusin', prepareOnIntent, { signal });
 
   for (const btn of filterButtons) {
     btn.addEventListener(
@@ -227,7 +254,10 @@ registerRouteLifecycle((signal) => {
   );
 
   const params = new URLSearchParams(window.location.search);
-  const initial = readWorkState(params, getSavedWorkView());
+  const resolvedView = grid.hasAttribute('data-work-view-resolved')
+    ? workViewPolicy.choices.find((view) => view === grid.dataset.view)
+    : undefined;
+  const initial = readWorkState(params, resolvedView ?? getSavedWorkView());
   applyDOMState(initial.category, initial.view);
 
   const returnSlug = params.get('at');

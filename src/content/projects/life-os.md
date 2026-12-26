@@ -44,7 +44,7 @@ draft: false
 
 ## Overview
 
-Life OS is a desktop productivity and wellness app built by a team of three using Tauri 2, React 19, and Rust. It stores courses, assignments, study sessions, workouts, skills, and daily check-ins in a local SQLite database and uses an on-device embedding + contextual bandit loop to suggest what to do next.
+Our three-person team built Life OS using Tauri 2, React 19, and Rust. Courses, assignments, study sessions, workouts, skills, and daily check-ins go into a local SQLite database. Local embeddings retrieve similar past entries, and a contextual bandit uses that context to suggest what to do next.
 
 ## How it works
 

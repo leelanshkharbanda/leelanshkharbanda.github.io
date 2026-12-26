@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I built a speaker verification pipeline to decide whether a probe utterance matches a claimed speaker. Instead of conventional magnitude-based speech features, I used modified group delay (MODGDF) cepstra derived from the Fourier phase. The pipeline's performance on clean development speech deteriorated sharply when I added noise to the same probe utterances.
+I built a speaker verifier to check whether a probe utterance matches a claimed speaker. Instead of using magnitude-based speech features, I used modified group delay (MODGDF) cepstra derived from the Fourier phase. The raw error rate rose sharply when I added noise to the same development probes.
 
 ## Modeling and evaluation
 

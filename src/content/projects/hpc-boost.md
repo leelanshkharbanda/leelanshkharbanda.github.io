@@ -1,6 +1,6 @@
 ---
-title: 'HPC-Boost v2: four counters and a routing check'
-summary: 'Earlier 45-binary study of malware detection with four CPU counters, holding out entire binaries and comparing fixed versus per-binary counter selection.'
+title: 'HPC-Boost v2: four-counter malware detection'
+summary: 'Earlier 45-binary study of malware detection with four CPU counters on held-out binaries, plus a separate hindsight-only comparison of global and per-binary counter sets.'
 metaDescription: 'Earlier 45-binary CPU PMU malware detection experiment with binary-grouped validation and fixed versus per-binary oracle comparison.'
 status: research
 role: team-research
@@ -43,7 +43,7 @@ draft: false
 
 ## Overview
 
-CPUs typically expose only a few hardware performance counters (PMUs) at a time. In an earlier 45-binary HPC-Boost experiment, we asked whether four were enough to distinguish malware from benign workloads on unseen binaries, and whether changing the counter set for each binary helped. A post-hoc per-binary oracle improved balanced accuracy by only 0.0045 over the best post-hoc global oracle. This comparison measures the ceiling for per-binary routing, not the performance of a deployable model.
+CPUs typically expose only a few hardware performance counters (PMUs) at once. In this earlier 45-binary HPC-Boost experiment, we tested whether four could distinguish malware from benign workloads on unseen binaries. We also asked whether changing the counter set for each binary was worth it. With hindsight, the per-binary oracle improved balanced accuracy by just 0.0045 over the best post-hoc global oracle. That is an upper bound for per-binary routing, not a deployable result.
 
 The metrics here are from that earlier study. The repository documents a later real-PMU evaluation separately; the [iSES 2026 paper listed as #311](https://isesconf.github.io/iSES_2026_Website/program-schedule.html) is the distinct publication credited on my résumé.
 

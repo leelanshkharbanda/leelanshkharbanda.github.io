@@ -8,6 +8,7 @@ import {
   zeroDbEer,
   eerDisplay,
 } from './course-evidence';
+import { moeEvidence, decodeLatencyDisplay, decodeSpeedupDisplay } from './moe-evidence';
 
 type ResumeProjectId = (typeof resumeProjects)[number];
 
@@ -27,13 +28,8 @@ interface ResumeProjectDetail {
 
 // The same values drive the concise print-safe summaries, web cue and proof note.
 // Each proof links to, and is browser-tested against, the matching case figure.
-const moe = {
-  speedup: '1.27×',
-  calibrated: '1.04×',
-  onDemand: '21.18 ms',
-  prefetched: '16.65 ms',
-  additionalTraffic: '5.0%',
-};
+const { conditions, tinyMoeProse, calibrated } = moeEvidence;
+const { lru, specHybrid } = tinyMoeProse;
 const inverter = {
   before: `${delayDisplay(cmosEvidence.inverter.beforePs)} ps`,
   after: `${delayDisplay(cmosEvidence.inverter.afterPs)} ps`,
@@ -53,15 +49,15 @@ const voice = {
 export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> = {
   'moe-memory-wall': {
     scope: 'Group architecture project',
-    summary: `Simulated expert prefetching and bounded HBM caching in C++/Python. At a 64-expert cache budget, decode was ${moe.speedup} faster on TinyMoE prose and ${moe.calibrated} on Mixtral-calibrated routing versus on-demand LRU.`,
+    summary: `Simulated expert prefetching and bounded HBM caching in C++/Python. At a ${conditions.cacheExperts}-expert cache (batch ${conditions.batch}, ${conditions.gpu} model), ${specHybrid.id} gave decode speedups of ${decodeSpeedupDisplay(specHybrid.speedup)} on ${tinyMoeProse.workload} and ${decodeSpeedupDisplay(calibrated.speedup)} on ${calibrated.workload} vs on-demand LRU.`,
     proof: {
-      cue: `${moe.speedup} simulated`,
+      cue: `${decodeSpeedupDisplay(specHybrid.speedup)} simulated`,
       question: 'Compare decode latency',
       comparison: [
-        { value: moe.onDemand, label: 'On demand + LRU' },
-        { value: moe.prefetched, label: 'Spec-hybrid prefetch' },
+        { value: `${decodeLatencyDisplay(lru.totalMs)} ms`, label: lru.label },
+        { value: `${decodeLatencyDisplay(specHybrid.totalMs)} ms`, label: specHybrid.label },
       ],
-      limit: `${moe.additionalTraffic} more data moved; only ${moe.calibrated} on Mixtral-calibrated routing. Simulated, not measured GPU speed.`,
+      limit: `${specHybrid.extraTrafficPercent.toFixed(1)}% more data moved; only ${decodeSpeedupDisplay(calibrated.speedup)} on ${calibrated.workload}. Simulated, not measured GPU speed.`,
       anchor: 'prefetch-comparison',
     },
   },
@@ -95,7 +91,7 @@ export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> 
   },
   'speaker-verification': {
     scope: speakerEvidence.course,
-    summary: `Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded ${voice.clean} raw equal error rate on clean development trials and tested noise sensitivity.`,
+    summary: `Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded a ${voice.clean} raw equal error rate on clean development trials and tested noise sensitivity.`,
     proof: {
       cue: `${voice.clean} clean EER`,
       question: 'Compare verification error',

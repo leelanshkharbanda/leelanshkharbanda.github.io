@@ -106,7 +106,7 @@ test('every route preserves core content without JavaScript', async ({ browser }
   await expect(page.getByRole('slider', { name: 'Signal stage' })).toBeDisabled();
   await expect(page.getByRole('slider', { name: 'Signal stage' })).toHaveValue('0');
   await expect(
-    page.getByText('Showing the first stage statically until controls load.'),
+    page.getByText('Showing the first stage. All four stages are in the table below.'),
   ).toBeVisible();
   await page.getByText('Stage table', { exact: true }).click();
   await expect(page.locator('.trace-static-details tbody tr')).toHaveCount(4);

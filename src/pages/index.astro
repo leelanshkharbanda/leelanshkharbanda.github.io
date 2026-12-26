@@ -26,7 +26,7 @@ const description =
   'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Digital circuits, computer architecture, and software, with interactive project notes.';
 ---
 
-<BaseLayout title={site.name} description={description} viewTransitions>
+<BaseLayout title={site.name} description={description}>
   <section class="playground-hero page-shell" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="play-kicker">
@@ -64,12 +64,12 @@ const description =
         </span>
       </h1>
       <p class="hero-intro">
-        Lately I’ve been laying out logic gates and simulating GPU memory stalls. I also build
-        software like this{' '}
+        Lately I’ve been laying out logic gates and simulating GPU memory stalls. I build software
+        too; there’s a{' '}
         <a class="sketch-discovery" href="#channel-sketch">
           channel sketch
-        </a>
-        and help run Tasveer, our campus media society.
+        </a>{' '}
+        below. I also help run Tasveer, our campus media society.
       </p>
       <HeroBenchNote />
       <div class="hero-actions">
@@ -147,8 +147,8 @@ const description =
       };
       const slipHooks: Record<string, string> = {
         'hpc-boost': 'Can 4 CPU counters flag malware?',
-        'moe-memory-wall': 'When does prefetching beat a cache miss?',
-        'chronos-dsp': 'Room geometry to QPSK IQ & BER.',
+        'moe-memory-wall': 'When is it worth fetching weights early?',
+        'chronos-dsp': 'Room geometry → simulated QPSK.',
       };
       const slipTilts: Record<string, string> = {
         'hpc-boost': '-1.6deg',
@@ -217,7 +217,11 @@ const description =
           A small two-path sketch inspired by my wireless channel simulator, not simulator data or a
           physical radio measurement.
         </p>
-        <a class="arrow-link" href="/work/chronos-dsp/">
+        <a
+          class="arrow-link"
+          data-sketch-related
+          href="/work/chronos-dsp/?from=home&at=channel-sketch"
+        >
           Read about Chronos-DSP <span aria-hidden="true">→</span>
         </a>
       </div>
@@ -227,9 +231,19 @@ const description =
           <SignalToy />
         </div>
         <p class="sketch-band__next">
-          Curious about other systems?{' '}
-          <a href="/work/riscv-simulator/#riscv-branch-trace">Follow a recorded RISC-V branch</a> or{' '}
-          <a href="/work/moe-memory-wall/#prefetch-comparison">compare expert prefetch policies</a>
+          <a
+            data-sketch-related
+            href="/work/riscv-simulator/?from=home&at=channel-sketch#riscv-branch-trace"
+          >
+            Follow a recorded RISC-V branch
+          </a>{' '}
+          or{' '}
+          <a
+            data-sketch-related
+            href="/work/moe-memory-wall/?from=home&at=channel-sketch#prefetch-comparison"
+          >
+            compare expert prefetch policies
+          </a>{' '}
           in simulation.
         </p>
       </div>
@@ -242,10 +256,8 @@ const description =
       <div class="about-preview__body">
         <div>
           <p>
-            I’m studying ECE at IIIT Delhi (batch of 2028). Most of my recent builds test small
-            hardware questions with plain numbers, like checking whether a CPU needs more than four
-            performance counters to flag malware in HPC-Boost or simulating expert prefetching on an
-            80 GB GPU budget.
+            I’m in the ECE class of 2028 at IIIT Delhi. On the software side, I’ve worked on
+            local-first apps for desktop and Android.
           </p>
           <a class="arrow-link" href="/about/">
             More about me <span aria-hidden="true">→</span>

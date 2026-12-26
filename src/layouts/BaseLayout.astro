@@ -13,7 +13,6 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
-  viewTransitions?: boolean;
   socialImage?: string;
   socialImageAlt?: string;
 }
@@ -108,6 +107,21 @@ const structuredData = {
         window.addEventListener('resize', syncScrollbarWidth, { passive: true });
         document.addEventListener('astro:before-swap', (event) => {
           applyMotion(event.newDocument);
+          // Let the router resolve a real cross-route fragment in place, not
+          // smooth-scroll from the top of the newly swapped document. History
+          // traversal keeps the browser/router's saved scroll position.
+          const crossingRoute =
+            event.from.pathname !== event.to.pathname || event.from.search !== event.to.search;
+          if (event.navigationType !== 'traverse' && crossingRoute && event.to.hash) {
+            try {
+              const target = event.newDocument.getElementById(
+                decodeURIComponent(event.to.hash.slice(1)),
+              );
+              if (target) event.newDocument.documentElement.setAttribute('data-route-anchor', '');
+            } catch {
+              // A malformed fragment remains ordinary browser navigation.
+            }
+          }
           if (
             (document.documentElement.dataset.motion === 'reduced' ||
               matchMedia('(prefers-reduced-motion: reduce)').matches) &&
@@ -123,6 +137,12 @@ const structuredData = {
         document.addEventListener('astro:after-swap', () => {
           applyMotion(document);
           syncScrollbarWidth();
+        });
+        document.addEventListener('astro:page-load', () => {
+          const root = document.documentElement;
+          if (root.hasAttribute('data-route-anchor')) {
+            requestAnimationFrame(() => root.removeAttribute('data-route-anchor'));
+          }
         });
       })();
     </script>

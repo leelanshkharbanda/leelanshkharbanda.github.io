@@ -1,4 +1,3 @@
-import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
@@ -12,7 +11,7 @@ export default defineConfig({
   site: new URL(siteUrl).origin,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [react(), sitemap()],
+  integrations: [sitemap()],
   vite: {
     build: {
       // Keep route-specific styles off unrelated pages. The budget checks each built route.

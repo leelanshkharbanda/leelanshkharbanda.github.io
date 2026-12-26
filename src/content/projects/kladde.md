@@ -39,7 +39,7 @@ draft: false
 
 ## Overview
 
-Kladde is a solo, offline-first journal for Android 17 (API 37). There are no accounts, no cloud sync, and no tracking—entries stay encrypted directly on the phone inside a SQLCipher database gated by biometrics or the device lock. The first public release, `v0.1.0`, shipped on December 25, 2026 under Apache 2.0.
+I built Kladde as an offline-first journal for Android 17 (API 37). There are no accounts, cloud sync, or tracking. The entry database uses SQLCipher, media is stored locally, and vault access is gated by biometrics or the device lock. The first public release, `v0.1.0`, shipped on December 25, 2026 under Apache 2.0.
 
 ## What it does
 

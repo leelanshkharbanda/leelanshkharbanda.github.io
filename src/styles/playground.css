@@ -95,12 +95,19 @@
     font-size: 0.72rem;
     letter-spacing: -0.06em;
     transform: rotate(-9deg);
-    transition: transform 180ms ease;
+    transition: none;
   }
 
   .identity-link:hover .identity-link__mark,
   .identity-link:focus-visible .identity-link__mark {
     transform: rotate(8deg);
+  }
+
+  /* Animate deliberate pointer entry; keyboard focus and idle handoff are immediate. */
+  @media (hover: hover) and (pointer: fine) {
+    .identity-link:hover:not(:focus-visible) .identity-link__mark {
+      transition: transform 180ms ease;
+    }
   }
 
   .identity-link__name {
@@ -1731,29 +1738,17 @@
       opacity 180ms ease;
   }
 
-  .copy-email__face--hover,
   .copy-email__face--copied,
   .copy-email__face--error {
     opacity: 0;
     transform: translateY(115%);
   }
 
-  .copy-email[data-copy-state='idle']:is(:hover, :focus-visible) .copy-email__face--default {
-    opacity: 0;
-    transform: translateY(-115%);
-  }
-
-  .copy-email[data-copy-state='idle']:is(:hover, :focus-visible) .copy-email__face--hover {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
   .copy-email[data-copy-state='copied'] {
     background: var(--play-green);
   }
 
-  .copy-email[data-copy-state='copied'] .copy-email__face--default,
-  .copy-email[data-copy-state='copied'] .copy-email__face--hover {
+  .copy-email[data-copy-state='copied'] .copy-email__face--default {
     opacity: 0;
     transform: translateY(-115%);
   }
@@ -1767,8 +1762,7 @@
     background: var(--play-coral);
   }
 
-  .copy-email[data-copy-state='error'] .copy-email__face--default,
-  .copy-email[data-copy-state='error'] .copy-email__face--hover {
+  .copy-email[data-copy-state='error'] .copy-email__face--default {
     opacity: 0;
     transform: translateY(-115%);
   }
@@ -2199,7 +2193,12 @@
     }
 
     .closing-matrix {
-      grid-template-columns: minmax(0, 1fr);
+      /* Two columns when legible; narrower screens or enlarged type keep one. */
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 48%)), 1fr));
+    }
+
+    .closing-matrix__label {
+      overflow-wrap: anywhere;
     }
   }
 

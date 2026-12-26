@@ -25,8 +25,8 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
       <p class="play-kicker">{site.education}</p>
       <h1 id="page-title">About me.</h1>
       <p class="about-hero__intro">
-        I’m an ECE undergrad at IIIT Delhi. I’m particularly interested in how computer architecture
-        changes the way software runs.
+        I’m an ECE undergrad at IIIT Delhi. These days I’m more interested in what the hardware does
+        while a program runs.
       </p>
       <p class="about-hero__personal">
         In second year I got hooked on signal processing and built a couple of wireless sims.
@@ -42,15 +42,15 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
         <div class="about-editorial__beat">
           <p class="about-editorial__time">Signal processing</p>
           <p>
-            I also implemented an 8-point FFT on FPGA and ARM and used an on-chip logic analyzer to
-            look at how data moved through it.
+            I implemented an 8-point FFT on FPGA and ARM, then used an on-chip logic analyzer to see
+            how data actually moved through it.
           </p>
         </div>
         <div class="about-editorial__beat">
           <p class="about-editorial__time">More recently</p>
           <p>
-            I’ve been looking at what CPU performance counters can tell us about a running program
-            when only a few counters are available.
+            In HPC-Boost, we looked at what a handful of CPU performance counters could tell us
+            about running programs, including malware.
           </p>
         </div>
         <aside class="about-editorial__interests" aria-label="Current interests">
@@ -74,12 +74,19 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
             : data.teamSize
               ? `${roleLabels[data.role]} · ${data.teamSize} people`
               : roleLabels[data.role];
+          const status = statusLabels[data.status];
+          const showStatus = !credit.toLowerCase().includes(status.toLowerCase());
           const thread = threadNotes[project.id];
           return (
-            <a class="about-editorial__note" href={`/work/${project.id}/#${thread.anchor}`}>
+            <a
+              id={`reading-${project.id}`}
+              class="about-editorial__note"
+              href={`/work/${project.id}/?from=about&at=${project.id}#${thread.anchor}`}
+            >
               <div>
                 <span class="about-editorial__meta">
-                  {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}
+                  {getProjectDatum(project.id)} · {credit}
+                  {showStatus ? ' · ' + status : ''}
                 </span>
                 <strong>{shortTitle}</strong>
                 <span>{thread.note}</span>
@@ -107,9 +114,9 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
       </div>
       <div>
         <p>
-          Outside code, I help run Tasveer, IIIT Delhi’s media society. I coordinate campus events
-          and help keep our static archive site running, where photo essays live under THE ROLL and
-          photographers, editors, writers, and developers are credited under THE CREW.
+          I help coordinate campus events for Tasveer and help maintain the static archive with the
+          team. On the site, THE ROLL is for photo essays and THE CREW credits the photographers,
+          editors, writers and developers behind them.
         </p>
         <a
           class="arrow-link"

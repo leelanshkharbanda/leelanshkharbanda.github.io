@@ -6,6 +6,7 @@ import {
   speakerEvidence,
   eerDisplay,
 } from './course-evidence.ts';
+import { moeEvidence, decodeLatencyDisplay, decodeSpeedupDisplay } from './moe-evidence.ts';
 
 export type ProjectCategory = Exclude<WorkCategory, 'all'>;
 
@@ -19,6 +20,9 @@ export interface ProjectTechMeta {
   indexDescriptor: string;
   heroSpecs: readonly { label: string; value: string }[];
 }
+
+const { conditions, tinyMoeProse } = moeEvidence;
+const { lru, specHybrid } = tinyMoeProse;
 
 export const projectTechMeta: Record<string, ProjectTechMeta> = {
   'cmos-standard-cells': {
@@ -136,13 +140,22 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     indexDescriptor: 'GPU expert prefetch',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
-    target: 'H100 80 GB Sim',
-    metric: '1.27× vs LRU (sim)',
+    target: `${conditions.gpu} ${conditions.memoryGB} GB Sim`,
+    metric: `${decodeSpeedupDisplay(specHybrid.speedup)} vs LRU (sim)`,
     stackCell: 'C++ · LLMSimulator',
     heroSpecs: [
-      { label: 'Target', value: '80 GB H100 Sim · C=64 HBM' },
-      { label: 'Latency', value: '16.65 vs 21.18 ms/tok (sim)' },
-      { label: 'Key Result', value: '1.27× TinyMoE-prose decode (sim)' },
+      {
+        label: 'Target',
+        value: `${conditions.memoryGB} GB ${conditions.gpu} Sim · C=${conditions.cacheExperts} HBM`,
+      },
+      {
+        label: 'Latency',
+        value: `${decodeLatencyDisplay(specHybrid.totalMs)} vs ${decodeLatencyDisplay(lru.totalMs)} ms/tok (sim)`,
+      },
+      {
+        label: 'Key Result',
+        value: `${decodeSpeedupDisplay(specHybrid.speedup)} ${tinyMoeProse.workload.replace(' ', '-')} decode (sim)`,
+      },
       { label: 'Stack', value: 'C++ · Python · LLMSimulator' },
       { label: 'Credit', value: 'Group coursework · Simulation' },
     ],

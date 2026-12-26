@@ -20,7 +20,16 @@ test('compares the three fixed policies and keeps the source link still when ste
   await expect(comparison.getByText('21.18 ms', { exact: true })).toBeVisible();
   await expect(comparison.getByText('Less waiting, more traffic')).toBeVisible();
   await expect(comparison.getByText('not GPU benchmarks', { exact: false })).toBeVisible();
-  await expect(source).toHaveAttribute('href', /RESULTS\.md#L111-L131$/);
+  const results =
+    'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md';
+  await expect(source).toHaveAttribute('href', results + '#L138-L145');
+  await expect(
+    comparison.getByRole('link', { name: 'synthetic Mixtral-calibrated routing' }),
+  ).toHaveAttribute('href', results + '#L232-L239');
+  await expect(comparison.getByRole('link', { name: 'uniform random routing' })).toHaveAttribute(
+    'href',
+    results + '#L277-L282',
+  );
   await page.evaluate(() => document.fonts.ready);
   const sourcePosition = () =>
     source.evaluate((element) => {

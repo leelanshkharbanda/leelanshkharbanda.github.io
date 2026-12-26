@@ -2,20 +2,25 @@ import { resumeProjects } from '../data/curation';
 import { registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
 
-type WorkView = 'cards' | 'index';
-const WORK_VIEW_KEY = 'portfolio-work-view';
+export const workViewPolicy = {
+  storageKey: 'portfolio-work-view',
+  choices: ['index', 'cards'],
+  defaultView: 'index',
+} as const;
+type WorkView = (typeof workViewPolicy.choices)[number];
 
 export function getSavedWorkView(): WorkView {
   try {
-    return localStorage.getItem(WORK_VIEW_KEY) === 'cards' ? 'cards' : 'index';
+    const saved = localStorage.getItem(workViewPolicy.storageKey);
+    return workViewPolicy.choices.find((view) => view === saved) ?? workViewPolicy.defaultView;
   } catch {
-    return 'index';
+    return workViewPolicy.defaultView;
   }
 }
 
 export function saveWorkView(view: WorkView): void {
   try {
-    localStorage.setItem(WORK_VIEW_KEY, view);
+    localStorage.setItem(workViewPolicy.storageKey, view);
   } catch {
     /* URL keeps current view when storage is blocked. */
   }
@@ -27,13 +32,16 @@ export interface WorkState {
   view: WorkView;
 }
 
-export function readWorkState(params: URLSearchParams, defaultView: WorkView = 'index'): WorkState {
+export function readWorkState(
+  params: URLSearchParams,
+  defaultView: WorkView = workViewPolicy.defaultView,
+): WorkState {
   const category = params.get('category');
   const view = params.get('view');
   return {
     category:
       category === 'vlsi' || category === 'dsp' || category === 'systems' ? category : 'all',
-    view: view === 'index' || view === 'cards' ? view : defaultView,
+    view: workViewPolicy.choices.find((choice) => choice === view) ?? defaultView,
   };
 }
 
@@ -100,6 +108,27 @@ export function initWorkReturn(): void {
       return;
     }
 
+    const source = raw.get('from');
+    const at = raw.get('at');
+    if (source === 'home' && (at === 'opening-note' || at === 'channel-sketch')) {
+      const params = new URLSearchParams({ from: source, at });
+      const sketch = raw.get('sketch');
+      const restoreSketch =
+        at === 'channel-sketch' && sketch && ['los', 'null', 'multipath'].includes(sketch);
+      if (restoreSketch) params.set('sketch', sketch);
+      updateBack(
+        '/' + (restoreSketch ? '?sketch=' + sketch : '') + '#' + at,
+        at === 'opening-note' ? 'Back to the opening note' : 'Back to the channel sketch',
+        at === 'opening-note' ? 'Opening note' : 'Channel sketch',
+      );
+      carryRelated(params);
+      return;
+    }
+    if (source === 'about' && at && ['chronos-dsp', 'hpc-boost', 'moe-memory-wall'].includes(at)) {
+      updateBack('/about/#reading-' + at, 'Back to About', 'About');
+      carryRelated(new URLSearchParams({ from: source, at }));
+      return;
+    }
     const state = readWorkState(raw, getSavedWorkView());
     const explicitView = raw.get('view') === 'cards' || raw.get('view') === 'index';
     if (explicitView || state.category !== 'all') {
