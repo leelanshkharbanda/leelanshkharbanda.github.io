@@ -2,20 +2,25 @@ import { resumeProjects } from '../data/curation';
 import { registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
 
-type WorkView = 'cards' | 'index';
-const WORK_VIEW_KEY = 'portfolio-work-view';
+export const workViewPolicy = {
+  storageKey: 'portfolio-work-view',
+  choices: ['index', 'cards'],
+  defaultView: 'index',
+} as const;
+type WorkView = (typeof workViewPolicy.choices)[number];
 
 export function getSavedWorkView(): WorkView {
   try {
-    return localStorage.getItem(WORK_VIEW_KEY) === 'cards' ? 'cards' : 'index';
+    const saved = localStorage.getItem(workViewPolicy.storageKey);
+    return workViewPolicy.choices.find((view) => view === saved) ?? workViewPolicy.defaultView;
   } catch {
-    return 'index';
+    return workViewPolicy.defaultView;
   }
 }
 
 export function saveWorkView(view: WorkView): void {
   try {
-    localStorage.setItem(WORK_VIEW_KEY, view);
+    localStorage.setItem(workViewPolicy.storageKey, view);
   } catch {
     /* URL keeps current view when storage is blocked. */
   }
@@ -27,13 +32,16 @@ export interface WorkState {
   view: WorkView;
 }
 
-export function readWorkState(params: URLSearchParams, defaultView: WorkView = 'index'): WorkState {
+export function readWorkState(
+  params: URLSearchParams,
+  defaultView: WorkView = workViewPolicy.defaultView,
+): WorkState {
   const category = params.get('category');
   const view = params.get('view');
   return {
     category:
       category === 'vlsi' || category === 'dsp' || category === 'systems' ? category : 'all',
-    view: view === 'index' || view === 'cards' ? view : defaultView,
+    view: workViewPolicy.choices.find((choice) => choice === view) ?? defaultView,
   };
 }
 

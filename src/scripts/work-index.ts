@@ -8,6 +8,7 @@ import {
   readWorkState,
   saveWorkView,
   writeWorkState,
+  workViewPolicy,
 } from './work-return';
 
 let flip: typeof import('gsap/Flip').Flip | null = null;
@@ -253,7 +254,10 @@ registerRouteLifecycle((signal) => {
   );
 
   const params = new URLSearchParams(window.location.search);
-  const initial = readWorkState(params, getSavedWorkView());
+  const resolvedView = grid.hasAttribute('data-work-view-resolved')
+    ? workViewPolicy.choices.find((view) => view === grid.dataset.view)
+    : undefined;
+  const initial = readWorkState(params, resolvedView ?? getSavedWorkView());
   applyDOMState(initial.category, initial.view);
 
   const returnSlug = params.get('at');
