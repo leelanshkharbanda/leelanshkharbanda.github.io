@@ -532,7 +532,6 @@
 
   .work-section,
   .contact-section,
-  .leadership-section,
   .work-contact {
     padding-block: clamp(4.5rem, 9vw, 8rem);
   }
@@ -1319,14 +1318,12 @@
   }
 
   .about-preview,
-  .toolkit-section,
   .archive-section {
     border-block: 1px solid var(--rule);
     background: var(--paper);
   }
 
   .about-preview,
-  .toolkit-section,
   .archive-section {
     padding-block: clamp(4.5rem, 9vw, 8rem);
   }
@@ -1562,16 +1559,6 @@
     text-align: left;
   }
 
-  .about-story {
-    padding-block: clamp(4.5rem, 9vw, 8rem);
-  }
-
-  .about-story__grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
-    gap: clamp(2rem, 7vw, 7rem);
-  }
-
   .prose {
     max-width: 72ch;
   }
@@ -1604,85 +1591,6 @@
     background: color-mix(in srgb, var(--ink) 8%, var(--paper));
     font-family: var(--mono);
     font-size: 0.88em;
-  }
-
-  .about-principles {
-    align-self: start;
-    border-top: 4px solid var(--signal);
-    padding-top: 1.25rem;
-  }
-
-  .about-principles ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    counter-reset: principles;
-  }
-
-  .about-principles li {
-    position: relative;
-    padding: 1.25rem 0 1.25rem 3rem;
-    border-bottom: 1px solid var(--rule);
-    counter-increment: principles;
-  }
-
-  .about-principles li::before {
-    position: absolute;
-    top: 1.25rem;
-    left: 0;
-    color: var(--signal);
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    content: '0' counter(principles);
-  }
-
-  .toolkit-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    border: 1px solid var(--rule);
-    background: var(--rule);
-  }
-
-  .toolkit-group {
-    min-width: 0;
-    padding: 1.5rem;
-    background: var(--paper);
-  }
-
-  .toolkit-group h3 {
-    font-size: 1.35rem;
-  }
-
-  .toolkit-group ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .toolkit-group li {
-    padding: 0.45rem 0;
-    border-bottom: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
-    color: var(--secondary);
-    font-size: 0.95rem;
-  }
-
-  .leadership-card {
-    display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
-    gap: 2rem;
-    align-items: start;
-    padding: 2rem;
-    border: 1px solid var(--ink);
-    border-top: 4px solid var(--signal);
-  }
-
-  .leadership-card h3 {
-    font-size: 1.8rem;
-  }
-
-  .leadership-card p {
-    color: var(--secondary);
   }
 
   .spec-strip {
@@ -1865,17 +1773,12 @@
       grid-column: auto;
     }
 
-    .archive-grid,
-    .toolkit-grid {
+    .archive-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .spec-strip {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .leadership-card {
-      grid-template-columns: minmax(0, 1fr);
     }
   }
 
@@ -1907,8 +1810,7 @@
       column-gap: 0;
     }
 
-    .about-preview__body,
-    .about-story__grid {
+    .about-preview__body {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -1980,8 +1882,7 @@
     }
 
     .spec-strip,
-    .archive-grid,
-    .toolkit-grid {
+    .archive-grid {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -1999,8 +1900,7 @@
   @media (forced-colors: active) {
     .button,
     .project-card,
-    .contact-block,
-    .toolkit-group {
+    .contact-block {
       border: 1px solid CanvasText;
     }
 
