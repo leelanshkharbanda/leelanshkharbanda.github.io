@@ -240,7 +240,7 @@
 
   .work-grid[data-view='index'] .work-index-header {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 148px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 166px;
     gap: 1rem;
     padding: 0.7rem 1rem;
     border-bottom: 1.5px solid var(--ink);
@@ -251,9 +251,13 @@
     letter-spacing: 0.08em;
   }
 
+  .work-index-header span:last-child {
+    text-align: right;
+  }
+
   .work-grid[data-view='index'] .work-item__row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 148px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 166px;
     align-items: center;
     gap: 1rem;
     min-height: 3.35rem;
@@ -302,6 +306,10 @@
 
   .work-index__stack {
     color: var(--secondary);
+  }
+
+  .work-index__descriptor {
+    color: var(--ink);
   }
 
   .work-index__credit {
