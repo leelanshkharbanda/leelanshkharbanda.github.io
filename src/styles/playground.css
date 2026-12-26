@@ -103,6 +103,11 @@
     transform: rotate(8deg);
   }
 
+  /* Keyboard focus feedback is immediate even when the compositor is busy. */
+  .identity-link:focus-visible .identity-link__mark {
+    transition: none;
+  }
+
   .identity-link__name {
     font-size: 1rem;
     line-height: 1.05;
