@@ -20,7 +20,7 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
 ---
 
 <BaseLayout title="About" description={description}>
-  <section class="about-hero page-shell" aria-labelledby="page-title">
+  <section class="about-hero about-hero--editorial page-shell" aria-labelledby="page-title">
     <div>
       <p class="play-kicker">{site.education}</p>
       <h1 id="page-title">About me.</h1>
@@ -28,102 +28,321 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
         I’m an ECE undergrad at IIIT Delhi. I’m particularly interested in how computer architecture
         changes the way software runs.
       </p>
+      <p class="about-hero__personal">
+        In second year I got hooked on signal processing and built a couple of wireless sims.
+      </p>
     </div>
     <ChipSnapshot />
   </section>
 
-  <section class="about-story page-shell" aria-labelledby="story-title">
-    <SectionHeading id="01" headingId="story-title" title="Background" />
-    <div class="about-story__grid">
-      <div class="prose">
-        <p>
-          In second year I got hooked on signal processing and built a couple of wireless sims. I
-          also implemented an 8-point FFT on FPGA and ARM and used an on-chip logic analyzer to look
-          at how data moved through it.
-        </p>
-        <p>
-          More recently I’ve been looking at what CPU performance counters can tell us about a
-          running program when only a few counters are available.
-        </p>
+  <section class="about-editorial about-story page-shell" aria-labelledby="story-title">
+    <SectionHeading id="01" headingId="story-title" title="From signals to systems" />
+    <div class="about-editorial__grid">
+      <div class="about-editorial__story prose">
+        <div class="about-editorial__beat">
+          <p class="about-editorial__time">Signal processing</p>
+          <p>
+            I also implemented an 8-point FFT on FPGA and ARM and used an on-chip logic analyzer to
+            look at how data moved through it.
+          </p>
+        </div>
+        <div class="about-editorial__beat">
+          <p class="about-editorial__time">More recently</p>
+          <p>
+            I’ve been looking at what CPU performance counters can tell us about a running program
+            when only a few counters are available.
+          </p>
+        </div>
+        <aside class="about-editorial__interests" aria-label="Current interests">
+          <p class="datum-label">Into right now</p>
+          <ul>
+            <li>CPU counters &amp; performance</li>
+            <li>Digital logic &amp; memory simulators</li>
+            <li>Rust &amp; local desktop apps</li>
+            <li>Photo essays and events at Tasveer</li>
+          </ul>
+        </aside>
       </div>
-      <aside class="about-principles" aria-label="Current interests">
-        <p class="datum-label">INTO RIGHT NOW</p>
-        <ol>
-          <li>CPU counters &amp; performance</li>
-          <li>Digital logic &amp; memory simulators</li>
-          <li>Rust &amp; local desktop apps</li>
-          <li>Photo essays and events at Tasveer</li>
-        </ol>
+      <aside class="about-editorial__notes" aria-labelledby="notes-title">
+        <h3 id="notes-title">A few things I’ve worked on</h3>
+        {['chronos-dsp', 'hpc-boost', 'moe-memory-wall'].map((slug) => {
+          const project = threads.find((item) => item.id === slug)!;
+          const data = project.data;
+          const shortTitle = data.title.split(':')[0];
+          const credit = data.creditLabel
+            ? data.creditLabel
+            : data.teamSize
+              ? `${roleLabels[data.role]} · ${data.teamSize} people`
+              : roleLabels[data.role];
+          const thread = threadNotes[project.id];
+          return (
+            <a class="about-editorial__note" href={`/work/${project.id}/#${thread.anchor}`}>
+              <div>
+                <span class="about-editorial__meta">
+                  {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}
+                </span>
+                <strong>{shortTitle}</strong>
+                <span>{thread.note}</span>
+              </div>
+              <span class="about-editorial__arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          );
+        })}
       </aside>
     </div>
   </section>
 
-  <section class="about-threads page-shell" aria-labelledby="threads-title">
-    <SectionHeading id="02" headingId="threads-title" title="Featured projects" />
-    <div class="about-thread-grid">
-      {threads.map((project) => {
-        const data = project.data;
-        const shortTitle = data.title.split(':')[0];
-        const credit = data.creditLabel
-          ? data.creditLabel
-          : data.teamSize
-            ? `${roleLabels[data.role]} · ${data.teamSize} people`
-            : roleLabels[data.role];
-        const thread = threadNotes[project.id];
-        return (
-          <a class="about-thread" href={`/work/${project.id}/#${thread.anchor}`}>
-            <span class="about-thread__meta">
-              {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}
-            </span>
-            <strong>{shortTitle}</strong>
-            <span>
-              {thread.note} <span aria-hidden="true">→</span>
-            </span>
-          </a>
-        );
-      })}
-    </div>
-  </section>
-
-  <section class="toolkit-section" aria-labelledby="toolkit-title">
-    <div class="page-shell">
-      <SectionHeading id="03" headingId="toolkit-title" title="Stack" />
-      <div class="toolkit-grid">
-        {toolkit.map((group) => (
-          <div class="toolkit-group">
-            <h3>{group.label}</h3>
-            <ul>
-              {group.items.map((item) => (
-                <li>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <section class="leadership-section page-shell" aria-labelledby="leadership-title">
-    <SectionHeading id="04" headingId="leadership-title" title="Tasveer" />
-    <div class="leadership-card">
+  <section
+    class="about-editorial__outside leadership-section page-shell"
+    aria-labelledby="leadership-title"
+  >
+    <SectionHeading id="02" headingId="leadership-title" title="Tasveer" />
+    <div class="about-editorial__life">
       <div>
         <p class="eyebrow">Media Society · IIIT Delhi</p>
-        <h3>Event lead &amp; coordinator</h3>
+        <h3>Coordinator</h3>
+        <p class="about-editorial__past">Previously event lead</p>
       </div>
-      <p>
-        Outside code, I help run Tasveer, IIIT Delhi’s media society. I coordinate campus events and
-        help keep our static archive site running, where photo essays live under THE ROLL and
-        photographers, editors, writers, and developers are credited under THE CREW.
-      </p>
-      <a
-        class="arrow-link"
-        href="https://leelanshkharbanda.github.io/tasveer/"
-        target="_blank"
-        rel="noreferrer noopener"
-      >
-        Visit Tasveer <span aria-hidden="true">↗</span>
-        <span class="sr-only"> (opens in a new tab)</span>
-      </a>
+      <div>
+        <p>
+          Outside code, I help run Tasveer, IIIT Delhi’s media society. I coordinate campus events
+          and help keep our static archive site running, where photo essays live under THE ROLL and
+          photographers, editors, writers, and developers are credited under THE CREW.
+        </p>
+        <a
+          class="arrow-link"
+          href="https://leelanshkharbanda.github.io/tasveer/"
+          target="_blank"
+          rel="noreferrer noopener"
+        >
+          Visit Tasveer <span aria-hidden="true">↗</span>
+          <span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section
+    class="about-editorial__stack toolkit-section page-shell"
+    aria-labelledby="toolkit-title"
+  >
+    <SectionHeading id="03" headingId="toolkit-title" title="Stack" />
+    <div class="about-editorial__reference">
+      {toolkit.map((group) => (
+        <div>
+          <h3>{group.label}</h3>
+          <ul>
+            {group.items.map((item) => (
+              <li>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .about-hero--editorial {
+    padding-block: clamp(2rem, 4.5vw, 4.25rem);
+    gap: clamp(1.5rem, 4vw, 4rem);
+  }
+
+  .about-hero--editorial .about-hero__intro {
+    margin-bottom: 0.7rem;
+  }
+
+  .about-hero__personal {
+    max-width: 42ch;
+    font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  .about-editorial,
+  .about-editorial__outside,
+  .about-editorial__stack {
+    padding-block: clamp(2.3rem, 5.2vw, 4.65rem);
+  }
+
+  .about-editorial__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(18rem, 0.88fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .about-editorial__beat {
+    border-inline-start: 2px solid var(--play-coral);
+    padding-inline-start: 0.85rem;
+    margin-bottom: 1.55rem;
+  }
+
+  .about-editorial__beat + .about-editorial__beat {
+    border-color: var(--play-lilac);
+  }
+
+  .about-editorial__beat .about-editorial__time {
+    font: 600 0.78rem/1.3 var(--mono);
+    color: var(--secondary);
+    margin: 0 0 0.45rem;
+  }
+
+  .about-editorial__beat p {
+    margin: 0;
+  }
+
+  .about-editorial__interests {
+    border-top: 1px solid var(--rule);
+    padding-top: 1rem;
+  }
+  .about-editorial__interests .datum-label {
+    margin: 0 0 0.5rem;
+    color: var(--secondary);
+  }
+  .about-editorial__interests ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem 1rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .about-editorial__interests li {
+    font-size: 1rem;
+    padding: 0;
+    margin: 0;
+  }
+  .about-editorial__notes {
+    background: color-mix(in srgb, var(--play-yellow) 12%, var(--paper));
+    border-top: 3px solid var(--ink);
+    padding: 1rem 1rem 0.35rem;
+  }
+
+  .about-editorial__notes h3 {
+    font: 650 1.35rem/1.15 var(--display);
+    margin: 0 0 0.65rem;
+  }
+  .about-editorial__note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    border-top: 1px solid var(--rule);
+    min-height: 44px;
+    padding: 0.85rem 0;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .about-editorial__note > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    min-width: 0;
+  }
+  .about-editorial__meta {
+    font: 500 0.67rem/1.3 var(--mono);
+    color: var(--secondary);
+  }
+  .about-editorial__note strong {
+    font: 650 1.22rem/1.15 var(--display);
+  }
+  .about-editorial__note div > span:last-child {
+    font-size: 0.93rem;
+    color: var(--secondary);
+  }
+  .about-editorial__arrow {
+    font: 600 1rem/1 var(--mono);
+  }
+  .about-editorial__note:focus-visible strong {
+    text-decoration: underline;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .about-editorial__note:hover strong {
+      text-decoration: underline;
+    }
+  }
+
+  .about-editorial__outside {
+    border-block: 1px solid var(--rule);
+  }
+
+  .about-editorial__life {
+    display: grid;
+    grid-template-columns: minmax(12rem, 0.7fr) minmax(0, 1.3fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    padding: clamp(1rem, 3vw, 2rem);
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--play-pink);
+    background: color-mix(in srgb, var(--play-pink) 12%, var(--paper));
+  }
+  .about-editorial__life h3 {
+    font: 650 1.6rem/1.2 var(--display);
+    margin: 0.3rem 0;
+  }
+  .about-editorial__life .about-editorial__past {
+    font-size: 0.95rem;
+    color: var(--secondary);
+    margin: 0;
+  }
+  .about-editorial__life > div:nth-child(2) p {
+    max-width: 68ch;
+    line-height: 1.6;
+    margin: 0 0 0.75rem;
+  }
+  .about-editorial__reference {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(1.1rem, 3vw, 2rem);
+  }
+  .about-editorial__reference > div {
+    border-top: 2px solid var(--ink);
+    padding-top: 0.75rem;
+  }
+  .about-editorial__reference h3 {
+    font: 650 1.14rem/1.25 var(--display);
+    margin: 0 0 0.6rem;
+  }
+  .about-editorial__reference ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .about-editorial__reference li {
+    border-bottom: 1px solid var(--rule);
+    padding: 0.35rem 0;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .about-editorial__grid,
+    .about-editorial__life {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .about-editorial__reference {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .about-hero--editorial {
+      padding-block: 1.65rem;
+      gap: 1.5rem;
+    }
+    .about-hero--editorial .about-hero__intro {
+      margin-bottom: 0.55rem;
+    }
+    .about-hero__personal {
+      margin: 0;
+    }
+    .about-editorial__grid {
+      gap: 1.4rem;
+    }
+    .about-editorial__interests ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .about-editorial__reference {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    }
+  }
+</style>
