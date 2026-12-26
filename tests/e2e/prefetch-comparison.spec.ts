@@ -36,10 +36,23 @@ test('compares the three fixed policies and keeps the source link still when ste
   await expect(comparison.getByText('Less waiting, more traffic')).toBeHidden();
   await page.keyboard.press('ArrowLeft');
   await expect(onDemand).toBeChecked();
+  await expect(onDemand).toBeFocused();
   await expect(comparison.getByText('Wait for the weight', { exact: true })).toBeVisible();
+  await expect(comparison.getByText('Moving more isn’t enough')).toBeHidden();
   const settled = await sourcePosition();
   expect(Math.abs(settled.x - original.x)).toBeLessThan(0.25);
   expect(Math.abs(settled.y - original.y)).toBeLessThan(0.25);
+});
+
+test('comparison has no scoped axe violations', async ({ page, browserName }) => {
+  test.skip(
+    browserName === 'firefox',
+    'Local Firefox renderer crashes on axe injection; native input is tested in all three engines.',
+  );
+  await page.goto(route);
+  const comparison = page.getByRole('region', { name: 'When does prefetching pay off?' });
+  await comparison.getByRole('radio', { name: 'ST-MoE reimplementation' }).check();
+  await expect(comparison.getByText('Moving more isn’t enough')).toBeVisible();
   const audit = await new AxeBuilder({ page }).include('#prefetch-comparison').analyze();
   expect(audit.violations).toEqual([]);
 });
@@ -60,6 +73,7 @@ test('touch selection and the full comparison work without JavaScript or motion'
     await expect(comparison.getByText('6.32 ms waiting', { exact: true })).toBeVisible();
     await expect(comparison.getByText('11.30 ms waiting', { exact: true })).toBeVisible();
     await expect(comparison.getByText('10.85 ms waiting', { exact: true })).toBeVisible();
+    await expect(comparison.getByRole('radio', { name: 'Our spec-hybrid prefetch' })).toBeChecked();
     await comparison.getByText('ST-MoE reimplementation', { exact: true }).tap();
     await expect(comparison.getByRole('radio', { name: 'ST-MoE reimplementation' })).toBeChecked();
     await expect(comparison.getByText('23.3% more data', { exact: false })).toBeVisible();

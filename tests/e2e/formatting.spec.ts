@@ -267,7 +267,8 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
       return heading.getBoundingClientRect().top < stage.getBoundingClientRect().top;
     }),
   );
-  expect(cardOrder).toEqual([true, true, true, true, true, true]);
+  expect(cardOrder).toHaveLength(9);
+  expect(cardOrder.every(Boolean)).toBe(true);
 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/missing-record/');

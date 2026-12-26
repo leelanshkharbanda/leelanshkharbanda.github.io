@@ -26,6 +26,8 @@ test('a filtered project returns to the same view, filters, and place in the ind
     'aria-pressed',
     'true',
   );
+  await expect(page.locator('.work-item:visible')).toHaveCount(5);
+  await expect(page.locator('.work-item__card:visible')).toHaveCount(0);
   await expect(row).toBeInViewport();
   await expect(row).toBeFocused();
 

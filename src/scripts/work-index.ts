@@ -225,18 +225,23 @@ registerRouteLifecycle((signal) => {
   const returnedItem = items.find(
     (item) => item.dataset.flipId === returnSlug && !item.classList.contains('is-hidden'),
   );
-  if (returnedItem) {
-    const returnedLink = returnedItem.querySelector<HTMLAnchorElement>(
-      initial.view === 'index' ? '.work-item__row' : '.work-item__card h3 a',
-    );
-    returnedLink?.focus({ preventScroll: true });
-    const itemTop = returnedItem.getBoundingClientRect().top + window.scrollY;
-    const stickyTop = Number.parseFloat(getComputedStyle(toolbar).top) || 0;
-    const offset = stickyTop + toolbar.getBoundingClientRect().height + 12;
-    window.scrollTo({ top: Math.max(0, itemTop - offset), behavior: 'instant' });
-  }
+  const restoreFrame = returnedItem
+    ? window.requestAnimationFrame(() => {
+        // Measure after the swapped Work stylesheet and the selected view have laid out.
+        if (signal.aborted || !returnedItem.isConnected) return;
+        const returnedLink = returnedItem.querySelector<HTMLAnchorElement>(
+          initial.view === 'index' ? '.work-item__row' : '.work-item__card h3 a',
+        );
+        const itemTop = returnedItem.getBoundingClientRect().top + window.scrollY;
+        const stickyTop = Number.parseFloat(getComputedStyle(toolbar).top) || 0;
+        const offset = stickyTop + toolbar.getBoundingClientRect().height + 12;
+        window.scrollTo({ top: Math.max(0, itemTop - offset), behavior: 'instant' });
+        returnedLink?.focus({ preventScroll: true });
+      })
+    : null;
 
   return () => {
+    if (restoreFrame !== null) window.cancelAnimationFrame(restoreFrame);
     activeFlip?.kill();
     grid.style.minHeight = '';
     stopFilterClip?.();
