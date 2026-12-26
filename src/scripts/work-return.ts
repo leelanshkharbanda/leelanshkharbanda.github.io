@@ -86,8 +86,8 @@ export function initWorkReturn(): void {
       resumeOrigin &&
       (resumeOrigin === 'hpc-boost' || resumeProjects.some((project) => project === resumeOrigin))
     ) {
-      // After a related detour, return to the actual originating résumé row, not the new case.
-      updateBack(`/resume/#resume-project-${resumeOrigin}`, 'Back to résumé', 'Résumé');
+      // A query restores the original row without a competing native fragment scroll.
+      updateBack(`/resume/?at=${resumeOrigin}`, 'Back to résumé', 'Résumé');
       carryRelated(new URLSearchParams({ from: 'resume', at: resumeOrigin }));
       return;
     }

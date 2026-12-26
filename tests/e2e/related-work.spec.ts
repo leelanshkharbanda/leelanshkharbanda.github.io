@@ -47,7 +47,7 @@ test('related detour preserves the actual résumé parent row even when the deto
   await page.goto('/work/speaker-verification/?from=resume');
   await expect(page.getByRole('link', { name: 'Back to résumé' })).toHaveAttribute(
     'href',
-    '/resume/#resume-project-speaker-verification',
+    '/resume/?at=speaker-verification',
   );
   const related = page.locator('[data-related-project]');
   await expect(related).toHaveAttribute(
@@ -57,7 +57,7 @@ test('related detour preserves the actual résumé parent row even when the deto
   await related.click();
   await expect(page).toHaveURL(/\/work\/modulation-studio\/\?from=resume&at=speaker-verification$/);
   const back = page.getByRole('link', { name: 'Back to résumé' });
-  await expect(back).toHaveAttribute('href', '/resume/#resume-project-speaker-verification');
+  await expect(back).toHaveAttribute('href', '/resume/?at=speaker-verification');
   await back.click();
   await expect(page).toHaveURL(/\/resume\/#resume-project-speaker-verification$/);
   await expect(page.locator('#resume-project-speaker-verification')).toBeInViewport();

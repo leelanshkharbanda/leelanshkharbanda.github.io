@@ -100,6 +100,7 @@ test('Home selected work routes to three actual lab comparisons before the proje
 
 test('canonical project datums agree across Home, Work Index, and Cards', async ({ page }) => {
   await page.goto('/');
+  await expect(page.locator('.home-ledger__cell--all')).toHaveAccessibleName('12 All Projects');
   const homepageSlugs = ['hpc-boost', 'moe-memory-wall', 'chronos-dsp'] as const;
   for (const slug of homepageSlugs) {
     await expect(
@@ -262,9 +263,9 @@ test('résumé case return restores the precise project row and focus', async ({
   await link.click();
   await expect(page).toHaveURL(/\/work\/moe-memory-wall\/\?from=resume$/);
   const back = page.getByRole('link', { name: 'Back to résumé' });
-  await expect(back).toHaveAttribute('href', '/resume/#resume-project-' + slug);
+  await expect(back).toHaveAttribute('href', '/resume/?at=' + slug);
   await back.click();
-  await expect(page).toHaveURL(/\/resume\/#resume-project-moe-memory-wall$/);
+  await expect(page).toHaveURL(/\/resume\/\?at=moe-memory-wall$/);
   await expect(link).toBeFocused();
   await inUnobscuredViewport(link);
   await expect
@@ -305,7 +306,7 @@ test('résumé compact inline proof reveals its limit, closes to its trigger, an
   await expect(page).toHaveURL(/\/work\/moe-memory-wall\/\?from=resume#prefetch-comparison$/);
   await inUnobscuredViewport(page.locator('#prefetch-comparison-title'));
   await page.getByRole('link', { name: 'Back to résumé' }).click();
-  await expect(page).toHaveURL(/\/resume\/#resume-project-moe-memory-wall$/);
+  await expect(page).toHaveURL(/\/resume\/\?at=moe-memory-wall$/);
   await expect
     .poll(() => row.evaluate((element) => element.contains(document.activeElement)))
     .toBe(true);
