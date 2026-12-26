@@ -15,11 +15,15 @@ export default defineConfig({
   integrations: [react(), sitemap()],
   vite: {
     build: {
-      cssCodeSplit: false,
+      // Keep route-specific styles off unrelated pages. The budget checks each built route.
+      cssCodeSplit: true,
       sourcemap: false,
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (id.endsWith('/src/scripts/diagram-inspector.ts')) {
+              return 'diagram-inspector';
+            }
             if (id.includes('astro/dist/transitions')) {
               return 'astro-router';
             }

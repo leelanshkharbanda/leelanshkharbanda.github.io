@@ -17,10 +17,10 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   await expect(page).toHaveURL(/\?category=dsp$/);
 
   const visibleItems = page.locator('.work-item:not(.is-hidden)');
-  await expect(visibleItems).toHaveCount(2);
+  await expect(visibleItems).toHaveCount(3);
 
   await page.locator('[data-work-filter="all"]').click();
-  await expect(visibleItems).toHaveCount(9);
+  await expect(visibleItems).toHaveCount(12);
 
   const indexBtn = page.locator('[data-view-btn="index"]');
   await indexBtn.click();
@@ -35,7 +35,7 @@ test('work toolbar slash shortcut focuses category controls and honors initial q
 }) => {
   await page.goto('/work/?category=vlsi');
   await expect(page.locator('[data-work-filter="vlsi"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.work-item:not(.is-hidden)')).toHaveCount(3);
+  await expect(page.locator('.work-item:not(.is-hidden)')).toHaveCount(5);
 
   await page.keyboard.press('Slash');
   await expect(page.locator('#cmd-console')).toBeVisible();

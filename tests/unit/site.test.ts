@@ -15,7 +15,7 @@ describe('public site facts', () => {
   it('keeps themes specific to the verified domains', () => {
     expect(site.themes).toEqual([
       'Computer architecture',
-      'Hardware telemetry',
+      'Digital VLSI & RTL',
       'Local-first software',
       'Signal processing',
     ]);

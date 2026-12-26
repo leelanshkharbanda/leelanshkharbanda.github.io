@@ -3,6 +3,7 @@ import { Flip } from 'gsap/Flip';
 import { attachClipPill } from './header-nav';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
+import { getWorkStateQuery, readWorkState, writeWorkState } from './work-return';
 
 gsap.registerPlugin(Flip);
 
@@ -19,6 +20,12 @@ registerRouteLifecycle((signal) => {
   const featuredList = grid.querySelector<HTMLElement>('[data-featured-list]');
   const archiveList = grid.querySelector<HTMLElement>('[data-archive-list]');
   const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const caseLinks = items.flatMap((item) => {
+    const path = `/work/${item.dataset.flipId}/`;
+    return [...item.querySelectorAll<HTMLAnchorElement>('a')].flatMap((link) =>
+      link.getAttribute('href') === path ? [{ link, path }] : [],
+    );
+  });
 
   const filterWrap = toolbar.querySelector<HTMLElement>('[data-filter-wrap]');
   const filterOverlay = toolbar.querySelector<HTMLElement>('[data-filter-overlay]');
@@ -39,6 +46,15 @@ registerRouteLifecycle((signal) => {
         if (isIndex) el.setAttribute('tabindex', '-1');
         else el.removeAttribute('tabindex');
       }
+    }
+  };
+
+  const persistURLState = () => {
+    const url = new URL(window.location.href);
+    writeWorkState(url.searchParams, { category: activeCategory, view: activeView });
+    url.searchParams.delete('at');
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url);
     }
   };
 
@@ -76,6 +92,11 @@ registerRouteLifecycle((signal) => {
     }
 
     syncRowTabindex();
+
+    const query = getWorkStateQuery({ category: nextCategory, view: nextView });
+    for (const { link, path } of caseLinks) {
+      link.href = query ? `${path}?${query}` : path;
+    }
 
     if (status) {
       const visibleCount = featuredVisible + archiveVisible;
@@ -150,10 +171,7 @@ registerRouteLifecycle((signal) => {
       () => {
         const nextCat = (btn.dataset.workFilter ?? 'all') as WorkCategory;
         transitionTo(nextCat, activeView);
-        const url = new URL(window.location.href);
-        if (nextCat === 'all') url.searchParams.delete('category');
-        else url.searchParams.set('category', nextCat);
-        window.history.replaceState(window.history.state, '', url);
+        persistURLState();
       },
       { signal },
     );
@@ -165,6 +183,7 @@ registerRouteLifecycle((signal) => {
       () => {
         const nextView = (btn.dataset.viewBtn ?? 'cards') as 'cards' | 'index';
         transitionTo(activeCategory, nextView);
+        persistURLState();
       },
       { signal },
     );
@@ -175,6 +194,7 @@ registerRouteLifecycle((signal) => {
     (event) => {
       const cat = (event as CustomEvent<{ category?: WorkCategory }>).detail?.category ?? 'all';
       transitionTo(cat, activeView);
+      persistURLState();
     },
     { signal },
   );
@@ -197,10 +217,24 @@ registerRouteLifecycle((signal) => {
     { signal },
   );
 
-  const param = new URLSearchParams(window.location.search).get('category');
-  const initialCategory: WorkCategory =
-    param === 'vlsi' || param === 'dsp' || param === 'systems' ? param : 'all';
-  applyDOMState(initialCategory, 'cards');
+  const params = new URLSearchParams(window.location.search);
+  const initial = readWorkState(params);
+  applyDOMState(initial.category, initial.view);
+
+  const returnSlug = params.get('at');
+  const returnedItem = items.find(
+    (item) => item.dataset.flipId === returnSlug && !item.classList.contains('is-hidden'),
+  );
+  if (returnedItem) {
+    const returnedLink = returnedItem.querySelector<HTMLAnchorElement>(
+      initial.view === 'index' ? '.work-item__row' : '.work-item__card h3 a',
+    );
+    returnedLink?.focus({ preventScroll: true });
+    const itemTop = returnedItem.getBoundingClientRect().top + window.scrollY;
+    const stickyTop = Number.parseFloat(getComputedStyle(toolbar).top) || 0;
+    const offset = stickyTop + toolbar.getBoundingClientRect().height + 12;
+    window.scrollTo({ top: Math.max(0, itemTop - offset), behavior: 'instant' });
+  }
 
   return () => {
     activeFlip?.kill();

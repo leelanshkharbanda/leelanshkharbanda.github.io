@@ -1,4 +1,5 @@
 ---
+import '../styles/about-route.css';
 import { getEntry } from 'astro:content';
 import ChipSnapshot from '../components/ChipSnapshot.astro';
 import SectionHeading from '../components/SectionHeading.astro';
@@ -12,7 +13,7 @@ const entries = await Promise.all(homepageProjects.map((slug) => getEntry('proje
 const threads = requireProjectEntries(homepageProjects, entries);
 const threadNotes: Record<string, string> = {
   'hpc-boost': 'CPU counters & malware checks',
-  'life-os': 'Tauri + SQLite + ONNX',
+  'moe-memory-wall': 'When expert prefetch helps an HBM cache',
   'chronos-dsp': 'Elixir + Rust channel sim',
 };
 const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delhi.';
@@ -24,8 +25,8 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
       <p class="play-kicker">{site.education}</p>
       <h1 id="page-title">About me.</h1>
       <p class="about-hero__intro">
-        ECE undergrad at IIIT Delhi. Lately I spend most of my time around CPU counters, memory
-        simulators, and desktop apps.
+        ECE undergrad at IIIT Delhi. I design digital cells, simulate memory systems, and build
+        software around what the hardware can do.
       </p>
     </div>
     <ChipSnapshot />
@@ -41,13 +42,16 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
           days I’m much more curious about hardware, looking at CPU performance counters, memory
           budgets, and how instructions actually run.
         </p>
-        <p>Across the repos here you’ll mostly find Python, C++, Rust, TypeScript, and Elixir.</p>
+        <p>
+          Recent coursework took me from transistor layouts in Virtuoso to Verilog controllers and
+          speaker verification in PyTorch.
+        </p>
       </div>
       <aside class="about-principles" aria-label="Current interests">
         <p class="datum-label">INTO RIGHT NOW</p>
         <ol>
           <li>CPU counters &amp; performance</li>
-          <li>Memory &amp; ISA simulators</li>
+          <li>Digital logic &amp; memory simulators</li>
           <li>Rust &amp; local desktop apps</li>
           <li>Photo essays and events at Tasveer</li>
         </ol>

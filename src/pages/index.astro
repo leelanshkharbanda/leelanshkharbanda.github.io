@@ -1,5 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
+import BenchNotes from '../components/BenchNotes.astro';
 import ChipCompanion from '../components/ChipCompanion.astro';
 import KladdeSlip from '../components/KladdeSlip.astro';
 import ProjectCard from '../components/ProjectCard.astro';
@@ -16,7 +17,7 @@ const entries = await Promise.all(homepageProjects.map((slug) => getEntry('proje
 const projects = requireProjectEntries(homepageProjects, entries);
 const totalCount = String(featuredProjects.length + archiveProjects.length).padStart(2, '0');
 const description =
-  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Computer architecture, hardware counters, and desktop apps.';
+  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Digital circuits, computer architecture, and software, with interactive project notes.';
 ---
 
 <BaseLayout title={site.name} description={description} viewTransitions>
@@ -57,8 +58,10 @@ const description =
         </span>
       </h1>
       <p class="hero-intro">
-        Lately I’ve been digging into what slows a CPU down. I also build desktop apps and help run
-        Tasveer, our campus media society.
+        I study what happens between code and silicon, from the{' '}
+        <a href="/work/cmos-standard-cells/#course-evidence">delay of a logic gate</a> to the time a
+        GPU spends waiting for memory. I also build software and help run Tasveer, our campus media
+        society.
       </p>
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
@@ -130,17 +133,17 @@ const description =
       const shortTitle = project.data.title.split(':')[0];
       const pipColors: Record<string, string> = {
         'hpc-boost': 'var(--play-coral)',
-        'life-os': 'var(--play-green)',
+        'moe-memory-wall': 'var(--play-lilac)',
         'chronos-dsp': 'var(--play-blue)',
       };
       const slipHooks: Record<string, string> = {
         'hpc-boost': 'Can 4 CPU counters flag malware?',
-        'life-os': 'Local SQLite, ONNX & a bandit.',
+        'moe-memory-wall': 'When does prefetching beat a cache miss?',
         'chronos-dsp': 'Room geometry to QPSK IQ & BER.',
       };
       const slipTilts: Record<string, string> = {
         'hpc-boost': '-1.6deg',
-        'life-os': '1.2deg',
+        'moe-memory-wall': '1.2deg',
         'chronos-dsp': '-1.1deg',
       };
       return (
@@ -185,6 +188,7 @@ const description =
         />
       ))}
     </div>
+    <BenchNotes />
     <KladdeSlip />
     <div class="section-actions">
       <a class="arrow-link" href="/work/">

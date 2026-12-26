@@ -1,6 +1,6 @@
 # Leelansh Kharbanda — Portfolio
 
-Personal project showcase for signal processing, computer architecture, hardware telemetry, and local-first software. The live site uses the dithering-led **Project Playground** direction: ordered-dither texture, original project diagrams, and a cursor-local evidence lens.
+Personal project showcase spanning digital circuits, computer architecture, signal processing, and local-first software. The live site uses the dithering-led **Project Playground** direction: ordered-dither texture, original project diagrams, and a cursor-local evidence lens.
 
 **Live:** https://leelanshkharbanda.github.io/
 
@@ -50,7 +50,18 @@ npm run test:e2e
 - `src/styles/` — global, Playground, and dithering styles
 - `public/` — fonts, favicon, and social artwork
 
-Project drafts default to hidden. Keep simulation, measurement, team credit, and source links explicit when editing content.
+Project drafts default to hidden. Public project claims link to evidence; private coursework may instead include an explicit source note and original aggregate illustrations. Do not upload course submissions, solutions, netlists, notebooks, or recordings.
+
+The semester fieldnotes connect the homepage to the CMOS, FSM, and speaker-verification case studies. On MoE Memory Wall, the policy comparison holds the workload and cache budget constant; the displayed numbers come from the linked simulation results, not a physical GPU benchmark.
+
+The downloadable one-page résumé is generated from the same public HTML as `/resume/`. After changing the résumé, run `npm run build` and `npm run preview`, then in another terminal run:
+
+```bash
+node scripts/generate-resume-pdf.mjs http://localhost:4321/
+npm run build
+```
+
+Pass the actual preview port if different. The résumé tests check the generated PDF against the article and its links.
 
 ## Deployment
 

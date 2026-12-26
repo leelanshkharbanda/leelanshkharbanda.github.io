@@ -9,11 +9,11 @@ import {
 const allSlugs = [...homepageProjects, ...featuredProjects, ...archiveProjects, ...resumeProjects];
 
 describe('project curation', () => {
-  it('keeps the approved 3 / 6 / 3 structure with a 5-item résumé selection', () => {
+  it('keeps the 3 homepage stories, 9 featured works, 3 archive items, and 4 linked résumé projects', () => {
     expect(homepageProjects).toHaveLength(3);
-    expect(featuredProjects).toHaveLength(6);
+    expect(featuredProjects).toHaveLength(9);
     expect(archiveProjects).toHaveLength(3);
-    expect(resumeProjects).toHaveLength(5);
+    expect(resumeProjects).toHaveLength(4);
   });
 
   it('keeps homepage projects inside the featured set without other duplicates', () => {
@@ -28,7 +28,12 @@ describe('project curation', () => {
     for (const slug of resumeProjects) {
       expect(featuredProjects).toContain(slug);
     }
-    expect(resumeProjects).toContain('kladde');
+    expect(resumeProjects).toEqual([
+      'moe-memory-wall',
+      'cmos-standard-cells',
+      'fsm-encoding',
+      'speaker-verification',
+    ]);
     expect(resumeProjects).not.toContain('modulation-studio');
   });
 
@@ -39,7 +44,7 @@ describe('project curation', () => {
   });
 
   it('orders homepage and featured projects hardware-first with Kladde third', () => {
-    expect(homepageProjects).toEqual(['hpc-boost', 'life-os', 'chronos-dsp']);
+    expect(homepageProjects).toEqual(['hpc-boost', 'moe-memory-wall', 'chronos-dsp']);
     expect(featuredProjects.slice(0, 3)).toEqual(['hpc-boost', 'moe-memory-wall', 'kladde']);
     expect(archiveProjects[0]).toBe('riscv-simulator');
   });

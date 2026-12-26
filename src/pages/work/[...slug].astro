@@ -1,6 +1,9 @@
 ---
+import '../../styles/case-route.css';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
+import PrefetchComparison from '../../components/PrefetchComparison.astro';
+import CourseEvidence from '../../components/CourseEvidence.astro';
 import KladdeVisual from '../../components/KladdeVisual.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import TraceInspector from '../../components/react/TraceInspector.tsx';
@@ -40,6 +43,10 @@ const projectDatum = `P-${String(Math.max(0, currentIndex) + 1).padStart(2, '0')
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
 const tocLinks = [
+  ...(data.evidenceNote ? [{ slug: 'course-evidence', text: 'Lab results' }] : []),
+  ...(project.id === 'moe-memory-wall'
+    ? [{ slug: 'prefetch-comparison', text: 'Compare policies' }]
+    : []),
   ...(project.id === 'chronos-dsp' ? [{ slug: 'trace-title', text: 'Signal path' }] : []),
   ...(data.results.length > 0 ? [{ slug: 'ledger-title', text: 'Results & links' }] : []),
   ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
@@ -49,7 +56,7 @@ const tocLinks = [
 <BaseLayout title={pageTitle} description={description} viewTransitions>
   <article class={`case-study case-study--${data.depth}`}>
     <header class="case-hero page-shell">
-      <a class="back-link" href="/work/">
+      <a class="back-link" data-work-return href="/work/">
         <span class="back-link__arrow" aria-hidden="true">
           ←
         </span>{' '}
@@ -75,6 +82,21 @@ const tocLinks = [
       </dl>
 
       <div class="case-links">
+        {data.evidenceNote && (
+          <a class="button button--secondary" href="#course-evidence">
+            See the lab results ↓
+          </a>
+        )}
+        {data.results.length > 0 && (
+          <a class="button button--secondary" href="#ledger-title">
+            Jump to results ↓
+          </a>
+        )}
+        {project.id === 'moe-memory-wall' && (
+          <a class="button button--secondary" href="#prefetch-comparison">
+            Compare policies ↓
+          </a>
+        )}
         {data.links.map((link) => (
           <a
             class="button button--secondary"
@@ -104,6 +126,8 @@ const tocLinks = [
         />
       )}
 
+      {project.id === 'moe-memory-wall' && <PrefetchComparison />}
+      {data.evidenceNote && <CourseEvidence slug={project.id} />}
       {project.id === 'chronos-dsp' && (
         <section class="trace-section case-breakout" aria-labelledby="trace-title">
           <div class="trace-section__heading">
@@ -176,6 +200,16 @@ const tocLinks = [
                     <th scope="row">
                       <span class="evidence-id">{evidenceIds[index]}</span>
                       {result.claim}
+                      <small class="evidence-kind">
+                        {
+                          {
+                            artifact: 'Artifact',
+                            simulation: 'Simulation',
+                            measured: 'Measured',
+                            mixed: 'Mixed evidence',
+                          }[result.evidenceClass]
+                        }
+                      </small>
                     </th>
                     <td data-label="Result">{result.value}</td>
                     <td data-label="Notes">{result.method}</td>
@@ -207,6 +241,11 @@ const tocLinks = [
         )}
         <div class="prose">
           <Content />
+          {data.evidenceNote && (
+            <p class="course-provenance">
+              <strong>Source note.</strong> {data.evidenceNote}
+            </p>
+          )}
         </div>
       </div>
     </div>
@@ -224,3 +263,21 @@ const tocLinks = [
     )}
   </article>
 </BaseLayout>
+
+<style>
+  .evidence-kind {
+    display: block;
+    color: var(--secondary);
+    font: 500 0.74rem/1.4 var(--mono);
+    margin-top: 0.3rem;
+  }
+  .course-provenance {
+    border-inline-start: 2px solid var(--rule);
+    padding-inline-start: 0.85rem;
+    color: var(--secondary);
+  }
+</style>
+<script>
+  import { initWorkReturn } from '../../scripts/work-return';
+  initWorkReturn();
+</script>

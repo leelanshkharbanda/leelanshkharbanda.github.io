@@ -1,4 +1,5 @@
 ---
+import '../../styles/work-route.css';
 import { getEntry } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
 import ProjectSticker from '../../components/ProjectSticker.astro';
@@ -177,7 +178,13 @@ const description =
           const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
           return (
             <div
-              class="work-item"
+              id={`entry-${project.id}`}
+              class:list={[
+                'work-item',
+                {
+                  'work-item--compact': project.data.diagram === 'none' && project.id !== 'kladde',
+                },
+              ]}
               data-work-item
               data-flip-id={project.id}
               data-category={meta.category}
@@ -224,6 +231,7 @@ const description =
           const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
           return (
             <div
+              id={`entry-${project.id}`}
               class="work-item"
               data-work-item
               data-flip-id={project.id}
@@ -264,7 +272,7 @@ const description =
       id="03"
       headingId="work-contact-title"
       title="GitHub"
-      intro="Everything is on GitHub."
+      intro="Public source and demos are linked from their case studies. Some coursework is shared as write-ups here instead."
     />
     <a
       class="button button--primary"
@@ -281,3 +289,15 @@ const description =
     import '../../scripts/project-deck';
   </script>
 </BaseLayout>
+
+<style>
+  .work-item--compact :global(.project-card) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .work-item--compact :global(.project-card h3) {
+    max-width: 28ch;
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+  }
+</style>

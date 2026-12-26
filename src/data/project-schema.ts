@@ -13,15 +13,14 @@ export const projectSchema = z
     teamSize: z.number().int().positive().optional(),
     creditLabel: z.string().min(3).optional(),
     stack: z.array(z.string().min(1)).min(2),
-    links: z
-      .array(
-        z.object({
-          label: z.string().min(2),
-          url: z.url(),
-          kind: linkKind,
-        }),
-      )
-      .min(1),
+    evidenceNote: z.string().min(20).optional(),
+    links: z.array(
+      z.object({
+        label: z.string().min(2),
+        url: z.url(),
+        kind: linkKind,
+      }),
+    ),
     results: z
       .array(
         z.object({
@@ -48,7 +47,9 @@ export const projectSchema = z
     draft: z.boolean().default(true),
   })
   .superRefine((project, context) => {
-    if (!project.links.some((link) => link.kind === 'source')) {
+    const privateCoursework =
+      project.status === 'coursework' && project.links.length === 0 && !!project.evidenceNote;
+    if (!privateCoursework && !project.links.some((link) => link.kind === 'source')) {
       context.addIssue({
         code: 'custom',
         message: 'Every project needs a primary source link.',

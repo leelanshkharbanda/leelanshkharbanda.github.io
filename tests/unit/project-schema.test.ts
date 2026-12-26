@@ -31,4 +31,16 @@ describe('project schema publishing defaults', () => {
     });
     expect(result.success).toBe(false);
   });
+  it('permits private coursework evidence only with an explicit source note', () => {
+    const privateNote = {
+      ...fixture,
+      links: [],
+      evidenceNote: 'Original private coursework reports; summaries only.',
+    };
+    expect(projectSchema.safeParse(privateNote).success).toBe(false);
+    expect(projectSchema.safeParse({ ...privateNote, status: 'coursework' }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...fixture, status: 'coursework', links: [] }).success).toBe(
+      false,
+    );
+  });
 });

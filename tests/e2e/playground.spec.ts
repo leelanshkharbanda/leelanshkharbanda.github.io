@@ -13,7 +13,7 @@ test('playground opens with a personal intro, chip companion, and four-cell ledg
 
 test('project cards auto-level on hover/focus and keep spec strips contained', async ({ page }) => {
   await page.goto('/');
-  const card = page.locator('#project-life-os');
+  const card = page.locator('#project-moe-memory-wall');
   const angle = () =>
     card.evaluate((element) => {
       const val = getComputedStyle(element).transform;
