@@ -240,7 +240,7 @@
 
   .work-grid[data-view='index'] .work-index-header {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 120px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 148px;
     gap: 1rem;
     padding: 0.7rem 1rem;
     border-bottom: 1.5px solid var(--ink);
@@ -253,7 +253,7 @@
 
   .work-grid[data-view='index'] .work-item__row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 120px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 148px;
     align-items: center;
     gap: 1rem;
     min-height: 3.35rem;
@@ -283,7 +283,7 @@
   .work-index__id,
   .work-index__stack,
   .work-index__metric,
-  .work-index__link {
+  .work-index__credit {
     font-family: var(--mono);
     font-size: 0.72rem;
   }
@@ -304,7 +304,7 @@
     color: var(--secondary);
   }
 
-  .work-index__link {
+  .work-index__credit {
     text-align: right;
     font-weight: 650;
   }
@@ -422,7 +422,13 @@
       grid-column: 2;
     }
 
-    .work-index__link {
+    /* The purpose, metric and ownership fit the compact index. The full
+       technology stack remains available in Cards and the case itself. */
+    .work-index__technologies {
+      display: none;
+    }
+
+    .work-index__credit {
       grid-column: 2;
       text-align: left;
     }

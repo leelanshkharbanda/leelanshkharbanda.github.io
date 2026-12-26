@@ -1,0 +1,36 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getProjectDatum } from '../data/curation';
+import { projectTechMeta } from '../data/project-meta';
+import { roleLabels } from '../data/site';
+import ProjectSticker from './ProjectSticker.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+
+const { project } = Astro.props;
+const { data } = project;
+const meta = projectTechMeta[project.id]!;
+const datum = getProjectDatum(project.id);
+const shortTitle = data.title.split(':')[0] ?? data.title;
+// Course write-ups deliberately distinguish individual coursework from solo
+// software. Details after the separator and team sizes remain in the case.
+const credit = data.creditLabel?.split(' · ')[0] ?? roleLabels[data.role];
+---
+
+<a class="work-item__row" href={`/work/${project.id}/`}>
+  <span class="work-index__id">{datum}</span>
+  <span class="work-index__title work-index__title-wrap">
+    <ProjectSticker projectId={project.id} size="mini" />
+    <span>{shortTitle}</span>
+  </span>
+  <span class="work-index__stack">
+    <span class="work-index__descriptor">{meta.indexDescriptor}</span>
+    <span class="work-index__technologies"> · {meta.stackCell}</span>
+  </span>
+  <span class="work-index__metric">{meta.metric}</span>
+  <span class="work-index__credit">
+    {credit} <span aria-hidden="true">→</span>
+  </span>
+</a>

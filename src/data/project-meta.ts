@@ -15,11 +15,14 @@ export interface ProjectTechMeta {
   target: string;
   metric: string;
   stackCell: string;
+  /** Plain-language purpose for scanning the project index. */
+  indexDescriptor: string;
   heroSpecs: readonly { label: string; value: string }[];
 }
 
 export const projectTechMeta: Record<string, ProjectTechMeta> = {
   'cmos-standard-cells': {
+    indexDescriptor: 'Cell design and layout',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: `${cmosEvidence.processNm} nm CMOS`,
@@ -31,6 +34,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'fsm-encoding': {
+    indexDescriptor: 'RTL state encoding',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'Five-state Mealy controller',
@@ -42,6 +46,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'speaker-verification': {
+    indexDescriptor: 'Speaker checks in noise',
     category: 'dsp',
     categoryLabel: 'DSP / ML',
     target: 'Speaker-disjoint evaluation',
@@ -53,6 +58,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   kladde: {
+    indexDescriptor: 'Offline encrypted journal',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Android 17 · API 37',
@@ -67,6 +73,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'chronos-dsp': {
+    indexDescriptor: 'Wireless channel simulator',
     category: 'dsp',
     categoryLabel: 'DSP / RF',
     target: 'Elixir + Rust NIF',
@@ -81,6 +88,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'life-os': {
+    indexDescriptor: 'Personal information retrieval',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Tauri 2 Desktop',
@@ -95,6 +103,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'modulation-studio': {
+    indexDescriptor: 'Browser modulation lab',
     category: 'dsp',
     categoryLabel: 'DSP / RF',
     target: 'Browser Canvas 2D',
@@ -109,6 +118,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'hpc-boost': {
+    indexDescriptor: 'CPU-counter malware detection',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'x86-64 KVM PMU',
@@ -123,6 +133,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'moe-memory-wall': {
+    indexDescriptor: 'GPU expert prefetch',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'H100 80 GB Sim',
@@ -137,6 +148,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'riscv-simulator': {
+    indexDescriptor: 'CPU instruction simulator',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'RV32I Subset',
@@ -151,6 +163,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'university-erp': {
+    indexDescriptor: 'Campus admin system',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Java 17 + MySQL 8',
@@ -165,6 +178,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   tasveer: {
+    indexDescriptor: 'Media society archive',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Static · Pages',

@@ -2,6 +2,7 @@
 import '../../styles/work-route.css';
 import { getEntry } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
+import ProjectIndexRow from '../../components/ProjectIndexRow.astro';
 import ProjectSticker from '../../components/ProjectSticker.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -110,9 +111,9 @@ const description =
       <div class="work-index-header" aria-hidden="true">
         <span>ID</span>
         <span>PROJECT</span>
-        <span>DOMAIN / STACK</span>
+        <span>WHAT IT DOES / STACK</span>
         <span>KEY METRIC</span>
-        <span>ROUTE</span>
+        <span>CREDIT</span>
       </div>
 
       <div class="work-section-heading" data-work-section-heading="featured">
@@ -122,8 +123,6 @@ const description =
       <div class="project-list" data-featured-list>
         {featured.map((project, index) => {
           const meta = projectTechMeta[project.id]!;
-          const datum = getProjectDatum(project.id);
-          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
           return (
             <div
               id={`entry-${project.id}`}
@@ -145,20 +144,7 @@ const description =
                   showVisual={true}
                 />
               </div>
-              <a class="work-item__row" href={`/work/${project.id}/`}>
-                <span class="work-index__id">{datum}</span>
-                <span class="work-index__title work-index__title-wrap">
-                  <ProjectSticker projectId={project.id} size="mini" />
-                  <span>{shortTitle}</span>
-                </span>
-                <span class="work-index__stack">
-                  {meta.categoryLabel} · {meta.stackCell}
-                </span>
-                <span class="work-index__metric">{meta.metric}</span>
-                <span class="work-index__link">
-                  Case Study <span aria-hidden="true">→</span>
-                </span>
-              </a>
+              <ProjectIndexRow project={project} />
             </div>
           );
         })}
@@ -175,8 +161,6 @@ const description =
         {archive.map((project, index) => {
           const globalIndex = index + featured.length;
           const meta = projectTechMeta[project.id]!;
-          const datum = getProjectDatum(project.id);
-          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
           return (
             <div
               id={`entry-${project.id}`}
@@ -193,20 +177,7 @@ const description =
                   showVisual={false}
                 />
               </div>
-              <a class="work-item__row" href={`/work/${project.id}/`}>
-                <span class="work-index__id">{datum}</span>
-                <span class="work-index__title work-index__title-wrap">
-                  <ProjectSticker projectId={project.id} size="mini" />
-                  <span>{shortTitle}</span>
-                </span>
-                <span class="work-index__stack">
-                  {meta.categoryLabel} · {meta.stackCell}
-                </span>
-                <span class="work-index__metric">{meta.metric}</span>
-                <span class="work-index__link">
-                  Case Study <span aria-hidden="true">→</span>
-                </span>
-              </a>
+              <ProjectIndexRow project={project} />
             </div>
           );
         })}
