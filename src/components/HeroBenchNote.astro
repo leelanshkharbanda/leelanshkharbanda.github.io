@@ -1,9 +1,10 @@
 ---
 // One summary of the extracted inverter timing in the 65 nm standard-cell case.
 // The case evidence supplies the simulation condition, paired scales and limits.
-const before = 43.7;
-const after = 45.2;
-const axisMax = 60;
+import { cmosEvidence, delayDisplay } from '../data/course-evidence';
+const before = delayDisplay(cmosEvidence.inverter.beforePs);
+const after = delayDisplay(cmosEvidence.inverter.afterPs);
+const axisMax = cmosEvidence.inverter.targetPs;
 const bar = (value: number) => (value / axisMax) * 120;
 ---
 
@@ -15,7 +16,7 @@ const bar = (value: number) => (value / axisMax) * 120;
   <div class="hero-bench-note__subject">
     <p class="hero-bench-note__hint">One thing I checked</p>
     <strong>What changes after layout?</strong>
-    <span>Inverter delay · 65 nm simulation</span>
+    <span>Inverter delay · {cmosEvidence.processNm} nm simulation</span>
   </div>
   <div class="hero-bench-note__result">
     <span>

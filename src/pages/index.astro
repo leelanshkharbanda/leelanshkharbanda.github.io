@@ -65,7 +65,11 @@ const description =
       </h1>
       <p class="hero-intro">
         Lately I’ve been laying out logic gates and simulating GPU memory stalls. I also build
-        software and help run Tasveer, our campus media society.
+        software like this{' '}
+        <a class="sketch-discovery" href="#channel-sketch">
+          channel sketch
+        </a>
+        and help run Tasveer, our campus media society.
       </p>
       <HeroBenchNote />
       <div class="hero-actions">
@@ -210,18 +214,24 @@ const description =
         <p class="sketch-band__eyebrow">From Chronos-DSP</p>
         <h2 id="sketch-band-title">Channel sketchpad</h2>
         <p>
-          A small browser toy from my wireless channel simulator. Drag TX and RX around, try a
-          preset, or send a pulse along both paths.
+          A small two-path sketch inspired by my wireless channel simulator, not simulator data or a
+          physical radio measurement.
         </p>
         <a class="arrow-link" href="/work/chronos-dsp/">
           Read about Chronos-DSP <span aria-hidden="true">→</span>
         </a>
       </div>
       <div class="sketch-band__toy">
-        <div class="hero-toy-wrap">
+        <div class="hero-toy-wrap" id="channel-sketch" tabindex="-1">
           <p class="toy-sticker">channel sketch</p>
           <SignalToy />
         </div>
+        <p class="sketch-band__next">
+          Curious about other systems?{' '}
+          <a href="/work/riscv-simulator/#riscv-branch-trace">Follow a recorded RISC-V branch</a> or{' '}
+          <a href="/work/moe-memory-wall/#prefetch-comparison">compare expert prefetch policies</a>
+          in simulation.
+        </p>
       </div>
     </div>
   </section>
@@ -253,6 +263,23 @@ const description =
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .sketch-discovery,
+  .sketch-band__next a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .sketch-band__next {
+    margin: 0.9rem 0.25rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--secondary);
+  }
+</style>
 
 <script>
   import '../scripts/home-hero';

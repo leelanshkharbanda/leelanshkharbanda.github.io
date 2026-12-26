@@ -1,14 +1,26 @@
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
-import sharp from 'sharp';
 import { getProjectDatum, projectOrder } from '../src/data/curation.ts';
 import { projectSocialCards } from '../src/data/project-social.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = join(root, 'public/og');
-const check = process.argv.includes('--check');
+const checkPixels = process.argv.includes('--check');
+const checkSource = process.argv.includes('--check-source');
+const checking = checkPixels || checkSource;
+const manifestPath = join(root, 'scripts/social-card-manifest.json');
+const expected = checking ? JSON.parse(await readFile(manifestPath, 'utf8')) : null;
+const assets = {};
+const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+const pngOptions = { compressionLevel: 9, palette: true, colours: 256, dither: 0 };
+// Source verification never loads the native rasterizer. It compares the
+// deterministic SVG input and the committed file, not a newly rasterized PNG.
+const sharp = checkSource ? null : (await import('sharp')).default;
+if (checkPixels && checkSource) throw new Error('Choose --check or --check-source.');
+if (checking && expected?.schemaVersion !== 1) throw new Error('Unknown social manifest version.');
 
 // Astro already locks and uses this WOFF2 parser. Resolve through Astro so the
 // build works even if npm nests it instead of hoisting it. Nothing reaches the browser.
@@ -109,29 +121,67 @@ function favicon() {
   );
 }
 
-async function emit(filename, buffer) {
-  if (check) {
-    const old = await readFile(filename);
-    if (!buffer.equals(old))
-      throw new Error(`Stale generated image: ${filename}. Run npm run social:generate.`);
+/**
+ * Bind the SVG (including its actual glyphs/illustration and render options)
+ * to the generated public file. Source-only mode is read-only and does not
+ * depend on reproducing the same raster encoding on another platform.
+ */
+async function emit(relativePath, source, rasterize = false) {
+  const file = join(root, relativePath);
+  const sourceSha256 = sha256(source + (rasterize ? '\n' + JSON.stringify(pngOptions) : ''));
+  let buffer;
+  if (checking) {
+    const record = expected.assets?.[relativePath];
+    if (record?.sourceSha256 !== sourceSha256) {
+      throw new Error(`Stale visual source: ${relativePath}. Run npm run social:generate.`);
+    }
+    buffer = await readFile(file);
+    if (record.fileSha256 !== sha256(buffer)) {
+      throw new Error(`Stale generated file: ${relativePath}. Run npm run social:generate.`);
+    }
+    if (checkPixels) {
+      const rendered = rasterize
+        ? await sharp(Buffer.from(source)).png(pngOptions).toBuffer()
+        : Buffer.from(source);
+      if (!rendered.equals(buffer)) {
+        throw new Error(`Stale generated image: ${relativePath}. Run npm run social:generate.`);
+      }
+    }
   } else {
-    await writeFile(filename, buffer);
+    buffer = rasterize
+      ? await sharp(Buffer.from(source)).png(pngOptions).toBuffer()
+      : Buffer.from(source);
+    await writeFile(file, buffer);
   }
+  assets[relativePath] = { sourceSha256, fileSha256: sha256(buffer) };
 }
 
 if (Object.keys(projectSocialCards).length !== projectOrder.length) {
   throw new Error('Every published project must have reviewed social card copy.');
 }
-if (!check) await mkdir(out, { recursive: true });
+if (!checking) await mkdir(out, { recursive: true });
 for (const slug of projectOrder) {
   const card = projectSocialCards[slug];
   if (!card) throw new Error(`Missing social card: ${slug}`);
-  const png = await sharp(Buffer.from(cardImage(slug, card)))
-    .png({ compressionLevel: 9, palette: true, colours: 256, dither: 0 })
-    .toBuffer();
-  await emit(join(out, slug + '.png'), png);
+  await emit(`public/og/${slug}.png`, cardImage(slug, card), true);
 }
-await emit(join(root, 'public/favicon.svg'), Buffer.from(favicon() + '\n'));
+await emit('public/favicon.svg', favicon() + '\n');
+
+if (checking) {
+  const expectedPaths = Object.keys(expected.assets ?? {}).sort();
+  if (JSON.stringify(Object.keys(assets).sort()) !== JSON.stringify(expectedPaths)) {
+    throw new Error('Stale social manifest asset set. Run npm run social:generate.');
+  }
+} else {
+  const sortedAssets = Object.fromEntries(
+    Object.entries(assets).sort(([a], [b]) => a.localeCompare(b, 'en')),
+  );
+  await writeFile(
+    manifestPath,
+    JSON.stringify({ schemaVersion: 1, assets: sortedAssets }, null, 2) + '\n',
+  );
+}
+
 console.log(
-  `${check ? 'Verified' : 'Generated'} ${projectOrder.length} project share images and favicon.`,
+  `${checking ? 'Verified' : 'Generated'} ${projectOrder.length} project share images and favicon${checkSource ? ' from source and committed-file digests (no rasterization)' : ''}.`,
 );

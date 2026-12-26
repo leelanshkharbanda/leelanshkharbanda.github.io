@@ -101,7 +101,11 @@ test('About topics lead to the promised evidence without discarding canonical id
   ] as const;
   for (const [slug, datum, credit, anchor, heading] of topics) {
     await page.goto('/about/');
-    const link = page.locator('.about-thread[href="/work/' + slug + '/#' + anchor + '"]');
+    const readingList = page.getByRole('complementary', { name: 'A few things I’ve worked on' });
+    await expect(readingList.getByRole('link')).toHaveCount(topics.length);
+    const link = readingList.getByRole('link', { name: new RegExp(datum + '.*' + credit) });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', '/work/' + slug + '/#' + anchor);
     await expect(link).toContainText(datum);
     await expect(link).toContainText(credit);
     await link.click();

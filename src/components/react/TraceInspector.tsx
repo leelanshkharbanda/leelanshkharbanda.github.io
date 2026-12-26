@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { readFindingParameter, syncFindingUrl, type FindingValue } from '../../lib/finding-url';
 import {
   FIXTURE_NOTICE,
   SIMULATION_LABEL,
@@ -16,7 +17,7 @@ export interface TraceInspectorProps {
   id?: string;
 }
 
-type AnomalyPresetId = 'default' | 'awgn' | 'isi' | 'cfo';
+type AnomalyPresetId = FindingValue<'preset'>;
 
 const ANOMALY_PRESETS: readonly {
   id: AnomalyPresetId;
@@ -71,28 +72,31 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
   const activeHeadingId = `trace-inspector-${safeId}-active-heading`;
 
   useEffect(() => {
-    setIsHydrated(true);
-    const param = new URLSearchParams(window.location.search).get('stage');
-    if (param !== null) {
-      const parsed = Number(param);
-      if (Number.isInteger(parsed)) {
-        setStageIndex(clampStageIndex(parsed));
-      }
+    const params = new URLSearchParams(window.location.search);
+    const selectedStage = readFindingParameter(params, 'stage');
+    const selectedPreset = readFindingParameter(params, 'preset');
+    const restoredPreset = selectedPreset ?? 'default';
+    const restoredStage = selectedStage === null ? 0 : Number(selectedStage);
+    const initialStage = restoredPreset !== 'default' && restoredStage === 0 ? 1 : restoredStage;
+    setStageIndex(initialStage);
+    setPreset(restoredPreset);
+    if (selectedStage !== null || selectedPreset !== null) {
+      setAnnouncement(
+        `${formatStagePosition(initialStage)}. ${SIGNAL_STAGES[initialStage]!.output}.`,
+      );
     }
+    setIsHydrated(true);
   }, []);
 
-  function syncStageUrl(nextIndex: number) {
-    const url = new URL(window.location.href);
-    if (nextIndex === 0) url.searchParams.delete('stage');
-    else url.searchParams.set('stage', String(nextIndex));
-    window.history.replaceState(window.history.state, '', url);
+  function syncStageUrl(nextIndex: number, nextPreset: AnomalyPresetId) {
+    syncFindingUrl({ stage: String(nextIndex), preset: nextPreset });
   }
 
-  function moveToStage(nextIndex: number, announce = true) {
+  function moveToStage(nextIndex: number, announce = true, nextPreset = preset) {
     const boundedIndex = clampStageIndex(nextIndex);
     const nextStage = SIGNAL_STAGES[boundedIndex]!;
     setStageIndex(boundedIndex);
-    syncStageUrl(boundedIndex);
+    syncStageUrl(boundedIndex, nextPreset);
     setAnnouncement(announce ? `${formatStagePosition(boundedIndex)}. ${nextStage.output}.` : '');
   }
 
@@ -102,7 +106,7 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
     setPreset('default');
     setPinnedIdx(null);
     setHoveredIdx(null);
-    syncStageUrl(defaults.stageIndex);
+    syncStageUrl(defaults.stageIndex, 'default');
     setAnnouncement('Reset to Stage 1 of 4 · Source.');
   }
 
@@ -238,8 +242,10 @@ export default function TraceInspector({ id = 'chronos-trace-inspector' }: Trace
               aria-pressed={preset === item.id}
               disabled={!isHydrated}
               onClick={() => {
-                setPreset((prev) => (prev === item.id ? 'default' : item.id));
-                if (stageIndex === 0) moveToStage(1);
+                const nextPreset = preset === item.id ? 'default' : item.id;
+                setPreset(nextPreset);
+                if (stageIndex === 0 && nextPreset !== 'default') moveToStage(1, true, nextPreset);
+                else syncStageUrl(stageIndex, nextPreset);
               }}
             >
               {item.label}

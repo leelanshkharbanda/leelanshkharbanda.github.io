@@ -240,7 +240,7 @@
 
   .work-grid[data-view='index'] .work-index-header {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 120px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 166px;
     gap: 1rem;
     padding: 0.7rem 1rem;
     border-bottom: 1.5px solid var(--ink);
@@ -251,9 +251,13 @@
     letter-spacing: 0.08em;
   }
 
+  .work-index-header > span:last-child {
+    text-align: right;
+  }
+
   .work-grid[data-view='index'] .work-item__row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 120px;
+    grid-template-columns: 72px minmax(0, 1.35fr) minmax(0, 1.1fr) 170px 166px;
     align-items: center;
     gap: 1rem;
     min-height: 3.35rem;
@@ -283,7 +287,7 @@
   .work-index__id,
   .work-index__stack,
   .work-index__metric,
-  .work-index__link {
+  .work-index__credit {
     font-family: var(--mono);
     font-size: 0.72rem;
   }
@@ -304,7 +308,11 @@
     color: var(--secondary);
   }
 
-  .work-index__link {
+  .work-index__descriptor {
+    color: var(--ink);
+  }
+
+  .work-index__credit {
     text-align: right;
     font-weight: 650;
   }
@@ -383,6 +391,15 @@
     text-align: left;
   }
 
+  /* In the narrower index, the purpose, metric and ownership take priority.
+     Full technology stacks remain available in Cards and in every case. */
+  @media (max-width: 1120px) {
+    .work-index__technologies,
+    .work-index-header__tech {
+      display: none;
+    }
+  }
+
   @media (max-width: 1100px) {
     .project-list .project-card {
       grid-template-columns: minmax(0, 1fr);
@@ -422,7 +439,7 @@
       grid-column: 2;
     }
 
-    .work-index__link {
+    .work-index__credit {
       grid-column: 2;
       text-align: left;
     }

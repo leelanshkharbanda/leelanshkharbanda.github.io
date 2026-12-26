@@ -1,5 +1,14 @@
 ---
 import ProofPageMark from './ProofPageMark.astro';
+import {
+  cmosEvidence,
+  processCornerLabel,
+  delayDisplay,
+  fsmEvidence,
+  encodingReductionPercent,
+  speakerEvidence,
+  noiseSweepDescription,
+} from '../data/course-evidence';
 
 interface Props {
   slug: string;
@@ -11,26 +20,20 @@ const isCells = slug === 'cmos-standard-cells';
 const isFsm = slug === 'fsm-encoding';
 const isSpeaker = slug === 'speaker-verification';
 const inverter = [
-  { label: 'Before extraction', value: 43.691, display: '43.7', variant: 'reference' },
-  { label: 'After extraction', value: 45.216, display: '45.2', variant: 'result' },
+  { label: 'Before extraction', value: cmosEvidence.inverter.beforePs, variant: 'reference' },
+  { label: 'After extraction', value: cmosEvidence.inverter.afterPs, variant: 'result' },
 ];
 const xor = [
-  { label: 'Design target', value: 150, display: '150', variant: 'reference' },
-  { label: 'Worst post-layout', value: 121.8, display: '121.8', variant: 'result' },
+  { label: 'Design target', value: cmosEvidence.xor.targetPs, variant: 'reference' },
+  { label: 'Worst post-layout', value: cmosEvidence.xor.worstPs, variant: 'result' },
 ];
 const encodings = [
-  { label: 'Gray', cells: 63, flipFlops: 3 },
-  { label: 'One-hot', cells: 84, flipFlops: 5 },
+  { label: 'Gray', ...fsmEvidence.gray },
+  { label: 'One-hot', ...fsmEvidence.oneHot },
 ];
-const cleanEer = 3.06;
-const noise = [
-  { snr: 30, eer: 10.71 },
-  { snr: 20, eer: 20.09 },
-  { snr: 15, eer: 24.32 },
-  { snr: 10, eer: 30.04 },
-  { snr: 5, eer: 34.95 },
-  { snr: 0, eer: 42.63 },
-];
+const { cleanEer, noise } = speakerEvidence;
+const cellsPerTile = 7;
+const tileCount = Math.ceil(Math.max(...encodings.map(({ cells }) => cells)) / cellsPerTile);
 const chartX = (snr: number) => 58 + ((30 - snr) / 30) * 420;
 const chartY = (eer: number) => 220 - (eer / 50) * 190;
 const line = noise.map(({ snr, eer }) => `${chartX(snr)},${chartY(eer)}`).join(' ');
@@ -63,8 +66,10 @@ const scope = isCells
     {isCells && (
       <div class="extraction">
         <div class="extraction__condition">
-          <span>Slow process corner</span>
-          <span>1.08 V / 125 °C</span>
+          <span>{processCornerLabel}</span>
+          <span>
+            {cmosEvidence.voltageV} V / {cmosEvidence.temperatureC} °C
+          </span>
         </div>
         <div class="extraction__comparisons">
           {[
@@ -72,15 +77,15 @@ const scope = isCells
               label: '01 / Inverter',
               metric: 'Average propagation delay',
               rows: inverter,
-              max: 60,
-              middle: 30,
+              max: cmosEvidence.inverter.targetPs,
+              middle: cmosEvidence.inverter.targetPs / 2,
             },
             {
               label: '02 / XOR',
               metric: 'Worst propagation delay',
               rows: xor,
-              max: 150,
-              middle: 75,
+              max: cmosEvidence.xor.targetPs,
+              middle: cmosEvidence.xor.targetPs / 2,
             },
           ].map((item) => (
             <section class="extraction__pair" aria-label={item.label}>
@@ -98,7 +103,7 @@ const scope = isCells
                   <div class="extraction__readout">
                     <span>{row.label}</span>
                     <strong>
-                      {row.display} <span>ps</span>
+                      {delayDisplay(row.value)} <span>ps</span>
                     </strong>
                   </div>
                   <div class="extraction__track" aria-hidden="true">
@@ -118,7 +123,7 @@ const scope = isCells
     {isFsm && (
       <div class="encoding">
         <div class="encoding__summary">
-          <strong>25% fewer</strong>
+          <strong>{encodingReductionPercent}% fewer</strong>
           <span>generic cells with Gray encoding, in this synthesis flow</span>
         </div>
         <div class="encoding__rows">
@@ -128,13 +133,14 @@ const scope = isCells
                 <strong>{row.label}</strong>
                 <span>{row.flipFlops} flip-flops</span>
               </div>
-              <div class="encoding__tiles" aria-hidden="true">
-                {Array.from({ length: 12 }, (_, index) => (
+              <div class="encoding__tiles" style={`--tile-count: ${tileCount}`} aria-hidden="true">
+                {Array.from({ length: tileCount }, (_, index) => (
                   <span
                     class:list={[
                       'encoding__tile',
-                      { 'encoding__tile--filled': index < row.cells / 7 },
+                      { 'encoding__tile--filled': (index + 1) * cellsPerTile <= row.cells },
                     ]}
+                    style={`--tile-fill: ${Math.min(1, Math.max(0, row.cells / cellsPerTile - index)) * 100}%`}
                   ></span>
                 ))}
               </div>
@@ -146,10 +152,12 @@ const scope = isCells
         </div>
         <div class="encoding__key">
           <span>
-            <i class="encoding__legend-tile" aria-hidden="true"></i> Each filled tile = 7 generic
-            cells
+            <i class="encoding__legend-tile" aria-hidden="true"></i> Each filled tile ={' '}
+            {cellsPerTile} generic cells
           </span>
-          <span>20/20 state-input combinations exercised</span>
+          <span>
+            {fsmEvidence.combinations}/{fsmEvidence.combinations} state-input combinations exercised
+          </span>
         </div>
       </div>
     )}
@@ -165,7 +173,7 @@ const scope = isCells
             </strong>
             <p>Raw equal error rate</p>
           </div>
-          <small>1,824 development trials</small>
+          <small>{speakerEvidence.trials.toLocaleString('en-US')} development trials</small>
         </div>
         <section
           class="noise__sweep"
@@ -183,10 +191,7 @@ const scope = isCells
             aria-labelledby="noise-plot-title noise-plot-desc"
           >
             <title id="noise-plot-title">Equal error rate increases as signal-to-noise ratio falls</title>
-            <desc id="noise-plot-desc">
-              Raw development equal error rates: 30 dB, 10.71%; 20 dB, 20.09%; 15 dB, 24.32%; 10 dB,
-              30.04%; 5 dB, 34.95%; 0 dB, 42.63%. Clean control, {cleanEer.toFixed(2)}%.
-            </desc>
+            <desc id="noise-plot-desc">{noiseSweepDescription}</desc>
             {[0, 10, 20, 30, 40, 50].map((tick) => (
               <g>
                 <line class="noise__grid" x1="58" x2="478" y1={chartY(tick)} y2={chartY(tick)} />
@@ -195,7 +200,7 @@ const scope = isCells
                 </text>
               </g>
             ))}
-            {[30, 20, 15, 10, 5, 0].map((tick) => (
+            {noise.map(({ snr: tick }) => (
               <g>
                 <line class="noise__grid" x1={chartX(tick)} x2={chartX(tick)} y1="30" y2="220" />
                 <text class="noise__tick" x={chartX(tick)} y="241" text-anchor="middle">
@@ -466,7 +471,7 @@ const scope = isCells
 
   .encoding__tiles {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tile-count), minmax(0, 1fr));
     gap: 3px;
     min-width: 0;
   }
@@ -475,6 +480,11 @@ const scope = isCells
     min-width: 0;
     height: clamp(1.25rem, 3cqi, 2.4rem);
     border: 1px dashed var(--rule);
+    background: linear-gradient(
+      to right,
+      var(--trace) var(--tile-fill),
+      transparent var(--tile-fill)
+    );
   }
 
   .encoding__tile--filled {
