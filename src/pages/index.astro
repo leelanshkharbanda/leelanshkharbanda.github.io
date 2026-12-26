@@ -8,7 +8,12 @@ import ProjectSticker from '../components/ProjectSticker.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalToy from '../components/SignalToy.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { archiveProjects, featuredProjects, homepageProjects } from '../data/curation';
+import {
+  archiveProjects,
+  featuredProjects,
+  getProjectDatum,
+  homepageProjects,
+} from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { requireProjectEntries } from '../data/projects';
 import { site } from '../data/site';
@@ -58,14 +63,14 @@ const description =
         </span>
       </h1>
       <p class="hero-intro">
-        I study what happens between code and silicon, from the{' '}
-        <a href="/work/cmos-standard-cells/#course-evidence">delay of a logic gate</a> to the time a
-        GPU spends waiting for memory. I also build software and help run Tasveer, our campus media
+        Lately I’ve been{' '}
+        <a href="/work/cmos-standard-cells/#course-evidence">laying out logic gates</a> and
+        simulating GPU memory stalls. I also build software and help run Tasveer, our campus media
         society.
       </p>
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
-          <span>Projects</span>
+          <span>Selected work</span>
           <span class="arrow-slot" aria-hidden="true">
             <span class="arrow-slot__pair">
               <span>↓</span>
@@ -127,8 +132,8 @@ const description =
     <ChipCompanion />
   </section>
 
-  <nav class="home-ledger page-shell" aria-label="Featured projects">
-    {projects.map((project, index) => {
+  <nav class="home-ledger page-shell" aria-label="Selected work and project index">
+    {projects.map((project) => {
       const meta = projectTechMeta[project.id];
       const shortTitle = project.data.title.split(':')[0];
       const pipColors: Record<string, string> = {
@@ -153,7 +158,7 @@ const description =
           style={`--pip-color: ${pipColors[project.id] ?? 'var(--play-yellow)'}; --slip-rot: ${slipTilts[project.id] ?? '0deg'}`}
         >
           <span class="home-ledger__pip" aria-hidden="true"></span>
-          <span class="home-ledger__idx">0{index + 1}</span>
+          <span class="home-ledger__idx">{getProjectDatum(project.id)}</span>
           <span class="home-ledger__domain">{meta?.categoryLabel ?? 'BUILD'}</span>
           <strong class="home-ledger__title">{shortTitle}</strong>
           <span class="home-ledger__slip" data-ledger-slip aria-hidden="true">
@@ -170,14 +175,19 @@ const description =
         </a>
       );
     })}
-    <a class="home-ledger__cell home-ledger__cell--all" href="/work/">
+    <a
+      class="home-ledger__cell home-ledger__cell--all"
+      href="/work/"
+      aria-label={`All ${totalCount} projects`}
+    >
       <span class="home-ledger__idx">{totalCount}</span>
       <strong class="home-ledger__title">All Projects →</strong>
     </a>
   </nav>
 
   <section id="selected-work" class="work-section page-shell" aria-labelledby="work-title">
-    <SectionHeading id="01" headingId="work-title" title="Projects" intro="A few recent builds." />
+    <SectionHeading id="01" headingId="work-title" title="Selected work" />
+    <BenchNotes />
     <div class="project-grid">
       {projects.map((project, index) => (
         <ProjectCard
@@ -188,11 +198,10 @@ const description =
         />
       ))}
     </div>
-    <BenchNotes />
     <KladdeSlip />
     <div class="section-actions">
       <a class="arrow-link" href="/work/">
-        All projects <span aria-hidden="true">→</span>
+        All {totalCount} projects <span aria-hidden="true">→</span>
       </a>
     </div>
   </section>

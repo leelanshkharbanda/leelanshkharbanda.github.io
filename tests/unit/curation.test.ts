@@ -3,6 +3,8 @@ import {
   archiveProjects,
   featuredProjects,
   homepageProjects,
+  getProjectDatum,
+  projectOrder,
   resumeProjects,
 } from '../../src/data/curation';
 
@@ -41,6 +43,15 @@ describe('project curation', () => {
     for (const slug of allSlugs) {
       expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
     }
+  });
+
+  it('identifies a project consistently across Home, Work and case-study surfaces', () => {
+    expect(homepageProjects[2]).toBe('chronos-dsp');
+    expect(getProjectDatum(homepageProjects[2])).toBe('P-05');
+    expect(getProjectDatum('kladde')).toBe('P-03');
+    expect(getProjectDatum('cmos-standard-cells')).toBe('P-07');
+    expect(new Set(projectOrder.map(getProjectDatum)).size).toBe(projectOrder.length);
+    expect(() => getProjectDatum('not-a-project')).toThrow();
   });
 
   it('orders homepage and featured projects hardware-first with Kladde third', () => {

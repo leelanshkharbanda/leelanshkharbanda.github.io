@@ -1,6 +1,6 @@
 ---
 title: 'Phase-Based Speaker Verification'
-summary: 'A PyTorch GMM-UBM verifier using phase-derived speech features, with speaker-disjoint evaluation and explicit noise stress tests.'
+summary: 'Built a PyTorch GMM-UBM speaker verifier using phase-derived audio features, with speaker-disjoint evaluation and controlled noise tests.'
 metaDescription: 'Individual Machine Learning coursework using phase-derived speech features, GMM-UBM modeling, and speaker verification evaluation.'
 status: coursework
 role: individual
@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I built a speaker verification pipeline that evaluates whether a probe utterance matches a claimed speaker. Instead of relying on conventional magnitude-based speech features, it uses modified group delay (MODGDF) cepstra derived from the Fourier phase.
+I built a speaker verification pipeline to decide whether a probe utterance matches a claimed speaker. Instead of conventional magnitude-based speech features, I used modified group delay (MODGDF) cepstra derived from the Fourier phase. The pipeline's performance on clean development speech deteriorated sharply when I added noise to the same probe utterances.
 
 ## Modeling and evaluation
 

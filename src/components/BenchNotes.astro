@@ -24,13 +24,12 @@ const notes = [
 
 <section class="bench" aria-labelledby="bench-title">
   <header>
-    <p class="datum-label">SEMESTER FIELDNOTES</p>
     <h3 id="bench-title">From the lab bench</h3>
   </header>
   <ul>
     {notes.map((note) => (
       <li>
-        <a href={`/work/${note.slug}/`}>
+        <a href={`/work/${note.slug}/#course-evidence`}>
           <ProjectSticker projectId={note.slug} size="mini" />
           <span>
             <small>{note.course}</small>
@@ -38,7 +37,7 @@ const notes = [
             <span class="bench-note">{note.note}</span>
           </span>
           <span class="bench-arrow" aria-hidden="true">
-            ↗
+            →
           </span>
         </a>
       </li>
@@ -58,7 +57,6 @@ const notes = [
     align-items: baseline;
     padding: 1.1rem 0 0.8rem;
   }
-  .bench header p,
   .bench h3 {
     margin: 0;
   }

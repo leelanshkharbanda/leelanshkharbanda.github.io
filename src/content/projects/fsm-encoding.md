@@ -1,6 +1,6 @@
 ---
 title: 'Verilog FSM: Encoding and Synthesis'
-summary: 'A controlled comparison of Gray and one-hot state encoding, using functional verification, coverage analysis, and generic logic synthesis.'
+summary: 'Compared Gray and one-hot encodings of the same five-state Verilog controller through functional verification, coverage, and generic synthesis.'
 metaDescription: 'Individual VLSI Design Flow coursework comparing Gray and one-hot encodings of the same Verilog state machine.'
 status: coursework
 role: individual
@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I implemented two encodings of the same five-state Mealy finite state machine. In this design, outputs depend on both the current state and the input. Keeping that behavior identical made it possible to isolate the effect of representation on implementation complexity.
+I implemented the same five-state Mealy finite state machine twice, using Gray and one-hot state encoding. A Mealy controller produces outputs based on both its current state and the input. Both versions behave the same, so I could see how the encoding changed the synthesized logic.
 
 ## Verifying behavior
 

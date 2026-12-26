@@ -1,6 +1,6 @@
 ---
 title: 'MoE Memory Wall: Prefetching Experts Under an HBM Budget'
-summary: 'Group coursework simulating expert prediction, bounded HBM caching, and prefetching for Mixtral-8x7B decode.'
+summary: 'Group coursework simulating expert prefetching for Mixtral-8x7B decode to see when it helps under a limited HBM cache.'
 metaDescription: 'Group coursework simulating MoE expert prediction and HBM prefetching under a tight memory budget.'
 status: coursework
 role: team-coursework
@@ -47,7 +47,7 @@ draft: false
 
 ## Overview
 
-Mixtral-8x7B's 256 FP16 experts (~352 MB each) don't fit alongside non-expert weights and KV cache on a single 80 GB GPU. For our Group 24 computer architecture project, we built a discrete-event simulator around modified C++ roofline models (building on LLMSimulator and Duplex) to test whether causal next-layer expert prefetching can hide off-chip DRAM-to-HBM transfer stalls under a tight resident budget (`C = 64`).
+Mixtral-8x7B has 256 FP16 experts, about 352 MB each. They don't all fit on an 80 GB GPU alongside the non-expert weights and KV cache. For our group computer architecture project, we built a discrete-event simulator using modified C++ roofline models from LLMSimulator and Duplex. With room for 64 resident experts (`C = 64`), we tested how much waiting time causal next-layer prefetching could hide on DRAM-to-HBM transfers.
 
 ## How it works
 

@@ -1,6 +1,6 @@
 ---
 title: 'HPC-Boost v2: four counters and a routing check'
-summary: 'Malware detection experiment under a four-PMU-counter budget with binary-grouped validation and a per-binary routing ablation.'
+summary: 'We tested malware detection with four CPU counters, holding out entire binaries and comparing fixed versus per-binary counter selection.'
 metaDescription: 'Four-counter CPU PMU malware detection experiment, binary-grouped validation, and per-binary routing check.'
 status: research
 role: team-research
@@ -43,7 +43,7 @@ draft: false
 
 ## Overview
 
-CPUs only expose a small number of hardware performance counters (PMUs) simultaneously, typically four. HPC-Boost v2 tests whether four counters are enough to distinguish malware from benign workloads on unseen binaries, and whether choosing counters dynamically per binary actually improves on a single fixed set.
+CPUs typically expose only a few hardware performance counters (PMUs) at a time. In HPC-Boost v2 we asked whether four were enough to distinguish malware from benign workloads on unseen binaries, and whether changing the counter set for each binary helped. On this dataset, an oracle that could select counters per binary improved balanced accuracy by just 0.0045 over a fixed training-selected set.
 
 ## How it works
 

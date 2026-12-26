@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { roleLabels, statusLabels } from '../data/site';
 import '../styles/sketchbook-projects.css';
@@ -26,12 +27,12 @@ const cardColors: Record<string, string> = {
   tasveer: 'var(--play-yellow)',
 };
 
-const { project, index, variant = 'standard', showVisual = true } = Astro.props;
+const { project, variant = 'standard', showVisual = true } = Astro.props;
 const data = project.data;
 const shortTitle = data.title.split(':')[0];
 const cardColor = cardColors[project.id] ?? 'var(--play-yellow)';
 const meta = projectTechMeta[project.id];
-const datum = `P-${String(index + 1).padStart(2, '0')}`;
+const datum = getProjectDatum(project.id);
 const credit = data.creditLabel
   ? data.creditLabel
   : data.teamSize
