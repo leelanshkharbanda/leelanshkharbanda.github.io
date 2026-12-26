@@ -67,6 +67,7 @@ test('Home selected work routes to three actual lab comparisons before the proje
   const selectedWork = page.locator('#selected-work');
   const bench = selectedWork.getByRole('region', { name: 'From the lab bench' });
   await expect(bench.getByRole('link')).toHaveCount(3);
+  await inUnobscuredViewport(bench);
   expect(
     await bench.evaluate((element) => {
       const firstCard = document.querySelector('#selected-work .project-card');
@@ -81,11 +82,19 @@ test('Home selected work routes to three actual lab comparisons before the proje
     const link = page
       .getByRole('region', { name: 'From the lab bench' })
       .getByRole('link', { name: new RegExp(linkName) });
-    await expect(link).toHaveAttribute('href', '/work/' + slug + '/#course-evidence');
+    const evidencePath = '/work/' + slug + '/?from=home&at=' + slug + '#course-evidence';
+    await expect(link).toHaveAttribute('href', evidencePath);
     await link.click();
-    await expect(page).toHaveURL(new RegExp('/work/' + slug + '/#course-evidence$'));
+    await expect(page).toHaveURL(new URL(evidencePath, page.url()).href);
     await expect(page.getByRole('heading', { name: heading })).toHaveCount(1);
     await inUnobscuredViewport(page.getByRole('heading', { name: heading }));
+
+    const proofReturn = page.locator('[data-proof-return]');
+    await expect(proofReturn).toHaveAttribute('href', '/#bench-' + slug);
+    await proofReturn.click();
+    await expect(page).toHaveURL(new RegExp('/#bench-' + slug + '$'));
+    await expect(link).toBeFocused();
+    await inUnobscuredViewport(link);
   }
 });
 
