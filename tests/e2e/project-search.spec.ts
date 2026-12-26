@@ -84,7 +84,10 @@ test('no-JavaScript readers get the real Work links, not a nonfunctional search 
     const page = await context.newPage();
     await page.goto('/work/');
     await expect(page.locator(selectors.trigger)).toBeHidden();
-    await expect(page.locator('a[href="/work/cmos-standard-cells/"]').first()).toBeVisible();
+    const nativeCase = page.locator('#entry-cmos-standard-cells .work-item__row');
+    await expect(nativeCase).toBeVisible();
+    await nativeCase.click();
+    await expect(page).toHaveURL(/\/work\/cmos-standard-cells\/$/);
   } finally {
     await context.close();
   }

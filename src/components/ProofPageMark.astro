@@ -13,7 +13,7 @@ const { slug, title } = Astro.props;
   <a
     class="proof-page-mark__identity"
     href="#case-overview"
-    aria-label={`Project overview: ${title}`}
+    aria-label={`${getProjectDatum(slug)} ${title}, project overview`}
   >
     <ProjectSticker projectId={slug} size="mini" />
     <span>
