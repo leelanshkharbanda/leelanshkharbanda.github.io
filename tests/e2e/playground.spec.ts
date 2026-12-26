@@ -308,7 +308,9 @@ test('home ledger links highlight ink-on-lime on hover and keyboard focus', asyn
   await previous.focus();
   await page.keyboard.press(tabKey);
   await expect(link).toBeFocused();
+  await expect(link).toHaveCSS('transition-duration', '0s');
   await expect(link).toHaveCSS('background-color', 'rgb(223, 255, 104)');
+  await expect(link).toHaveCSS('color', 'rgb(29, 30, 25)');
   await expect(link).toHaveCSS('outline-width', '3px');
   await link.evaluate((element) => element.blur());
   await expect(link).toHaveCSS('background-color', 'rgb(29, 30, 25)');

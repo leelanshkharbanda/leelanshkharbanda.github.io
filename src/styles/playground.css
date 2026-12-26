@@ -1198,6 +1198,11 @@
     color: var(--ink);
   }
 
+  /* Keyboard focus must not wait for a paint-driven color transition. */
+  .home-ledger__cell:focus-visible {
+    transition: none;
+  }
+
   .home-ledger__cell--all {
     justify-content: space-between;
     background: #252820;
