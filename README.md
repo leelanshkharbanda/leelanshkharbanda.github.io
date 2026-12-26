@@ -63,6 +63,19 @@ npm run build
 
 Pass the actual preview port if different. The résumé tests check the generated PDF against the article and its links.
 
+Project share images use reviewed copy in `src/data/project-social.ts`, rather than automatically turning a card metric into a claim. Keep simulation, development, prototype, and earlier-study qualifiers in the image. The local generator reuses the original project stickers, self-hosted Bricolage font, and locked Astro/Sharp dependencies; it produces the 1200×630 case images and LK favicon offline.
+
+After editing social copy or sticker artwork, run:
+
+```bash
+npm run social:generate
+npm run social:check
+npm run build
+npm run social:static
+```
+
+The central content is framed for a square share-thumbnail crop. The regular build uses the checked-in optimized images, so site visitors never load the image-generation tools.
+
 ## Deployment
 
 Pushes to `main` trigger `.github/workflows/deploy.yml`. The workflow builds the Astro site and deploys `dist/` directly to GitHub Pages. Set `SITE_URL` to override the default production origin.

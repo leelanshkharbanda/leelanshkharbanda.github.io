@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument } from 'pdf-lib';
+import { getProjectSocialMetadata } from '../../src/data/project-social';
 
 const projectSlugs = [
   'cmos-standard-cells',
@@ -254,11 +255,27 @@ test('indexable routes have unique metadata', async ({ page }) => {
     expect(description).toBeTruthy();
     titles.add(title);
     descriptions.add(description ?? '');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      new RegExp(`^${productionOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+    const canonical = new URL(route, productionOrigin).href;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
+    const caseSlug = /^\/work\/([^/]+)\/$/.exec(route)?.[1];
+    const social = caseSlug
+      ? getProjectSocialMetadata(caseSlug)
+      : {
+          image: '/og.png?v=2',
+          alt: 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch',
+        };
+    const socialUrl = new URL(social.image, productionOrigin).href;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', socialUrl);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', socialUrl);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+      'content',
+      social.alt,
     );
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png/);
+    await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute(
+      'content',
+      social.alt,
+    );
   }
 
   expect(titles.size).toBe(routes.length);

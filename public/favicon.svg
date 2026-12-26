@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#171917"/>
-  <path d="M8 34h10l5-15 8 28 7-20 5 7h13" fill="none" stroke="#ff805e" stroke-width="4" stroke-linecap="square" stroke-linejoin="miter"/>
-  <path d="M8 50h48" stroke="#75d6d2" stroke-width="2"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><title>Leelansh Kharbanda</title><circle cx="32" cy="32" r="29.5" fill="#dfff68" stroke="#1d1e19" stroke-width="3.5"/><g fill="#1d1e19" color="#1d1e19" transform="translate(7.5 45) scale(0.04198800342759212 -0.04198800342759212)"><path d="M75 0L75 660L210 660L210 0ZM105 0L105 115L494 115L494 0Z" transform="translate(0 0)"/><path d="M75 0L75 660L210 660L210 361Q262 382 308 415Q354 448 391 488Q428 528 453.5 572Q479 616 491 660L646 660Q631 610 602 561Q573 512 534 469Q495 426 451 393Q407 360 362 341L362 327Q409 326 446 315Q483 304 512.5 281.5Q542 259 564.5 225Q587 191 604 143L655 0L502 0L469 115Q453 166 429 197Q405 228 367 243Q329 258 269 258L210 258L210 0Z" transform="translate(497 0)"/></g></svg>
