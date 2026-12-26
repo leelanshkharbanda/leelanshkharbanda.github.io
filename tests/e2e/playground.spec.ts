@@ -335,58 +335,52 @@ test('home ledger links highlight ink-on-lime on hover and keyboard focus', asyn
   await expect(link).toHaveCSS('transition-duration', '0s');
 });
 
-test('about threads match their hover detent on keyboard focus', async ({ page }, testInfo) => {
+test('About reading-list links share a clear hover and keyboard treatment without movement', async ({
+  page,
+}, testInfo) => {
   await page.goto('/about/');
-  const link = page.locator('.about-thread').first();
+  const notes = page.getByRole('complementary', { name: 'A few things I’ve worked on' });
+  const link = notes.getByRole('link').first();
+  const title = link.locator('strong');
   const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
   const shutter = page.locator('[data-snap-shutter]');
+  await expect(notes.getByRole('link')).toHaveCount(3);
+  await expect(link).toHaveAccessibleName(/P-05.*Solo.*Chronos-DSP/);
   const focusThread = async () => {
     await page.locator('.cmd-trigger').focus();
     await page.keyboard.press(tabKey);
     await expect(shutter).toBeFocused();
     await page.keyboard.press(tabKey);
+    await expect(link).toBeFocused();
   };
-  const transform = () =>
-    link.evaluate((element) => {
-      const value = getComputedStyle(element).transform;
-      if (value === 'none') return { x: 0, y: 0, angle: 0 };
-      const matrix = new DOMMatrixReadOnly(value);
-      return {
-        x: Math.round(matrix.e),
-        y: Math.round(matrix.f),
-        angle: Math.round((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI),
-      };
-    });
-  const expectDetent = async () => {
-    await expect.poll(transform).toEqual({ x: 3, y: 3, angle: -1 });
-    await expect(link).toHaveCSS('box-shadow', 'rgb(29, 30, 25) 2px 2px 0px 0px');
+  const expectUnderline = async () => {
+    await expect(title).toHaveCSS('text-decoration-line', 'underline');
+    await expect(link).toHaveCSS('transform', 'none');
   };
 
-  await expect.poll(transform).toEqual({ x: 0, y: 0, angle: 0 });
+  await expect(title).toHaveCSS('text-decoration-line', 'none');
   await link.hover();
-  await expectDetent();
+  await expectUnderline();
   await page.mouse.move(0, 0);
-  await expect.poll(transform).toEqual({ x: 0, y: 0, angle: 0 });
+  await expect(title).toHaveCSS('text-decoration-line', 'none');
   await focusThread();
-  await expect(link).toBeFocused();
   await expect(link).toHaveCSS('outline-width', '3px');
-  await expectDetent();
+  await expectUnderline();
   await link.evaluate((element) => element.blur());
-  await expect.poll(transform).toEqual({ x: 0, y: 0, angle: 0 });
+  await expect(title).toHaveCSS('text-decoration-line', 'none');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await link.hover();
-  await expect(link).toHaveCSS('transform', 'none');
+  await expectUnderline();
   await expect(link).toHaveCSS('transition-duration', '0s');
+  await page.mouse.move(0, 0);
   await focusThread();
-  await expect(link).toBeFocused();
-  await expect(link).toHaveCSS('transform', 'none');
+  await expectUnderline();
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/about/');
   await page.getByRole('button', { name: 'Reduce motion' }).click();
   await focusThread();
-  await expect(link).toBeFocused();
-  await expect(link).toHaveCSS('transform', 'none');
+  await expectUnderline();
 });
 
 test('about chip snapshot shutter cycles by keyboard and handles reduced motion and no-JS', async ({

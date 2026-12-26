@@ -240,14 +240,28 @@ test('each featured case puts its own proof action first and never drops project
       );
     }
     await inUnobscuredViewport(page.locator('.case-hero__credit'));
-    const primary = page.locator('.case-primary-action').getByRole('link');
+    const actions = page.locator('.case-primary-action');
+    const primary = actions.getByRole('link', { name: journey.action, exact: true });
     await expect(primary).toHaveCount(1);
+    await expect(actions.getByRole('link').first()).toHaveAccessibleName(journey.action);
+    const proofFirst = journey.slug === 'chronos-dsp' || journey.hash === 'course-evidence';
+    await expect(actions.getByRole('link')).toHaveCount(proofFirst ? 2 : 1);
+    if (proofFirst) {
+      const story = actions.getByRole('link', { name: 'Read the project', exact: true });
+      await expect(story).toHaveAttribute('href', '#overview');
+      await expect(page.locator('#overview')).toBeAttached();
+    }
     await expect(primary).toHaveText(new RegExp(journey.action));
     await expect(primary).toHaveAttribute('href', '#' + journey.hash);
     await inUnobscuredViewport(primary);
     await primary.click();
     await expect(page).toHaveURL(new RegExp('/work/' + journey.slug + '/#' + journey.hash + '$'));
     await inUnobscuredViewport(page.locator(journey.heading));
+    if (proofFirst) {
+      await actions.getByRole('link', { name: 'Read the project', exact: true }).click();
+      await expect(page).toHaveURL(new RegExp('/work/' + journey.slug + '/#overview$'));
+      await inUnobscuredViewport(page.getByRole('heading', { name: 'Overview', exact: true }));
+    }
   }
 });
 

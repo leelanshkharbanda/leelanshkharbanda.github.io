@@ -56,8 +56,12 @@ test('the sketch and its related evidence stay readable without JS', async ({
     await page.goto(baseURL!);
     await page.getByRole('link', { name: 'channel sketch', exact: true }).click();
     await expect(page).toHaveURL(/\/#channel-sketch$/);
-    await expect(page.getByText('Fixed direct and reflected path lengths.')).toBeVisible();
+    // Text selectors intentionally skip <noscript>; check its actual rendered fallback.
+    const fallback = page.locator('noscript .signal-toy__readout-note');
+    await expect(fallback).toBeVisible();
+    await expect(fallback).toHaveText('Fixed direct and reflected path lengths.');
     await expect(page.locator('[data-toy-direct]')).toHaveText('267 units');
+    await expect(page.locator('[data-toy-echo]')).toHaveText('365 units');
     await expect(page.getByRole('button', { name: 'Destructive Null' })).toBeHidden();
     await page.getByRole('link', { name: 'Follow a recorded RISC-V branch' }).click();
     await expect(page).toHaveURL(
