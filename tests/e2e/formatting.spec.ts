@@ -143,7 +143,11 @@ test('trace inspector connectors terminate at the next stage', async ({ page }) 
 });
 
 test('project diagrams fit inside their containers without horizontal cutoff', async ({ page }) => {
-  for (const route of ['/', '/work/', ...diagramProjects.map((slug) => `/work/${slug}/`)]) {
+  for (const route of [
+    '/',
+    '/work/?view=cards',
+    ...diagramProjects.map((slug) => `/work/${slug}/`),
+  ]) {
     await page.goto(route);
     for (const width of [320, 390, 768, 1024, 1100, 1101, 1440]) {
       await page.setViewportSize({ width, height: 900 });
@@ -237,7 +241,7 @@ test('mobile case and next-project headings do not split words', async ({ page }
 
 test('shared formatting regressions stay fixed', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const stageGaps = await page.locator('.project-visual__root').evaluateAll((figures) =>
     figures.map((figure) => {
       const stage = figure.closest('.project-card__stage')!;
@@ -258,7 +262,7 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
   await expect(page.locator('.resume-toolkit p').first()).toHaveCSS('font-size', '15.2px');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const cardOrder = await page.locator('.project-list .project-card').evaluateAll((cards) =>
     cards.map((card) => {
       const heading = card.querySelector('h3');

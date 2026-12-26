@@ -36,10 +36,10 @@ test('a filtered project returns to the same view, filters, and place in the ind
   await expect(row).toBeInViewport();
   await page.getByRole('button', { name: /^ALL/ }).click();
   await page.getByRole('button', { name: 'CARDS', exact: true }).click();
-  await expect(page).toHaveURL(/\/work\/$/);
+  await expect(page).toHaveURL(/\/work\/\?view=cards$/);
   await expect(page.locator('#entry-moe-memory-wall h3 a')).toHaveAttribute(
     'href',
-    '/work/moe-memory-wall/',
+    '/work/moe-memory-wall/?view=cards',
   );
 });
 
@@ -64,12 +64,41 @@ test('direct visits reject arbitrary return context and preserve the ordinary Wo
   await expect(page.getByRole('link', { name: 'Back to work' })).toHaveAttribute('href', '/work/');
 });
 
+test('Work remembers the selected layout without overriding explicitly linked views', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/work/');
+  await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'index');
+  await page.getByRole('button', { name: 'CARDS', exact: true }).click();
+  await page.goto('/work/');
+  await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'cards');
+  await page.goto('/work/?view=index');
+  await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'index');
+  await page.goto('/work/');
+  await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'cards');
+});
+
+test('every filter is visible and reachable in the compact phone toolbar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/work/');
+  const buttons = page.locator('[data-work-filter]');
+  await expect(buttons).toHaveCount(4);
+  for (const button of await buttons.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+  }
+  await expect(page.locator('.work-item__row').first()).toBeInViewport({ ratio: 1 });
+  await page.locator('[data-work-filter=systems]').click();
+  await expect(page.locator('.work-item:visible')).toHaveCount(4);
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   test('Work and cases remain navigable', async ({ page }) => {
     await page.goto('/work/');
-    await page.locator('#entry-moe-memory-wall h3 a').click();
+    await expect(page.locator('[data-work-toolbar]')).toBeHidden();
+    await page.locator('#entry-moe-memory-wall .work-item__row').click();
     await expect(page).toHaveURL(/\/work\/moe-memory-wall\/$/);
     await page.getByRole('link', { name: 'Back to work' }).click();
     await expect(page).toHaveURL(/\/work\/$/);

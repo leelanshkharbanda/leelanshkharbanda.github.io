@@ -39,7 +39,7 @@ test('home orients the visitor and shows exactly three selected projects', async
 test('work index preserves the nine featured projects and three archived projects', async ({
   page,
 }) => {
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   await expect(page.locator('.project-list .project-card')).toHaveCount(9);
   await expect(page.locator('.archive-grid .project-card')).toHaveCount(3);
   await expect(

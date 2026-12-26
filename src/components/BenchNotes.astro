@@ -1,5 +1,6 @@
 ---
 import ProjectSticker from './ProjectSticker.astro';
+import { getProjectDatum } from '../data/curation';
 const notes = [
   {
     slug: 'cmos-standard-cells',
@@ -24,21 +25,22 @@ const notes = [
 
 <section class="bench" aria-labelledby="bench-title">
   <header>
-    <p class="datum-label">SEMESTER FIELDNOTES</p>
     <h3 id="bench-title">From the lab bench</h3>
   </header>
   <ul>
     {notes.map((note) => (
       <li>
-        <a href={`/work/${note.slug}/`}>
+        <a href={`/work/${note.slug}/#course-evidence`}>
           <ProjectSticker projectId={note.slug} size="mini" />
           <span>
-            <small>{note.course}</small>
+            <small>
+              {getProjectDatum(note.slug)} · {note.course}
+            </small>
             <strong>{note.title}</strong>
             <span class="bench-note">{note.note}</span>
           </span>
           <span class="bench-arrow" aria-hidden="true">
-            ↗
+            →
           </span>
         </a>
       </li>
@@ -58,7 +60,6 @@ const notes = [
     align-items: baseline;
     padding: 1.1rem 0 0.8rem;
   }
-  .bench header p,
   .bench h3 {
     margin: 0;
   }
@@ -113,6 +114,15 @@ const notes = [
     text-underline-offset: 0.18em;
   }
   @media (max-width: 750px) {
+    :global(#selected-work > .section-heading) {
+      margin-bottom: 1rem;
+    }
+    .bench {
+      margin-block-start: 1rem;
+    }
+    .bench header {
+      padding-block: 0.65rem 0.55rem;
+    }
     .bench ul {
       grid-template-columns: 1fr;
     }
@@ -121,7 +131,7 @@ const notes = [
       border-top: 1px solid var(--rule);
     }
     .bench li a {
-      padding: 1rem 0.2rem;
+      padding: 0.75rem 0.2rem;
       align-items: center;
     }
   }

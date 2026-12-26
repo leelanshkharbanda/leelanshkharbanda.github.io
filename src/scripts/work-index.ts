@@ -3,7 +3,13 @@ import { Flip } from 'gsap/Flip';
 import { attachClipPill } from './header-nav';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
-import { getWorkStateQuery, readWorkState, writeWorkState } from './work-return';
+import {
+  getSavedWorkView,
+  getWorkStateQuery,
+  readWorkState,
+  saveWorkView,
+  writeWorkState,
+} from './work-return';
 
 gsap.registerPlugin(Flip);
 
@@ -31,7 +37,7 @@ registerRouteLifecycle((signal) => {
   const filterOverlay = toolbar.querySelector<HTMLElement>('[data-filter-overlay]');
 
   let activeCategory: WorkCategory = 'all';
-  let activeView: 'cards' | 'index' = 'cards';
+  let activeView: 'cards' | 'index' = 'index';
   let activeFlip: gsap.core.Timeline | null = null;
 
   const syncRowTabindex = () => {
@@ -94,6 +100,8 @@ registerRouteLifecycle((signal) => {
     syncRowTabindex();
 
     const query = getWorkStateQuery({ category: nextCategory, view: nextView });
+    const discovery = document.querySelector<HTMLAnchorElement>('[data-work-discovery]');
+    if (discovery) discovery.href = `/work/moe-memory-wall/?${query}#prefetch-comparison`;
     for (const { link, path } of caseLinks) {
       link.href = query ? `${path}?${query}` : path;
     }
@@ -183,6 +191,7 @@ registerRouteLifecycle((signal) => {
       () => {
         const nextView = (btn.dataset.viewBtn ?? 'cards') as 'cards' | 'index';
         transitionTo(activeCategory, nextView);
+        saveWorkView(nextView);
         persistURLState();
       },
       { signal },
@@ -218,7 +227,7 @@ registerRouteLifecycle((signal) => {
   );
 
   const params = new URLSearchParams(window.location.search);
-  const initial = readWorkState(params);
+  const initial = readWorkState(params, getSavedWorkView());
   applyDOMState(initial.category, initial.view);
 
   const returnSlug = params.get('at');

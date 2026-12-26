@@ -4,7 +4,7 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
 
   const toolbar = page.locator('[data-work-toolbar]');
   await expect(toolbar).toBeVisible();
@@ -14,7 +14,7 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   const dspBtn = page.locator('[data-work-filter="dsp"]');
   await dspBtn.click();
   await expect(dspBtn).toHaveAttribute('aria-pressed', 'true');
-  await expect(page).toHaveURL(/\?category=dsp$/);
+  await expect(page).toHaveURL(/view=cards&category=dsp$|category=dsp&view=cards$/);
 
   const visibleItems = page.locator('.work-item:visible');
   await expect(visibleItems).toHaveCount(3);

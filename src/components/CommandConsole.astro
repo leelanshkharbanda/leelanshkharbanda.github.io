@@ -1,6 +1,6 @@
 ---
 import { getEntry } from 'astro:content';
-import { archiveProjects, featuredProjects } from '../data/curation';
+import { archiveProjects, featuredProjects, getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { requireProjectEntries } from '../data/projects';
 import { site } from '../data/site';
@@ -16,14 +16,14 @@ const countByCategory = (cat: string) =>
   ).padStart(2, '0');
 
 const commandRows = [
-  ...projects.map((project, index) => {
+  ...projects.map((project) => {
     const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
     const meta = projectTechMeta[project.id];
     return {
       id: `open-${project.id}`,
       action: 'navigate' as const,
       target: `/work/${project.id}/`,
-      badge: `P-${String(index + 1).padStart(2, '0')}`,
+      badge: getProjectDatum(project.id),
       label: `open ${shortTitle}`,
       hint: meta?.categoryLabel ?? 'PROJECT',
       keywords:

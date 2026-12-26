@@ -8,7 +8,7 @@ import KladdeVisual from '../../components/KladdeVisual.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
 import TraceInspector from '../../components/react/TraceInspector.tsx';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { archiveProjects, featuredProjects } from '../../data/curation';
+import { getProjectDatum, projectOrder, resumeProjects } from '../../data/curation';
 import { projectTechMeta } from '../../data/project-meta';
 import { SIGNAL_STAGES, formatSignalMetric } from '../../lib/signal-model';
 import { roleLabels, statusLabels } from '../../data/site';
@@ -28,7 +28,7 @@ interface Props {
 const { project } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
-const order = [...featuredProjects, ...archiveProjects];
+const order = projectOrder;
 const currentIndex = order.indexOf(project.id as (typeof order)[number]);
 const nextSlug = order[(currentIndex + 1) % order.length];
 const nextProject = await getEntry('projects', nextSlug);
@@ -39,9 +39,23 @@ const credit = data.creditLabel
     : roleLabels[data.role];
 const description = data.metaDescription;
 const pageTitle = data.title.includes(':') ? data.title.split(':')[0] : data.title;
-const projectDatum = `P-${String(Math.max(0, currentIndex) + 1).padStart(2, '0')}`;
+const projectDatum = getProjectDatum(project.id);
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
+const heroSpecs = meta?.heroSpecs.filter((spec) => spec.label !== 'Credit') ?? [];
+const heroCredit = meta?.heroSpecs.find((spec) => spec.label === 'Credit')?.value ?? credit;
+const resumeLinked =
+  project.id === 'hpc-boost' || resumeProjects.some((slug) => slug === project.id);
+const primaryEvidence =
+  project.id === 'moe-memory-wall'
+    ? { href: '#prefetch-comparison', text: 'Compare prefetch policies' }
+    : project.id === 'chronos-dsp'
+      ? { href: '#trace-title', text: 'Explore the signal path' }
+      : data.evidenceNote
+        ? { href: '#course-evidence', text: 'See the lab results' }
+        : data.results.length > 0
+          ? { href: '#ledger-title', text: 'View results & sources' }
+          : null;
 const tocLinks = [
   ...(data.evidenceNote ? [{ slug: 'course-evidence', text: 'Lab results' }] : []),
   ...(project.id === 'moe-memory-wall'
@@ -60,54 +74,57 @@ const tocLinks = [
         <span class="back-link__arrow" aria-hidden="true">
           ←
         </span>{' '}
-        Back to work
+        <span data-back-label>Back to work</span>
       </a>
+      {resumeLinked && (
+        <noscript>
+          <a class="quiet-link" href={`/resume/#resume-project-${project.id}`}>
+            Back to résumé
+          </a>
+        </noscript>
+      )}
       <p class="eyebrow">
         {projectDatum} · {statusLabels[data.status]}
       </p>
       <h1 data-hero-split>{data.title}</h1>
       <p class="case-hero__summary">{data.summary}</p>
 
-      <dl class="spec-strip">
-        <div>
-          <dt>Team</dt>
-          <dd>{credit}</dd>
+      <p class="case-hero__credit">{heroCredit}</p>
+      {primaryEvidence && (
+        <div class="case-primary-action">
+          <a class="button button--primary" href={primaryEvidence.href}>
+            {primaryEvidence.text} <span aria-hidden="true">↓</span>
+          </a>
         </div>
-        {meta?.heroSpecs.map((spec) => (
-          <div>
-            <dt>{spec.label}</dt>
-            <dd>{spec.value}</dd>
-          </div>
-        ))}
-      </dl>
+      )}
 
-      <div class="case-links">
-        {data.evidenceNote && (
-          <a class="button button--secondary" href="#course-evidence">
-            See the lab results ↓
-          </a>
-        )}
-        {data.results.length > 0 && (
-          <a class="button button--secondary" href="#ledger-title">
-            Jump to results ↓
-          </a>
-        )}
-        {project.id === 'moe-memory-wall' && (
-          <a class="button button--secondary" href="#prefetch-comparison">
-            Compare policies ↓
-          </a>
-        )}
-        {data.links.map((link) => (
-          <a
-            class="button button--secondary"
-            href={link.url}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            {link.label} <span aria-hidden="true">↗</span>
-          </a>
-        ))}
-      </div>
+      {heroSpecs.length > 0 && (
+        <dl class="spec-strip">
+          {heroSpecs.map((spec) => (
+            <div>
+              <dt>{spec.label}</dt>
+              <dd>{spec.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+
+      {((data.results.length > 0 && primaryEvidence?.href !== '#ledger-title') ||
+        data.links.length > 0) && (
+        <div class="case-links">
+          {data.results.length > 0 && primaryEvidence?.href !== '#ledger-title' && (
+            <a class="arrow-link" href="#ledger-title">
+              Results &amp; sources <span aria-hidden="true">↓</span>
+            </a>
+          )}
+          {data.links.map((link) => (
+            <a class="arrow-link" href={link.url} target="_blank" rel="noreferrer noopener">
+              {link.label} <span aria-hidden="true">↗</span>
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          ))}
+        </div>
+      )}
     </header>
 
     <div class="page-shell case-body">

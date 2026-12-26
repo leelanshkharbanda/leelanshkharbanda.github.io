@@ -1,6 +1,6 @@
 ---
 title: '65 nm CMOS Standard Cells'
-summary: 'Transistor-level design, physical verification, and post-layout characterization of an inverter, NAND3, and 12-transistor XOR.'
+summary: 'Designed and verified a 65 nm inverter, NAND3, and 12-transistor XOR, then checked their timing after parasitic extraction.'
 metaDescription: 'Individual Digital VLSI Design coursework: CMOS standard-cell layout, DRC/LVS, parasitic extraction, and timing characterization.'
 status: coursework
 role: individual
@@ -22,7 +22,7 @@ draft: false
 
 ## Overview
 
-I designed and characterized three CMOS standard cells in a 65 nm process. Each assignment moved from transistor-level design into physical layout, design-rule checking (DRC), layout-versus-schematic verification (LVS), parasitic extraction, and electrical simulation. The real question was whether a design that worked in the schematic continued to meet its timing target after layout.
+I designed and characterized three CMOS standard cells in a 65 nm process. I took each one through transistor-level design, physical layout, design-rule checking (DRC), layout-versus-schematic verification (LVS), parasitic extraction, and electrical simulation. I wanted to see how the layout changed the timing and whether the cells still met their targets in simulation.
 
 ## Three cells, one design flow
 
