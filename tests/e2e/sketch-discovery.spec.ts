@@ -6,6 +6,10 @@ test('a reader can skip the optional experiment, or reach a real sketch in one s
   page,
 }) => {
   await page.goto('/');
+  await expect(page.locator('.hero-intro')).toContainText('channel sketch below.');
+  await expect(page.locator('.sketch-band__next')).toContainText(
+    'compare expert prefetch policies in simulation.',
+  );
   await page.evaluate(() => document.fonts.ready);
   const selected = page.locator('.hero-actions').getByRole('link', { name: 'Selected work' });
   await selected.click();

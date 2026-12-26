@@ -74,6 +74,8 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
             : data.teamSize
               ? `${roleLabels[data.role]} · ${data.teamSize} people`
               : roleLabels[data.role];
+          const status = statusLabels[data.status];
+          const showStatus = !credit.toLowerCase().includes(status.toLowerCase());
           const thread = threadNotes[project.id];
           return (
             <a
@@ -83,7 +85,8 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
             >
               <div>
                 <span class="about-editorial__meta">
-                  {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}
+                  {getProjectDatum(project.id)} · {credit}
+                  {showStatus ? ' · ' + status : ''}
                 </span>
                 <strong>{shortTitle}</strong>
                 <span>{thread.note}</span>
