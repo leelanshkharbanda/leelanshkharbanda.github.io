@@ -4,6 +4,7 @@ import '../../styles/trace-inspector.css';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
 import PrefetchComparison from '../../components/PrefetchComparison.astro';
+import ProofPageMark from '../../components/ProofPageMark.astro';
 import CourseEvidence from '../../components/CourseEvidence.astro';
 import RvBranchTrace from '../../components/RvBranchTrace.astro';
 import KladdeVisual from '../../components/KladdeVisual.astro';
@@ -45,6 +46,7 @@ const projectDatum = getProjectDatum(project.id);
 const social = getProjectSocialMetadata(project.id);
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
+const proofFirst = project.id === 'chronos-dsp' || Boolean(data.evidenceNote);
 const heroSpecs = meta?.heroSpecs.filter((spec) => spec.label !== 'Credit') ?? [];
 const heroCredit = meta?.heroSpecs.find((spec) => spec.label === 'Credit')?.value ?? credit;
 const resumeLinked =
@@ -85,7 +87,9 @@ const tocLinks = [
   socialImage={social.image}
   socialImageAlt={social.alt}
 >
-  <article class={`case-study case-study--${data.depth}`}>
+  <article
+    class:list={[`case-study case-study--${data.depth}`, { 'case-study--proof-first': proofFirst }]}
+  >
     <header class="case-hero page-shell" id="case-overview">
       <a class="back-link" data-work-return href="/work/">
         <span class="back-link__arrow" aria-hidden="true">
@@ -112,10 +116,15 @@ const tocLinks = [
           <a class="button button--primary" href={primaryEvidence.href}>
             {primaryEvidence.text} <span aria-hidden="true">↓</span>
           </a>
+          {proofFirst && (
+            <a href="#overview" class="arrow-link case-story-link">
+              Read the project <span aria-hidden="true">↓</span>
+            </a>
+          )}
         </div>
       )}
 
-      {heroSpecs.length > 0 && (
+      {!proofFirst && heroSpecs.length > 0 && (
         <dl class="spec-strip">
           {heroSpecs.map((spec) => (
             <div>
@@ -166,7 +175,7 @@ const tocLinks = [
         </>
       )}
 
-      {data.diagram !== 'none' && project.id !== 'riscv-simulator' && (
+      {data.diagram !== 'none' && project.id !== 'riscv-simulator' && !proofFirst && (
         <ProjectVisual
           id={`case-${project.id}`}
           diagram={data.diagram}
@@ -191,6 +200,7 @@ const tocLinks = [
               output.
             </p>
           </div>
+          <ProofPageMark slug={project.id} title={pageTitle} />
           <div class="trace-inspector-shell">
             <!-- html-validate-disable void-style -->
             <TraceInspector client:visible={{ rootMargin: '420px 0px' }} />
@@ -229,6 +239,32 @@ const tocLinks = [
             </div>
           </details>
         </section>
+      )}
+
+      {proofFirst && heroSpecs.length > 0 && (
+        <div class="case-proof-facts" aria-label="Project details">
+          <p class="datum-label">Project details</p>
+          <dl class="spec-strip">
+            {heroSpecs.map((spec) => (
+              <div>
+                <dt>{spec.label}</dt>
+                <dd>{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
+      {proofFirst && data.diagram !== 'none' && (
+        <ProjectVisual
+          id={`case-${project.id}`}
+          diagram={data.diagram}
+          alt={data.diagramAlt}
+          caption={data.diagramCaption}
+          variant="hero"
+          transitionName={`project-${project.id}`}
+          projectTitle={pageTitle}
+          credit={credit}
+        />
       )}
 
       {data.results.length > 0 && (
