@@ -8,6 +8,8 @@ import {
   resumeProjects,
 } from '../../src/data/curation';
 
+import { projectDatums } from '../../src/data/project-datum';
+
 const allSlugs = [...homepageProjects, ...featuredProjects, ...archiveProjects, ...resumeProjects];
 
 describe('project curation', () => {
@@ -45,13 +47,44 @@ describe('project curation', () => {
     }
   });
 
-  it('identifies a project consistently across Home, Work and case-study surfaces', () => {
-    expect(homepageProjects[2]).toBe('chronos-dsp');
-    expect(getProjectDatum(homepageProjects[2])).toBe('P-05');
-    expect(getProjectDatum('kladde')).toBe('P-03');
-    expect(getProjectDatum('cmos-standard-cells')).toBe('P-07');
-    expect(new Set(projectOrder.map(getProjectDatum)).size).toBe(projectOrder.length);
+  it('keeps all twelve published project codes permanent and bijective', () => {
+    const published = {
+      'hpc-boost': 'P-01',
+      'moe-memory-wall': 'P-02',
+      kladde: 'P-03',
+      'life-os': 'P-04',
+      'chronos-dsp': 'P-05',
+      'modulation-studio': 'P-06',
+      'cmos-standard-cells': 'P-07',
+      'fsm-encoding': 'P-08',
+      'speaker-verification': 'P-09',
+      'riscv-simulator': 'P-10',
+      'university-erp': 'P-11',
+      tasveer: 'P-12',
+    };
+    expect(Object.keys(projectDatums).sort()).toEqual([...projectOrder].sort());
+    expect(new Set(Object.values(projectDatums)).size).toBe(projectOrder.length);
+    for (const [slug, datum] of Object.entries(published)) {
+      expect(getProjectDatum(slug)).toBe(datum);
+    }
     expect(() => getProjectDatum('not-a-project')).toThrow();
+    expect(() => getProjectDatum('__proto__')).toThrow();
+  });
+
+  it('preserves published identity when the presentation order changes', () => {
+    // Simulate an editor changing curation; only identity is under test.
+    // The exported presentation array is readonly at authoring time.
+    const order = projectOrder as unknown as string[];
+    const previous = [...order];
+    try {
+      order.reverse();
+      expect(getProjectDatum(order[0]!)).toBe('P-12');
+      expect(getProjectDatum(order[order.length - 1]!)).toBe('P-01');
+      expect(getProjectDatum('chronos-dsp')).toBe('P-05');
+      expect(getProjectDatum('cmos-standard-cells')).toBe('P-07');
+    } finally {
+      order.splice(0, order.length, ...previous);
+    }
   });
 
   it('orders homepage and featured projects hardware-first with Kladde third', () => {
