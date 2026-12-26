@@ -448,6 +448,11 @@ const textValue = (value: number, unit: string) =>
       padding-bottom: 0.55rem;
     }
   }
+  @media (max-width: 600px) {
+    :global(#selected-work > .section-heading) {
+      row-gap: 0.65rem;
+    }
+  }
   @media (max-width: 359px) {
     .specimen {
       grid-template-columns: minmax(0, 1fr);
