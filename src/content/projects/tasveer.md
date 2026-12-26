@@ -31,7 +31,7 @@ draft: false
 
 ## Overview
 
-Tasveer is IIIT Delhi's media society. I serve as an event lead and coordinate the society's static archive site, which organizes campus photo essays under **THE ROLL** and credits photographers, editors, writers, and developers under **THE CREW**.
+Tasveer is IIIT Delhi's media society. I help coordinate the society and have served as an event lead. I also help maintain its static archive site, which organizes campus photo essays under **THE ROLL** and credits photographers, editors, writers, and developers under **THE CREW**.
 
 ## Source
 

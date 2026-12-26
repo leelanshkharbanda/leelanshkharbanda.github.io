@@ -173,7 +173,7 @@ for (const viewport of [
 const caseJourneys = [
   {
     slug: 'hpc-boost',
-    credit: 'Research project',
+    credit: 'Team research',
     action: 'View results & sources',
     hash: 'ledger-title',
     heading: '#ledger-title',
