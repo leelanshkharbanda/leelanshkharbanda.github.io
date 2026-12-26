@@ -198,9 +198,11 @@ function initCommandConsole(): void {
     });
 
     for (const row of allRows) {
-      row.addEventListener('pointerenter', () => {
+      // A dialog can open or reorder under a stationary pointer. Only movement selects a row.
+      row.addEventListener('pointermove', (event) => {
+        if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
         const idx = visibleRows().indexOf(row);
-        if (idx >= 0) setActive(idx);
+        if (idx >= 0 && idx !== activeIdx) setActive(idx);
       });
       row.addEventListener('click', () => {
         void executeRow(row);
