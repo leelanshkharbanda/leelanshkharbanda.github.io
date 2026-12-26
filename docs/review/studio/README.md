@@ -38,4 +38,12 @@ The static-first Home was tested against a deliberately delayed font and ordinar
 
 This was an actual wrong-layout flash, not an argument for animating the view switch faster. The selected control and list are now settled before the first project renders. With JavaScript disabled, the index still shows every project.
 
+### Give the desktop note somewhere to open
+
+| Before | After |
+| --- | --- |
+| ![Desktop Home before: the raised project note overlaps the primary action rail](home-ledger-before.webp) | ![Desktop Home after: the same note opens without covering either action](home-ledger-after.webp) |
+
+The ticket still opens on hover and keyboard focus. A small reserved area only on the four-column desktop layout keeps it off the buttons: on the sampled 1440px viewport the worst overlap across the three notes went from roughly 28px to 6px clear of the transformed buttons. The hero gained 9.4px at this width; the 1024px and 390px layouts did not change. Verified the chip, Selected work and About me separately rather than inferring clickability from a screenshot.
+
 **Review, not release.** The personal website isn't deployed by opening this PR. Some cases, including the three coursework pages, will not exist at the live domain until a future authorized merge/deployment.
