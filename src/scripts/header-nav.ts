@@ -47,6 +47,17 @@ export function attachClipPill(
 }
 
 registerRouteLifecycle((signal) => {
+  const mobileNav = document.querySelector<HTMLDetailsElement>('.mobile-nav');
+  mobileNav?.addEventListener(
+    'click',
+    (event) => {
+      if (event.target instanceof Element && event.target.closest('a[href^="#"]')) {
+        mobileNav.open = false;
+      }
+    },
+    { signal },
+  );
+
   const wrap = document.querySelector<HTMLElement>('[data-nav-wrap]');
   const overlay = document.querySelector<HTMLElement>('[data-nav-overlay]');
   if (wrap && overlay) {

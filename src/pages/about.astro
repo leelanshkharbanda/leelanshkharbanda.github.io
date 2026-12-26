@@ -4,17 +4,17 @@ import { getEntry } from 'astro:content';
 import ChipSnapshot from '../components/ChipSnapshot.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { homepageProjects } from '../data/curation';
+import { getProjectDatum, homepageProjects } from '../data/curation';
 import { requireProjectEntries } from '../data/projects';
 import { roleLabels, site, statusLabels } from '../data/site';
 import { toolkit } from '../data/toolkit';
 
 const entries = await Promise.all(homepageProjects.map((slug) => getEntry('projects', slug)));
 const threads = requireProjectEntries(homepageProjects, entries);
-const threadNotes: Record<string, string> = {
-  'hpc-boost': 'CPU counters & malware checks',
-  'moe-memory-wall': 'When expert prefetch helps an HBM cache',
-  'chronos-dsp': 'Elixir + Rust channel sim',
+const threadNotes: Record<string, { anchor: string; note: string }> = {
+  'hpc-boost': { anchor: 'ledger-title', note: 'View the four-counter results' },
+  'moe-memory-wall': { anchor: 'prefetch-comparison', note: 'Compare expert prefetch policies' },
+  'chronos-dsp': { anchor: 'trace-title', note: 'Explore the simulated signal path' },
 };
 const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delhi.';
 ---
@@ -69,14 +69,15 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
           : data.teamSize
             ? `${roleLabels[data.role]} · ${data.teamSize} people`
             : roleLabels[data.role];
+        const thread = threadNotes[project.id];
         return (
-          <a class="about-thread" href={`/work/${project.id}/`}>
+          <a class="about-thread" href={`/work/${project.id}/#${thread.anchor}`}>
             <span class="about-thread__meta">
-              {credit} · {statusLabels[data.status]}
+              {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}
             </span>
             <strong>{shortTitle}</strong>
             <span>
-              {threadNotes[project.id]} <span aria-hidden="true">→</span>
+              {thread.note} <span aria-hidden="true">→</span>
             </span>
           </a>
         );

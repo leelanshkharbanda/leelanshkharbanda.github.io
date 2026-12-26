@@ -77,6 +77,7 @@ registerRouteLifecycle((signal) => {
   osReduced.addEventListener('change', syncMotionButton, { signal });
   window.addEventListener('motion:change', syncMotionButton, { signal });
   syncMotionButton();
+  if (motionBtn) motionBtn.hidden = false;
 
   const copyBtn = footer.querySelector<HTMLButtonElement>('[data-copy-email]');
   const copyStatus = footer.querySelector<HTMLElement>('.copy-status');
@@ -107,6 +108,8 @@ registerRouteLifecycle((signal) => {
     },
     { signal },
   );
+
+  if (copyBtn) copyBtn.hidden = false;
 
   const returnTop = footer.querySelector<HTMLAnchorElement>('[data-return-top]');
   returnTop?.addEventListener(
