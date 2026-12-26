@@ -76,7 +76,11 @@ const description = 'About Leelansh Kharbanda, B.Tech ECE undergrad at IIIT Delh
               : roleLabels[data.role];
           const thread = threadNotes[project.id];
           return (
-            <a class="about-editorial__note" href={`/work/${project.id}/#${thread.anchor}`}>
+            <a
+              id={`reading-${project.id}`}
+              class="about-editorial__note"
+              href={`/work/${project.id}/?from=about&at=${project.id}#${thread.anchor}`}
+            >
               <div>
                 <span class="about-editorial__meta">
                   {getProjectDatum(project.id)} · {credit} · {statusLabels[data.status]}

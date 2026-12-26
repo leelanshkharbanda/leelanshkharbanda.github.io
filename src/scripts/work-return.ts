@@ -100,6 +100,27 @@ export function initWorkReturn(): void {
       return;
     }
 
+    const source = raw.get('from');
+    const at = raw.get('at');
+    if (source === 'home' && (at === 'opening-note' || at === 'channel-sketch')) {
+      const params = new URLSearchParams({ from: source, at });
+      const sketch = raw.get('sketch');
+      const restoreSketch =
+        at === 'channel-sketch' && sketch && ['los', 'null', 'multipath'].includes(sketch);
+      if (restoreSketch) params.set('sketch', sketch);
+      updateBack(
+        '/' + (restoreSketch ? '?sketch=' + sketch : '') + '#' + at,
+        at === 'opening-note' ? 'Back to the opening note' : 'Back to the channel sketch',
+        at === 'opening-note' ? 'Opening note' : 'Channel sketch',
+      );
+      carryRelated(params);
+      return;
+    }
+    if (source === 'about' && at && ['chronos-dsp', 'hpc-boost', 'moe-memory-wall'].includes(at)) {
+      updateBack('/about/#reading-' + at, 'Back to About', 'About');
+      carryRelated(new URLSearchParams({ from: source, at }));
+      return;
+    }
     const state = readWorkState(raw, getSavedWorkView());
     const explicitView = raw.get('view') === 'cards' || raw.get('view') === 'index';
     if (explicitView || state.category !== 'all') {

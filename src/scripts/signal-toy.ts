@@ -59,6 +59,8 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     const el = toy.querySelector<HTMLElement>(sel);
     if (el) el.hidden = false;
   }
+  const staticNote = toy.querySelector<HTMLElement>('[data-toy-static-note]');
+  if (staticNote) staticNote.hidden = true;
   toy.classList.add('has-signal-toy-controls');
 
   const initialTx = { x: 104, y: 104 };
@@ -597,6 +599,29 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     r.addEventListener('animationcancel', clearTick, { signal });
   }
 
+  const presetButtons = [...toy.querySelectorAll<HTMLButtonElement>('[data-toy-preset]')];
+  let selectedPreset: PresetKey | null = null;
+  const syncPreset = (key: PresetKey | null) => {
+    if (key === selectedPreset) return;
+    selectedPreset = key;
+    for (const button of presetButtons)
+      button.setAttribute('aria-pressed', String(button.dataset.toyPreset === key));
+    // Keep native Back and related project links faithful to the named finding.
+    // A hand-adjusted sketch is no longer that preset; do not claim to reproduce it.
+    const url = new URL(window.location.href);
+    const set = (url: URL) =>
+      key ? url.searchParams.set('sketch', key) : url.searchParams.delete('sketch');
+    set(url);
+    if (key) url.hash = 'channel-sketch';
+    window.history.replaceState(window.history.state, '', url);
+    for (const link of toy
+      .closest('.sketch-band')
+      ?.querySelectorAll<HTMLAnchorElement>('[data-sketch-related]') ?? []) {
+      const target = new URL(link.href);
+      set(target);
+      link.href = target.pathname + target.search + target.hash;
+    }
+  };
   const moveHandle = (name: HandleName, point: Point) => {
     cancelPulse();
     dismissCue();
@@ -606,6 +631,7 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
       draw();
       return;
     }
+    syncPreset(null);
     state[name] = candidate;
     draw();
     runScopeBurst(350);
@@ -721,30 +747,28 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
       );
     });
 
-  toy.querySelectorAll<HTMLButtonElement>('[data-toy-preset]').forEach((btn) => {
-    btn.addEventListener(
-      'click',
-      () => {
-        const key = btn.dataset.toyPreset as PresetKey;
-        const preset = PRESETS[key];
-        if (!preset) return;
-        dismissCue();
-        cancelPulse();
-        state.transmitter = { ...preset.tx };
-        state.receiver = { ...preset.rx };
-        state.wallY = preset.wallY;
-        state.gamma = preset.gamma;
-        toy
-          .querySelectorAll<HTMLButtonElement>('[data-toy-preset]')
-          .forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
-        draw();
-        runScopeBurst(450);
-        tickReadouts();
-        emitDitherWave(state.transmitter, preset.gamma > 0.5 ? 'echo' : 'direct', 0.65, 0.64);
-      },
-      { signal },
-    );
-  });
+  const setPreset = (key: PresetKey, interactive = true) => {
+    const preset = PRESETS[key];
+    cancelPulse();
+    state.transmitter = { ...preset.tx };
+    state.receiver = { ...preset.rx };
+    state.wallY = preset.wallY;
+    state.gamma = preset.gamma;
+    syncPreset(key);
+    draw();
+    if (!interactive) return;
+    dismissCue();
+    runScopeBurst(450);
+    tickReadouts();
+    emitDitherWave(state.transmitter, preset.gamma > 0.5 ? 'echo' : 'direct', 0.65, 0.64);
+  };
+  for (const btn of presetButtons) {
+    const key = btn.dataset.toyPreset as PresetKey;
+    if (Object.hasOwn(PRESETS, key))
+      btn.addEventListener('click', () => setPreset(key), { signal });
+  }
+  const restored = new URLSearchParams(location.search).get('sketch');
+  if (restored && Object.hasOwn(PRESETS, restored)) setPreset(restored as PresetKey, false);
 
   const resetChannel = () => {
     cancelPulse('Channel reset.');
@@ -752,9 +776,7 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     state.receiver = { ...initialRx };
     state.wallY = 218;
     state.gamma = 0.85;
-    toy
-      .querySelectorAll<HTMLButtonElement>('[data-toy-preset]')
-      .forEach((b) => b.removeAttribute('aria-pressed'));
+    syncPreset(null);
     draw();
     tickReadouts();
   };

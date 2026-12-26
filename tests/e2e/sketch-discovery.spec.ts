@@ -22,12 +22,17 @@ test('a reader can skip the optional experiment, or reach a real sketch in one s
   await expect(page.locator('[data-toy-gain]')).toContainText('-15.4');
 
   await page.getByRole('link', { name: 'Follow a recorded RISC-V branch' }).click();
-  await expect(page).toHaveURL(/\/work\/riscv-simulator\/#riscv-branch-trace$/);
+  await expect(page).toHaveURL(
+    /\/work\/riscv-simulator\/\?from=home&at=channel-sketch&sketch=null#riscv-branch-trace$/,
+  );
   await expect(page.getByRole('heading', { name: 'One bit, two paths' })).toBeInViewport();
   await page.goBack();
-  await expect(page).toHaveURL(/\/#channel-sketch$/);
+  await expect(page).toHaveURL(/\/\?sketch=null#channel-sketch$/);
+  await expect(page.locator('[data-toy-gain]')).toContainText('-15.4');
   await page.getByRole('link', { name: 'compare expert prefetch policies' }).click();
-  await expect(page).toHaveURL(/\/work\/moe-memory-wall\/#prefetch-comparison$/);
+  await expect(page).toHaveURL(
+    /\/work\/moe-memory-wall\/\?from=home&at=channel-sketch&sketch=null#prefetch-comparison$/,
+  );
   await expect(
     page.getByRole('heading', { name: 'When does prefetching pay off?' }),
   ).toBeInViewport();
@@ -51,7 +56,9 @@ test('the sketch and its related evidence stay readable without JS', async ({
     await expect(page.locator('[data-toy-direct]')).toHaveText('267 units');
     await expect(page.getByRole('button', { name: 'Destructive Null' })).toBeHidden();
     await page.getByRole('link', { name: 'Follow a recorded RISC-V branch' }).click();
-    await expect(page).toHaveURL(/\/work\/riscv-simulator\/#riscv-branch-trace$/);
+    await expect(page).toHaveURL(
+      /\/work\/riscv-simulator\/\?from=home&at=channel-sketch#riscv-branch-trace$/,
+    );
     await expect(page.getByRole('heading', { name: 'One bit, two paths' })).toBeVisible();
   } finally {
     await context.close();
