@@ -193,7 +193,7 @@ const tocLinks = [
           </div>
           <div class="trace-inspector-shell">
             <!-- html-validate-disable void-style -->
-            <TraceInspector client:idle />
+            <TraceInspector client:visible={{ rootMargin: '420px 0px' }} />
             <!-- html-validate-enable void-style -->
           </div>
           <details class="trace-static-details">
@@ -363,4 +363,8 @@ const tocLinks = [
 <script>
   import { initWorkReturn } from '../../scripts/work-return';
   initWorkReturn();
+</script>
+
+<script>
+  import '../../scripts/home-hero';
 </script>
