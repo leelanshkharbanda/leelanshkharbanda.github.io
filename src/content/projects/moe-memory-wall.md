@@ -14,7 +14,7 @@ links:
     url: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project'
     kind: 'source'
   - label: 'Generated results'
-    url: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/main/RESULTS.md'
+    url: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md'
     kind: 'report'
   - label: 'Final report'
     url: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/main/report/CA%20Final%20Report%20Group%2024.pdf'
@@ -27,17 +27,17 @@ results:
     value: '1.27× latency ratio vs. on-demand LRU (16.65 ms vs. 21.18 ms/token)'
     evidenceClass: simulation
     method: 'Batch-1 Mixtral-8x7B roofline + discrete-event timeline on simulated 80 GB H100 hardware.'
-    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/main/RESULTS.md'
+    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md#L138-L145'
   - claim: 'Mixtral-calibrated routing at C=64'
     value: '1.04× latency ratio vs. on-demand LRU (22.19 ms vs. 23.10 ms/token)'
     evidenceClass: simulation
     method: 'Synthetic routing fitted to published Mixtral temporal-locality statistics.'
-    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/main/RESULTS.md'
+    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md#L232-L239'
   - claim: 'Uniform routing at C=64'
     value: '1.00× (24.73 ms/token)'
     evidenceClass: simulation
     method: 'Random uniform routing baseline.'
-    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/main/RESULTS.md'
+    source: 'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md#L277-L282'
 diagram: memory-grid
 diagramAlt: 'Memory-grid diagram showing off-chip experts, next-layer predictor, copy link, bounded HBM cache, and decode stalls.'
 diagramCaption: 'Off-chip experts, bounded HBM cache, and predicted prefetches.'
