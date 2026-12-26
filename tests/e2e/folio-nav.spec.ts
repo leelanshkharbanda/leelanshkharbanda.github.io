@@ -16,11 +16,11 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   await expect(dspBtn).toHaveAttribute('aria-pressed', 'true');
   await expect(page).toHaveURL(/\?category=dsp$/);
 
-  const visibleItems = page.locator('.work-item:not(.is-hidden)');
-  await expect(visibleItems).toHaveCount(2);
+  const visibleItems = page.locator('.work-item:visible');
+  await expect(visibleItems).toHaveCount(3);
 
   await page.locator('[data-work-filter="all"]').click();
-  await expect(visibleItems).toHaveCount(9);
+  await expect(visibleItems).toHaveCount(12);
 
   const indexBtn = page.locator('[data-view-btn="index"]');
   await indexBtn.click();
@@ -28,6 +28,7 @@ test('work toolbar filters categories via URL and switches to dense datasheet vi
   await expect(page.locator('[data-work-grid]')).toHaveAttribute('data-view', 'index');
   await expect(page.locator('.work-index-header')).toBeVisible();
   await expect(page.locator('.work-item__row').first()).toBeVisible();
+  await expect(page.locator('.work-item__card:visible')).toHaveCount(0);
 });
 
 test('work toolbar slash shortcut focuses category controls and honors initial query param', async ({
@@ -35,7 +36,7 @@ test('work toolbar slash shortcut focuses category controls and honors initial q
 }) => {
   await page.goto('/work/?category=vlsi');
   await expect(page.locator('[data-work-filter="vlsi"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.work-item:not(.is-hidden)')).toHaveCount(3);
+  await expect(page.locator('.work-item:visible')).toHaveCount(5);
 
   await page.keyboard.press('Slash');
   await expect(page.locator('#cmd-console')).toBeVisible();

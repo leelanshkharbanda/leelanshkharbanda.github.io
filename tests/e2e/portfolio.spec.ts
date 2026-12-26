@@ -4,6 +4,9 @@ import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument } from 'pdf-lib';
 
 const projectSlugs = [
+  'cmos-standard-cells',
+  'fsm-encoding',
+  'speaker-verification',
   'chronos-dsp',
   'kladde',
   'life-os',
@@ -33,9 +36,11 @@ test('home orients the visitor and shows exactly three selected projects', async
   await expect(page.locator('a[href^="mailto:leelansh24319@iiitd.ac.in"]').first()).toBeVisible();
 });
 
-test('work index preserves the six plus three curation model', async ({ page }) => {
+test('work index preserves the nine featured projects and three archived projects', async ({
+  page,
+}) => {
   await page.goto('/work/');
-  await expect(page.locator('.project-list .project-card')).toHaveCount(6);
+  await expect(page.locator('.project-list .project-card')).toHaveCount(9);
   await expect(page.locator('.archive-grid .project-card')).toHaveCount(3);
   await expect(
     page.locator('#project-kladde a[href="https://github.com/leelanshkharbanda/kladde"]'),
@@ -67,7 +72,13 @@ for (const slug of projectSlugs) {
     await page.goto(`/work/${slug}/`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: /Back to work/ })).toBeVisible();
-    await expect(page.locator('.case-links a').first()).toHaveAttribute('href', /github\.com/);
+    if (['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'].includes(slug)) {
+      await expect(page.locator('.course-provenance')).toBeVisible();
+    } else {
+      await expect(
+        page.locator('.case-links a[href^="https://github.com"]').first(),
+      ).toBeAttached();
+    }
   });
 }
 

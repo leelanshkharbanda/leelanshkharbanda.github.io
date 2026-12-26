@@ -6,6 +6,7 @@ import {
   dispatchWorkFilter,
   type WorkCategory,
 } from './site-actions';
+import { carryWorkStateToCase } from './work-return';
 
 declare global {
   interface Window {
@@ -86,8 +87,11 @@ function initCommandConsole(): void {
     const target = row.dataset.cmdTarget ?? '';
 
     if (action === 'navigate' && target) {
+      const destination = document.querySelector('[data-work-grid]')
+        ? carryWorkStateToCase(target, new URLSearchParams(window.location.search))
+        : target;
       closeConsole();
-      void navigate(target);
+      void navigate(destination);
       return;
     }
 

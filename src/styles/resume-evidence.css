@@ -1,0 +1,232 @@
+/* The on-screen résumé and print share the same article. */
+.resume-evidence {
+  max-width: 64rem;
+  padding-block: 2rem 5rem;
+}
+
+.resume-actions,
+.resume-entry,
+.resume-project__heading,
+.resume-profile-links {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+}
+
+.resume-actions {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.resume-header,
+.resume-toolkit {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+.resume-header {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  padding-bottom: 1.5rem;
+  border-bottom: 3px solid var(--signal);
+}
+
+.resume-header h1 {
+  max-width: none;
+  margin-bottom: 0.5rem;
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  text-wrap: initial;
+}
+
+.resume-header__positioning {
+  max-width: 42ch;
+  margin: 0;
+  font: 650 1.3rem / 1.25 var(--display);
+}
+
+.resume-header address {
+  display: grid;
+  gap: 0.25rem;
+  font: 1rem / 1.3 var(--body);
+  overflow-wrap: anywhere;
+}
+
+.resume-section {
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.resume-section:last-child,
+.resume-project:last-child {
+  border-bottom: 0;
+}
+
+.resume-section h2 {
+  max-width: none;
+  margin-bottom: 1rem;
+  font: 600 0.78rem / 1.2 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.resume-entry {
+  justify-content: space-between;
+}
+
+.resume-section h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+  text-wrap: initial;
+}
+
+.resume-project__heading h3 a {
+  text-decoration-color: var(--rule);
+}
+
+.resume-project__heading h3 a:hover {
+  text-decoration-color: currentColor;
+}
+
+.resume-scope {
+  margin-bottom: 0.35rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.resume-project {
+  padding-block: 0.8rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
+}
+
+.resume-project:first-of-type {
+  padding-top: 0;
+}
+
+.resume-section > p,
+.resume-research > p,
+.resume-project > p,
+.resume-entry p,
+.resume-toolkit p {
+  max-width: 75ch;
+  margin-bottom: 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.resume-toolkit {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resume-toolkit h3 {
+  font: 650 0.78rem / 1.25 var(--body);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.resume-toolkit p {
+  font-size: 0.95rem;
+}
+
+@media screen and (max-width: 45rem) {
+  .resume-header,
+  .resume-toolkit {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.8rem;
+  }
+}
+
+@media print {
+  .resume-evidence {
+    max-width: none;
+    padding: 6mm 8mm;
+  }
+
+  .resume-header {
+    gap: 3mm 6mm;
+    padding-bottom: 4mm;
+    border-bottom: 1pt solid #242829;
+  }
+
+  .resume-header h1 {
+    margin: 0;
+    font-size: 27pt;
+    line-height: 1.1;
+  }
+
+  .resume-header .eyebrow {
+    margin-bottom: 1.5mm;
+    color: #333;
+    font: 9pt / 1.25 var(--body);
+  }
+
+  .resume-header__positioning,
+  .resume-header address {
+    font-family: var(--body);
+    font-size: 10.5pt;
+    line-height: 1.25;
+  }
+
+  .resume-section {
+    padding-block: 3.5mm;
+    border-color: #a0a0a0;
+  }
+
+  .resume-section h2 {
+    margin-bottom: 2mm;
+    color: #242829;
+    font: 650 10pt / 1.2 var(--body);
+    letter-spacing: 0.045em;
+    break-after: avoid;
+  }
+
+  .resume-project__heading {
+    justify-content: space-between;
+  }
+
+  .resume-entry,
+  .resume-research,
+  .resume-project {
+    break-inside: avoid;
+  }
+
+  .resume-project {
+    padding-block: 1.7mm;
+    border: 0;
+  }
+
+  .resume-section h3 {
+    margin-bottom: 0.65mm;
+    font-size: 11.5pt;
+  }
+
+  .resume-scope {
+    margin-bottom: 0.65mm;
+    color: #333;
+    font-size: 10pt;
+  }
+
+  .resume-section > p,
+  .resume-research > p,
+  .resume-project > p,
+  .resume-entry p,
+  .resume-toolkit p {
+    max-width: none;
+    font-size: 11.75pt;
+    line-height: 1.3;
+  }
+
+  .resume-toolkit {
+    gap: 2mm 5mm;
+  }
+
+  .resume-toolkit h3 {
+    font-size: 10pt;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}

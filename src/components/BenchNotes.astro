@@ -1,0 +1,128 @@
+---
+import ProjectSticker from './ProjectSticker.astro';
+const notes = [
+  {
+    slug: 'cmos-standard-cells',
+    course: 'Digital VLSI Design',
+    title: 'After the layout',
+    note: 'How much delay do the wires add?',
+  },
+  {
+    slug: 'fsm-encoding',
+    course: 'VLSI Design Flow',
+    title: 'One controller, two encodings',
+    note: 'Compare two encodings before physical design.',
+  },
+  {
+    slug: 'speaker-verification',
+    course: 'Machine Learning',
+    title: 'A voice in the noise',
+    note: 'See where a clean-audio result breaks down.',
+  },
+];
+---
+
+<section class="bench" aria-labelledby="bench-title">
+  <header>
+    <p class="datum-label">SEMESTER FIELDNOTES</p>
+    <h3 id="bench-title">From the lab bench</h3>
+  </header>
+  <ul>
+    {notes.map((note) => (
+      <li>
+        <a href={`/work/${note.slug}/`}>
+          <ProjectSticker projectId={note.slug} size="mini" />
+          <span>
+            <small>{note.course}</small>
+            <strong>{note.title}</strong>
+            <span class="bench-note">{note.note}</span>
+          </span>
+          <span class="bench-arrow" aria-hidden="true">
+            ↗
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .bench {
+    margin-block: clamp(2.25rem, 5vw, 4.5rem);
+    border-block: 2px solid var(--ink);
+  }
+  .bench header {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.15rem;
+    row-gap: 0.15rem;
+    align-items: baseline;
+    padding: 1.1rem 0 0.8rem;
+  }
+  .bench header p,
+  .bench h3 {
+    margin: 0;
+  }
+  .bench h3 {
+    font: 650 clamp(1.45rem, 3vw, 2.25rem)/1.08 var(--display);
+    letter-spacing: -0.045em;
+  }
+  .bench ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--rule);
+  }
+  .bench li + li {
+    border-inline-start: 1px solid var(--rule);
+  }
+  .bench li a {
+    display: grid;
+    color: var(--ink);
+    grid-template-columns: auto 1fr auto;
+    gap: 0.7rem;
+    align-items: start;
+    min-height: 5rem;
+    padding: 1.15rem 0.75rem;
+    text-decoration: none;
+  }
+  .bench small {
+    display: block;
+    margin: 0 0 0.25rem;
+    color: var(--secondary);
+    font: 600 0.72rem/1.3 var(--mono);
+  }
+  .bench strong {
+    display: block;
+    font: 650 clamp(1.04rem, 1.6vw, 1.35rem)/1.1 var(--display);
+    letter-spacing: -0.025em;
+  }
+  .bench-note {
+    display: block;
+    font: 400 0.97rem/1.3 var(--body);
+    color: var(--secondary);
+    margin-top: 0.35rem;
+  }
+  .bench-arrow {
+    font: 500 1.1rem/1.2 var(--mono);
+  }
+  .bench li a:is(:hover, :focus-visible) strong {
+    color: var(--signal);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  @media (max-width: 750px) {
+    .bench ul {
+      grid-template-columns: 1fr;
+    }
+    .bench li + li {
+      border-inline-start: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .bench li a {
+      padding: 1rem 0.2rem;
+      align-items: center;
+    }
+  }
+</style>

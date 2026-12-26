@@ -1,17 +1,19 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
 const root = process.cwd();
-const assetDirectory = join(root, 'dist', '_astro');
+const distDirectory = join(root, 'dist');
+const assetDirectory = join(distDirectory, '_astro');
 const fontDirectory = join(root, 'dist', 'fonts');
 const failures = [];
-const productionHostname = new URL(process.env.SITE_URL ?? 'https://leelanshkharbanda.github.io')
-  .hostname;
+const productionOrigin = new URL(process.env.SITE_URL ?? 'https://leelanshkharbanda.github.io')
+  .origin;
+const productionHostname = new URL(productionOrigin).hostname;
 
 const gzipSize = (buffer) => gzipSync(buffer).length;
 const files = readdirSync(assetDirectory);
-const cssBytes = files
+const builtCssBytes = files
   .filter((file) => file.endsWith('.css'))
   .reduce((total, file) => total + gzipSize(readFileSync(join(assetDirectory, file))), 0);
 const inspectorBytes = files
@@ -27,7 +29,6 @@ const fontBytes = readdirSync(fontDirectory)
   .filter((file) => file.endsWith('.woff2'))
   .reduce((total, file) => total + statSync(join(fontDirectory, file)).size, 0);
 
-if (cssBytes > 30_000) failures.push(`CSS exceeds 30 KB gzip: ${cssBytes}`);
 if (inspectorBytes > 75_000)
   failures.push(`Inspector JavaScript exceeds 75 KB gzip: ${inspectorBytes}`);
 if (signalToyBytes > 6_000)
@@ -44,13 +45,102 @@ function htmlFiles(directory) {
   });
 }
 
+function attribute(tag, name) {
+  const matches = tag.match(
+    new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'=<>\x60]+))`, 'i'),
+  );
+  return matches?.[1] ?? matches?.[2] ?? matches?.[3] ?? '';
+}
+
+function styleImports(css) {
+  const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  return [...stripped.matchAll(/@import\s*(?:url\(\s*)?(?:"([^"]*)"|'([^']*)'|([^\s;)]+))/gi)].map(
+    ([, doubleQuoted, singleQuoted, bare]) => doubleQuoted ?? singleQuoted ?? bare,
+  );
+}
+
+function cssBudget(html, route, file) {
+  const routeUrl = new URL(route, productionOrigin);
+  const visited = new Set();
+  let linkedCssGzipBytes = 0;
+
+  function addStylesheet(href, baseUrl) {
+    const url = new URL(href, baseUrl);
+    if (url.origin !== productionOrigin) {
+      failures.push(`Unexpected external stylesheet in ${file}: ${url.href}`);
+      return;
+    }
+    // Repeated links/imports to one built file do not require a second transfer.
+    const pathname = decodeURIComponent(url.pathname);
+    if (visited.has(pathname)) return;
+    visited.add(pathname);
+    const target = resolve(distDirectory, `.${pathname}`);
+    const relativePath = relative(distDirectory, target);
+    if (!relativePath || relativePath.startsWith(`..${sep}`) || isAbsolute(relativePath)) {
+      failures.push(`Stylesheet resolves outside the build in ${file}: ${href}`);
+      return;
+    }
+    let content;
+    try {
+      content = readFileSync(target);
+    } catch {
+      failures.push(`Missing built stylesheet in ${file}: ${href}`);
+      return;
+    }
+    linkedCssGzipBytes += gzipSize(content);
+    for (const imported of styleImports(content.toString('utf8'))) addStylesheet(imported, url);
+  }
+
+  for (const tag of html.match(/<link\b[^>]*>/gi) ?? []) {
+    const rel = attribute(tag, 'rel').toLowerCase().split(/\s+/);
+    if (
+      rel.includes('stylesheet') ||
+      (rel.includes('preload') && attribute(tag, 'as') === 'style')
+    ) {
+      const href = attribute(tag, 'href').replaceAll('&amp;', '&');
+      if (!href) failures.push(`Stylesheet has no href in ${file}`);
+      else addStylesheet(href, routeUrl);
+    }
+  }
+  const styleBlocks = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi)].map(
+    ([, css]) => css,
+  );
+  for (const css of styleBlocks) {
+    for (const imported of styleImports(css)) addStylesheet(imported, routeUrl);
+  }
+  // Inline rules already travel in the HTML. Count them together at gzip size
+  // rather than charging each declaration a separate compression header.
+  const inlineCss = [
+    ...styleBlocks,
+    ...(html.match(/<[a-z][^>]*\sstyle\s*=[^>]*>/gi) ?? []).map((tag) => attribute(tag, 'style')),
+  ]
+    .join('\n')
+    .trim();
+  const inlineCssGzipBytes = inlineCss ? gzipSize(Buffer.from(inlineCss)) : 0;
+  return {
+    linkedCssGzipBytes,
+    inlineCssGzipBytes,
+    gzipBytes: linkedCssGzipBytes + inlineCssGzipBytes,
+  };
+}
+
+const cssByRoute = {};
+let maxCssBytes = 0;
 let maxInlineBytes = 0;
 let maxDiagramGzipBytes = 0;
 let maxDiagramNodes = 0;
 let thirdPartyRequests = 0;
 
-for (const file of htmlFiles(join(root, 'dist'))) {
+for (const file of htmlFiles(distDirectory).sort()) {
   const html = readFileSync(file, 'utf8');
+  const route = `/${relative(distDirectory, file).split(sep).join('/')}`.replace(
+    /index\.html$/,
+    '',
+  );
+  const css = cssBudget(html, route, file);
+  cssByRoute[route] = css;
+  maxCssBytes = Math.max(maxCssBytes, css.gzipBytes);
+  if (css.gzipBytes > 30_000) failures.push(`CSS exceeds 30 KB gzip on ${route}: ${css.gzipBytes}`);
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)]
     .filter((match) => !/application\/ld\+json/i.test(match[0]))
     .map((match) => match[1])
@@ -91,7 +181,9 @@ if (thirdPartyRequests > 0)
 console.log(
   JSON.stringify(
     {
-      cssGzipBytes: cssBytes,
+      cssGzipBytes: maxCssBytes,
+      builtCssGzipBytes: builtCssBytes,
+      cssByRoute,
       inspectorGzipBytes: inspectorBytes,
       signalToyGzipBytes: signalToyBytes,
       diagramInspectorGzipBytes: diagramInspectorBytes,

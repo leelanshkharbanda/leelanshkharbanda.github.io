@@ -231,7 +231,6 @@
   }
 
   .spec-strip dd,
-  .evidence-ledger td,
   .trace-inspector__metrics,
   .work-index__metric,
   .ist-clock,
@@ -490,8 +489,7 @@
     line-height: 1.55;
   }
 
-  .hero-actions,
-  .case-links {
+  .hero-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 0.8rem;
@@ -637,9 +635,7 @@
     text-decoration: none;
   }
 
-  .project-card__status-note,
-  .case-status-note,
-  .resume-project__note {
+  .project-card__status-note {
     color: var(--signal);
     font-family: var(--mono);
     font-size: 0.72rem;
@@ -703,8 +699,7 @@
   }
 
   .project-card:hover .project-visual__root,
-  .project-card:focus-within .project-visual__root,
-  .case-body > .project-visual__root {
+  .project-card:focus-within .project-visual__root {
     view-transition-name: var(--visual-transition-name, none);
   }
 
@@ -1692,30 +1687,6 @@
     color: var(--secondary);
   }
 
-  .case-hero {
-    padding-block: clamp(3rem, 7vw, 6rem);
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .case-hero h1 {
-    max-width: 16ch;
-  }
-
-  .case-hero__question {
-    max-width: 44ch;
-    font-family: var(--display);
-    font-size: clamp(1.5rem, 2.6vw, 2.4rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-  }
-
-  .case-hero__summary {
-    max-width: 68ch;
-    color: var(--secondary);
-    font-size: 1.2rem;
-  }
-
   .spec-strip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1747,125 +1718,7 @@
     font-weight: 600;
   }
 
-  .case-facts {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1px;
-    margin: 1rem 0 0;
-    border: 1px solid var(--rule);
-    background: var(--rule);
-  }
-
-  .case-facts > div {
-    min-width: 0;
-    padding: 1rem;
-    background: var(--paper);
-  }
-
-  .case-facts dt {
-    margin-bottom: 0.5rem;
-    color: var(--secondary);
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .case-facts dd {
-    margin: 0;
-    font-size: 0.95rem;
-  }
-
-  .case-body {
-    display: grid;
-    min-width: 0;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.5rem, 6vw, 5rem);
-    padding-block: clamp(3.5rem, 7vw, 6rem);
-  }
-
-  .case-body > * {
-    min-width: 0;
-  }
-
-  .case-summary {
-    max-width: 72ch;
-    padding: 1.5rem;
-    border-left: 4px solid var(--signal);
-    background: var(--paper);
-  }
-
-  .case-summary p:last-child {
-    margin-bottom: 0;
-  }
-
-  .case-summary__credit {
-    color: var(--secondary);
-    font-size: 0.95rem;
-  }
-
-  .case-body > .project-visual__root,
-  .case-breakout {
-    width: 100%;
-  }
-
-  .case-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2rem;
-  }
-
-  .case-toc {
-    display: none;
-  }
-
   @media (min-width: 1120px) {
-    .case-layout {
-      grid-template-columns: 200px minmax(0, 66ch);
-      column-gap: clamp(2.5rem, 5vw, 5rem);
-      justify-content: center;
-      align-items: start;
-    }
-
-    .case-toc {
-      display: block;
-      position: sticky;
-      top: 5.5rem;
-      max-height: calc(100vh - 7rem);
-      overflow-y: auto;
-      padding-top: 0.5rem;
-      border-top: 2px solid var(--ink);
-      font-family: var(--mono);
-      font-size: 0.75rem;
-    }
-
-    .case-toc__title {
-      margin: 0 0 0.75rem;
-      color: var(--signal);
-      font-size: 0.65rem;
-      font-weight: 650;
-      letter-spacing: 0.08em;
-    }
-
-    .case-toc ol {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .case-toc li + li {
-      margin-top: 0.45rem;
-    }
-
-    .case-toc a {
-      color: var(--secondary);
-      text-decoration: none;
-    }
-
-    .case-toc a:hover,
-    .case-toc a:focus-visible {
-      color: var(--signal);
-    }
   }
 
   .trace-inspector-shell {
@@ -2393,14 +2246,6 @@
     text-transform: uppercase;
   }
 
-  .evidence-ledger {
-    border-top: 4px solid var(--signal);
-  }
-
-  .evidence-ledger__heading h2 {
-    font-size: clamp(2rem, 3.5vw, 3.25rem);
-  }
-
   .table-scroll {
     overflow-x: auto;
     border: 1px solid var(--rule);
@@ -2456,202 +2301,6 @@
   }
 
   @media (min-width: 641px) {
-    .evidence-ledger td:last-child a {
-      white-space: nowrap;
-    }
-  }
-
-  .case-limits {
-    max-width: 72ch;
-    padding: 1.5rem;
-    border: 1px solid var(--ink);
-    border-top: 4px solid var(--signal);
-  }
-
-  .case-limits h2 {
-    font-size: clamp(2rem, 3.5vw, 3.25rem);
-  }
-
-  .case-limits li {
-    margin-bottom: 0.75rem;
-  }
-
-  .case-next {
-    margin-top: 1.5rem;
-    padding-top: 1.25rem;
-    border-top: 1px solid var(--rule);
-    color: var(--secondary);
-  }
-
-  .next-project {
-    border-top: 4px solid var(--signal);
-    background: var(--ink);
-    color: var(--paper);
-  }
-
-  .next-project__inner {
-    padding-block: clamp(2rem, 5vw, 4rem);
-  }
-
-  .next-project .datum-label {
-    color: var(--dark-signal);
-  }
-
-  .next-project a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 2rem;
-    font-family: var(--display);
-    font-size: clamp(2rem, 5vw, 4.5rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.05;
-    text-decoration: none;
-    transition: color 160ms ease;
-  }
-
-  .next-project a > span:first-child {
-    min-width: 0;
-    overflow-wrap: normal;
-  }
-
-  .next-project a > span:last-child {
-    flex: none;
-  }
-
-  .next-project a:hover,
-  .next-project a:focus-visible {
-    color: var(--dark-signal);
-  }
-
-  .resume-page {
-    padding-block: 2rem 5rem;
-  }
-
-  .resume-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 2rem;
-  }
-
-  .resume-header {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(15rem, 0.7fr);
-    gap: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 4px solid var(--signal);
-  }
-
-  .resume-header h1 {
-    margin-bottom: 0.5rem;
-    font-size: clamp(2.75rem, 5vw, 4.5rem);
-  }
-
-  .resume-header__positioning {
-    margin-bottom: 0.25rem;
-    font-family: var(--display);
-    font-size: 1.3rem;
-    font-weight: 600;
-  }
-
-  .resume-header address {
-    display: grid;
-    align-content: end;
-    justify-items: start;
-    gap: 0.35rem;
-    font-family: var(--mono);
-    font-size: 0.76rem;
-  }
-
-  .resume-section {
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .resume-section h2 {
-    max-width: none;
-    margin-bottom: 1rem;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .resume-section > p {
-    max-width: 78ch;
-  }
-
-  .resume-entry {
-    display: flex;
-    justify-content: space-between;
-    gap: 2rem;
-  }
-
-  .resume-entry h3,
-  .resume-project h3 {
-    margin-bottom: 0.25rem;
-    font-size: 1.15rem;
-    letter-spacing: -0.015em;
-  }
-
-  .resume-entry p,
-  .resume-project p {
-    max-width: 68ch;
-    margin-bottom: 0.35rem;
-    font-size: 0.95rem;
-  }
-
-  .resume-project {
-    padding-block: 0.9rem;
-    border-bottom: 1px solid color-mix(in srgb, var(--rule) 55%, transparent);
-  }
-
-  .resume-project:last-child {
-    border-bottom: 0;
-  }
-
-  .resume-project__heading {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .resume-project__heading p,
-  .resume-project__role,
-  .resume-project__stack {
-    color: var(--secondary);
-    font-family: var(--mono);
-    font-size: 0.7rem;
-  }
-
-  .resume-project a {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-  }
-
-  .resume-toolkit {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.5rem;
-  }
-
-  .resume-toolkit h3 {
-    margin-bottom: 0.35rem;
-    font-family: var(--mono);
-    font-size: 0.75rem;
-    letter-spacing: 0;
-    text-transform: uppercase;
-  }
-
-  .resume-toolkit p {
-    margin-bottom: 0;
-    font-size: 0.95rem;
   }
 
   .not-found {
@@ -2752,10 +2401,6 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    .case-facts {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
     .trace-inspector__panel {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2808,8 +2453,7 @@
     }
 
     .contact-block,
-    .site-footer__top,
-    .resume-header {
+    .site-footer__top {
       grid-template-columns: minmax(0, 1fr);
     }
 
@@ -2820,11 +2464,6 @@
     .site-footer__top {
       display: grid;
       align-items: start;
-    }
-
-    .resume-toolkit {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1rem;
     }
   }
 
@@ -2858,8 +2497,7 @@
       padding-block: 3.5rem;
     }
 
-    .hero-actions .button,
-    .case-links .button {
+    .hero-actions .button {
       width: 100%;
     }
 
@@ -2883,13 +2521,8 @@
 
     .spec-strip,
     .archive-grid,
-    .toolkit-grid,
-    .case-facts {
+    .toolkit-grid {
       grid-template-columns: minmax(0, 1fr);
-    }
-
-    .case-facts > div {
-      padding: 0.85rem;
     }
 
     .trace-section__heading {
@@ -2929,17 +2562,6 @@
       grid-template-columns: minmax(0, 1fr);
     }
 
-    .resume-entry {
-      display: grid;
-      gap: 0.5rem;
-    }
-
-    .next-project a {
-      gap: 0.75rem;
-      align-items: end;
-      font-size: clamp(1.6rem, 8vw, 2.8rem);
-    }
-
     .not-found {
       min-height: calc(100svh - 4.5rem);
     }
@@ -2955,8 +2577,6 @@
     .button,
     .project-card,
     .contact-block,
-    .case-summary,
-    .case-limits,
     .toolkit-group,
     .trace-inspector__root,
     .trace-section {
@@ -3002,77 +2622,6 @@
       width: 100%;
       max-width: none;
       padding: 0;
-    }
-
-    .resume-header {
-      grid-template-columns: 1.4fr 0.6fr;
-      gap: 5mm;
-      padding-bottom: 2mm;
-      border-bottom: 2pt solid black;
-    }
-
-    .resume-page {
-      padding: 0;
-    }
-
-    .resume-header h1 {
-      margin: 0;
-      font-size: 22pt;
-    }
-
-    .resume-header__positioning {
-      margin: 0;
-      font-size: 10pt;
-    }
-
-    .resume-header p,
-    .resume-header address {
-      margin: 0;
-      font-size: 8.5pt;
-    }
-
-    .resume-section {
-      padding: 1.5mm 0;
-      break-inside: avoid;
-    }
-
-    .resume-section h2 {
-      margin-bottom: 1mm;
-      font-size: 7.6pt;
-    }
-
-    .resume-project {
-      padding: 0.9mm 0;
-      break-inside: avoid;
-    }
-
-    .resume-entry h3,
-    .resume-project h3 {
-      font-size: 9.2pt;
-    }
-
-    .resume-project p,
-    .resume-entry p {
-      margin-bottom: 0.3mm;
-      font-size: 7.6pt;
-    }
-
-    .resume-project__heading p,
-    .resume-project__role,
-    .resume-project__stack,
-    .resume-project__note,
-    .resume-project a {
-      font-size: 6.8pt;
-    }
-
-    .resume-toolkit {
-      grid-template-columns: repeat(3, 1fr);
-      gap: 3mm;
-    }
-
-    .resume-toolkit h3,
-    .resume-toolkit p {
-      font-size: 7pt;
     }
 
     a {

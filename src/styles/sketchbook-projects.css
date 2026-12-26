@@ -327,7 +327,7 @@ html[data-motion='reduced'] .home-ledger__pip {
   }
 }
 
-/* Archive cards: wrap spec values naturally (no ellipses clipping) & align bottoms */
+/* Archive cards: wrap spec values and align bottoms without overriding Index/filter hiding. */
 .project-card--archive .project-card__spec-strip {
   margin-top: 1rem;
 }
@@ -341,11 +341,11 @@ html[data-motion='reduced'] .home-ledger__pip {
 .archive-grid {
   align-items: stretch;
 }
-.archive-grid > .work-item {
+.work-grid[data-view='cards'] .archive-grid > .work-item:not(.is-hidden) {
   display: flex;
   flex-direction: column;
 }
-.archive-grid .work-item__card {
+.work-grid[data-view='cards'] .archive-grid .work-item__card {
   display: flex;
   flex: 1;
 }
