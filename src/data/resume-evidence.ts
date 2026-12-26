@@ -53,7 +53,7 @@ const voice = {
 export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> = {
   'moe-memory-wall': {
     scope: 'Group architecture project',
-    summary: `Simulated expert prefetching and bounded HBM caching in C++/Python. At a 64-expert cache budget, decode was ${moe.speedup} faster on TinyMoE prose and ${moe.calibrated} on Mixtral-calibrated routing versus on-demand LRU.`,
+    summary: `Simulated expert prefetching and bounded HBM caching in C++/Python. At a 64-expert cache (batch 1, H100 model), spec-hybrid gave decode speedups of ${moe.speedup} on TinyMoE prose and ${moe.calibrated} on Mixtral-calibrated routing vs on-demand LRU.`,
     proof: {
       cue: `${moe.speedup} simulated`,
       question: 'Compare decode latency',
@@ -95,7 +95,7 @@ export const resumeProjectDetails: Record<ResumeProjectId, ResumeProjectDetail> 
   },
   'speaker-verification': {
     scope: speakerEvidence.course,
-    summary: `Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded ${voice.clean} raw equal error rate on clean development trials and tested noise sensitivity.`,
+    summary: `Built a phase-based GMM-UBM speaker verifier with speaker-disjoint evaluation. Recorded a ${voice.clean} raw equal error rate on clean development trials and tested noise sensitivity.`,
     proof: {
       cue: `${voice.clean} clean EER`,
       question: 'Compare verification error',
