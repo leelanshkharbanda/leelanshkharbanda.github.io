@@ -88,7 +88,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'life-os': {
-    indexDescriptor: 'Personal information retrieval',
+    indexDescriptor: 'Local information retrieval',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Tauri 2 Desktop',
@@ -118,7 +118,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'hpc-boost': {
-    indexDescriptor: 'CPU-counter malware detection',
+    indexDescriptor: 'CPU malware detection',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'x86-64 KVM PMU',

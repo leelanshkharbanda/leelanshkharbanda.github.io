@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 test.use({ reducedMotion: 'reduce' });
 
 const expected = [
-  ['hpc-boost', 'CPU-counter malware detection', 'Team research'],
+  ['hpc-boost', 'CPU malware detection', 'Team research'],
   ['moe-memory-wall', 'GPU expert prefetch', 'Group coursework'],
   ['kladde', 'Offline encrypted journal', 'Solo'],
-  ['life-os', 'Personal information retrieval', 'Team project'],
+  ['life-os', 'Local information retrieval', 'Team project'],
   ['chronos-dsp', 'Wireless channel simulator', 'Solo'],
   ['modulation-studio', 'Browser modulation lab', 'Team project'],
   ['cmos-standard-cells', 'Cell design and layout', 'Individual coursework'],
@@ -52,9 +52,7 @@ test('phone index retains compact purpose, ownership and metric while Cards reta
   const box = await first.boundingBox();
   expect(box!.height).toBeLessThanOrEqual(130);
   await expect(first.locator('.work-index__technologies')).toBeHidden();
-  await expect(first.locator('.work-index__descriptor')).toHaveText(
-    'CPU-counter malware detection',
-  );
+  await expect(first.locator('.work-index__descriptor')).toHaveText('CPU malware detection');
   await expect(first.locator('.work-index__metric')).toContainText('0.889 F1');
   await page.getByRole('button', { name: 'SYSTEMS', exact: true }).click();
   const journal = page.getByRole('link', { name: /P-03.*Kladde.*Offline encrypted journal.*Solo/ });

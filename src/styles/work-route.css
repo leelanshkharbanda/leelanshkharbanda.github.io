@@ -251,7 +251,7 @@
     letter-spacing: 0.08em;
   }
 
-  .work-index-header span:last-child {
+  .work-index-header > span:last-child {
     text-align: right;
   }
 
@@ -391,6 +391,15 @@
     text-align: left;
   }
 
+  /* In the narrower index, the purpose, metric and ownership take priority.
+     Full technology stacks remain available in Cards and in every case. */
+  @media (max-width: 1120px) {
+    .work-index__technologies,
+    .work-index-header__tech {
+      display: none;
+    }
+  }
+
   @media (max-width: 1100px) {
     .project-list .project-card {
       grid-template-columns: minmax(0, 1fr);
@@ -428,12 +437,6 @@
     .work-index__stack,
     .work-index__metric {
       grid-column: 2;
-    }
-
-    /* The purpose, metric and ownership fit the compact index. The full
-       technology stack remains available in Cards and the case itself. */
-    .work-index__technologies {
-      display: none;
     }
 
     .work-index__credit {
