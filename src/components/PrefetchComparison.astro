@@ -1,42 +1,35 @@
 ---
 import ProofPageMark from './ProofPageMark.astro';
+import { moeEvidence, decodeLatencyDisplay, decodeSpeedupDisplay } from '../data/moe-evidence';
 
 interface Props {
   projectTitle: string;
 }
 const { projectTitle } = Astro.props;
 
+const { conditions, tinyMoeProse, calibrated, uniform } = moeEvidence;
+const { lru, stMoe, specHybrid } = tinyMoeProse;
 const policies = [
   {
-    id: 'lru',
-    label: 'On demand + LRU',
-    total: 21.18,
-    stall: 10.85,
+    ...lru,
     caption: 'Wait for the weight',
     note: 'If the requested expert is missing from the cache, the GPU waits for its weights to arrive. Here, that wait accounts for just over half the decode step.',
   },
   {
-    id: 'st-moe',
-    label: 'ST-MoE reimplementation',
-    total: 21.63,
-    stall: 11.3,
+    ...stMoe,
     caption: 'Moving more isn’t enough',
-    note: 'This prefetch policy moved 23.3% more data than on-demand LRU and still left the GPU waiting longer. Making early transfers is only useful if they bring in the weights decode actually needs.',
+    note: `This prefetch policy moved ${stMoe.extraTrafficPercent.toFixed(1)}% more data than on-demand LRU and still left the GPU waiting longer. Making early transfers is only useful if they bring in the weights decode actually needs.`,
   },
   {
-    id: 'spec-hybrid',
+    ...specHybrid,
     label: 'Our spec-hybrid prefetch',
-    total: 16.65,
-    stall: 6.32,
     caption: 'Less waiting, more traffic',
-    note: 'This policy cut time spent waiting for weights by 41.7% and made the full decode step 1.27× as fast, while moving 5.0% more data than on-demand LRU.',
+    note: `This policy cut time spent waiting for weights by ${specHybrid.waitReductionPercent.toFixed(1)}% and made the full decode step ${decodeSpeedupDisplay(specHybrid.speedup)} as fast, while moving ${specHybrid.extraTrafficPercent.toFixed(1)}% more data than on-demand LRU.`,
   },
 ] as const;
 
 const scaleMs = 25;
 const ticks = [0, 5, 10, 15, 20, 25];
-const source =
-  'https://github.com/leelanshkharbanda/MoE-Memory-Wall-CA-Project/blob/9e2e984bc6cba42199b6b28466debc1cbfc755f7/RESULTS.md';
 ---
 
 <section
@@ -60,7 +53,7 @@ const source =
       <div class="prefetch__board-header">
         <div>
           <h3 id="prefetch-figure-title">One decode step</h3>
-          <p>TinyMoE prose · batch 1 · simulated 80 GB H100 · cache C = 64</p>
+          <p>{`${tinyMoeProse.workload} · batch ${conditions.batch} · simulated ${conditions.memoryGB} GB ${conditions.gpu} · cache C = ${conditions.cacheExperts}`}</p>
         </div>
         <div class="prefetch__legend" aria-hidden="true">
           <span>
@@ -102,9 +95,9 @@ const source =
                 class="prefetch__total"
                 style={
                   '--total-width:' +
-                  (policy.total / scaleMs) * 100 +
+                  (policy.totalMs / scaleMs) * 100 +
                   '%;--waiting-width:' +
-                  (policy.stall / policy.total) * 100 +
+                  (policy.stallMs / policy.totalMs) * 100 +
                   '%;'
                 }
               >
@@ -113,9 +106,9 @@ const source =
             </span>
             <span class="prefetch__values" id={'prefetch-policy-value-' + policy.id}>
               <span>
-                <strong>{policy.total.toFixed(2)} ms</strong> total
+                <strong>{decodeLatencyDisplay(policy.totalMs)} ms</strong> total
               </span>
-              <span>{policy.stall.toFixed(2)} ms waiting</span>
+              <span>{decodeLatencyDisplay(policy.stallMs)} ms waiting</span>
             </span>
           </label>
         ))}
@@ -133,13 +126,13 @@ const source =
 
     <figcaption class="prefetch__caption">
       <p>
-        These are simulator outputs, not GPU benchmarks. The same spec-hybrid policy was only 1.04×
-        as fast on <a href={source + '#L232-L239'}>synthetic Mixtral-calibrated routing</a>. On{' '}
-        <a href={source + '#L277-L282'}>uniform random routing</a>, the separately tested ST-hybrid
-        policy showed no gain.
+        {`These are simulator outputs, not GPU benchmarks. The same ${calibrated.policy} policy was only ${decodeSpeedupDisplay(calibrated.speedup)} as fast on `}
+        <a href={calibrated.source}>{`synthetic ${calibrated.workload}`}</a>. On{' '}
+        <a href={uniform.source}>{uniform.workload}</a>
+        {`, the separately tested ${uniform.policyLabel} policy showed no gain.`}
       </p>
-      <a class="arrow-link" href={source + '#L138-L145'}>
-        TinyMoE prose results <span aria-hidden="true">↗</span>
+      <a class="arrow-link" href={tinyMoeProse.source}>
+        {tinyMoeProse.workload} results <span aria-hidden="true">↗</span>
       </a>
     </figcaption>
   </figure>

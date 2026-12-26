@@ -6,6 +6,7 @@ import {
   zeroDbEer,
   eerDisplay,
 } from './course-evidence.ts';
+import { moeEvidence, decodeSpeedupDisplay } from './moe-evidence.ts';
 
 export interface ProjectSocialCard {
   badge: string;
@@ -55,9 +56,9 @@ export const projectSocialCards = {
   'moe-memory-wall': {
     badge: 'COMPUTER ARCHITECTURE',
     title: ['MoE Memory', 'Wall'],
-    result: '1.27×',
+    result: decodeSpeedupDisplay(moeEvidence.tinyMoeProse.specHybrid.speedup),
     qualifier: 'Simulated decode speedup',
-    detail: 'TinyMoE prose vs on-demand LRU',
+    detail: `${moeEvidence.tinyMoeProse.workload} vs on-demand LRU`,
     color: '#d9c9ff',
   },
   'chronos-dsp': {
