@@ -25,6 +25,30 @@ async function contactChoicesFit(page: Page) {
     .toBe(true);
 }
 
+test('the closing colophon stays compact at ordinary desktop, tablet and phone widths', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const sizes = [
+    { width: 1440, height: 900, budget: 420 },
+    { width: 820, height: 900, budget: 420 },
+    { width: 390, height: 664, budget: 500 },
+    { width: 320, height: 740, budget: 600 },
+  ];
+  for (const { width, height, budget } of sizes) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/about/#contact');
+    await page.evaluate(() => document.fonts.ready);
+    const footer = page.locator('#contact');
+    await expect(footer.locator('.closing-signature__plate svg')).toBeVisible();
+    const actual = await footer.evaluate((element) => element.getBoundingClientRect().height);
+    expect(actual, `Closing colophon at ${width}px`).toBeLessThanOrEqual(budget);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
 test('ordinary phone contact exposes all destinations and controls without a second scroll', async ({
   page,
 }) => {

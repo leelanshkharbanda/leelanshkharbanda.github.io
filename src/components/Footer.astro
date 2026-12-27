@@ -13,17 +13,18 @@ import '../styles/closing-signature.css';
   <div class="closing-instrument__stage">
     <div class="page-shell closing-instrument__shell">
       <div class="closing-instrument__grid">
+        <p class="closing-contact__kicker">
+          <span aria-hidden="true"></span> Say hi.
+        </p>
         <div class="closing-contact">
-          <p class="closing-contact__kicker">THANKS FOR LOOKING · CONTACT</p>
           <h2 class="closing-signature__headline">
-            Say hi<span aria-hidden="true">.</span>
+            <a class="closing-contact__email" href={`mailto:${site.email}?subject=Portfolio`}>
+              {site.email}
+            </a>
           </h2>
           <p class="closing-contact__availability">
-            If you work on hardware, computer architecture, or systems, I’d like to hear about it.
+            Hardware, architecture, systems. I’d like to hear what you’re working on.
           </p>
-          <a class="closing-contact__email" href={`mailto:${site.email}?subject=Portfolio`}>
-            {site.email}
-          </a>
           <div class="closing-contact__actions">
             <button
               class="copy-email"
@@ -34,14 +35,12 @@ import '../styles/closing-signature.css';
               aria-label="Copy email"
             >
               <span class="copy-email__sizer" aria-hidden="true">
-                COPIED TO CLIPBOARD
+                Use email link
               </span>
               <span class="copy-email__roll" aria-hidden="true">
                 <span class="copy-email__face copy-email__face--default">Copy email</span>
-                <span class="copy-email__face copy-email__face--copied">COPIED TO CLIPBOARD</span>
-                <span class="copy-email__face copy-email__face--error">
-                  COPY FAILED — CLICK MAILTO
-                </span>
+                <span class="copy-email__face copy-email__face--copied">Email copied</span>
+                <span class="copy-email__face copy-email__face--error">Use email link</span>
               </span>
             </button>
             <span class="sr-only copy-status" role="status" aria-live="polite"></span>
@@ -87,14 +86,10 @@ import '../styles/closing-signature.css';
           <div class="closing-signature__plate">
             <BlueIdentityMark />
           </div>
-          <p class="closing-signature__folio">
-            Field book <span>·</span> Endnote
-          </p>
         </div>
 
         <div class="closing-rail">
           <p class="closing-rail__id">
-            <span class="availability-beacon" aria-hidden="true"></span>
             <span>© 2026 {site.name} · IIIT Delhi</span>
           </p>
 
