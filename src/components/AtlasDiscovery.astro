@@ -45,19 +45,25 @@ const proofFor = (id: string) => proof[id as keyof typeof proof];
               </span>{' '}
               / {project.data.creditLabel?.split(' · ')[0] ?? roleLabels[project.data.role]}
             </span>
-            <ProjectSticker projectId={project.id} size="mini" />
           </div>
           <div class="atlas-discovery__subject">
             <h3>
               <a id={origin} class="atlas-specimen-title" href={casePath}>
-                {project.data.title.split(':')[0]} <span aria-hidden="true">→</span>
+                {project.data.title.split(':')[0]}
+                {'\u00a0'}
+                <span aria-hidden="true">→</span>
               </a>
             </h3>
             <p class="atlas-discovery__descriptor">{meta.indexDescriptor}</p>
           </div>
-          <div class="atlas-discovery__metric">
-            <strong>{metricValue}</strong>
-            <span>{metricScope}</span>
+          <div class="atlas-discovery__evidence">
+            <div class="atlas-discovery__artifact" aria-hidden="true">
+              <ProjectSticker projectId={project.id} size="deck" />
+            </div>
+            <div class="atlas-discovery__metric">
+              <strong>{metricValue}</strong>
+              <span>{metricScope}</span>
+            </div>
           </div>
           <div class="atlas-discovery__actions">
             {evidence && (

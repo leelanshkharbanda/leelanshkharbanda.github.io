@@ -1040,6 +1040,27 @@ test('signal toy exposes native 2D controls and keeps pointer handles separate',
   await expect(transmitter).toHaveAttribute('transform', 'translate(104 104)');
 });
 
+test('channel sketch fader labels follow keyboard, preset and reset without a layout jump', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#channel-sketch');
+  const toy = page.locator('[data-signal-toy]');
+  const values = toy.locator('[data-control-value]');
+  const rx = toy.getByRole('slider', { name: 'Receiver X' });
+  await expect(values).toHaveText(['104', '104', '370', '82']);
+  const baseline = await rx.boundingBox();
+  await rx.focus();
+  await rx.press('End');
+  await expect(values.nth(2)).toHaveText('432');
+  await expect(toy.locator('[data-signal-handle="receiver"]')).toHaveAttribute('data-x', '432');
+  await toy.locator('[data-toy-preset="null"]').click();
+  await expect(values).toHaveText(['76', '152', '404', '152']);
+  await toy.getByRole('button', { name: /Reset/ }).click();
+  await expect(values).toHaveText(['104', '104', '370', '82']);
+  expect((await rx.boundingBox())?.width).toEqual(baseline?.width);
+});
+
 test('signal toy readouts tick after input and respect reduced motion', async ({ page }) => {
   await page.goto('/');
   const direct = page.locator('[data-toy-direct]');

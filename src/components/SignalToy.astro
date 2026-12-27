@@ -1,3 +1,14 @@
+---
+const handles = [
+  { id: 'transmitter', label: 'Transmitter', x: 104, y: 104 },
+  { id: 'receiver', label: 'Receiver', x: 370, y: 82 },
+] as const;
+const axes = [
+  { id: 'x', label: 'X', min: 48, max: 432 },
+  { id: 'y', label: 'Y', min: 54, max: 166 },
+] as const;
+---
+
 <div class="signal-toy" data-signal-toy data-pulse="idle">
   <div class="signal-toy__topline">
     <span>DIRECT / REFLECTED PATH</span>
@@ -212,60 +223,38 @@
 
   <div class="signal-toy__controls" id="signal-toy-instructions" hidden>
     <div class="signal-toy__axis-controls">
-      <div class="signal-toy__axis-group" role="group" aria-label="Transmitter position controls">
-        <span class="signal-toy__axis-title">Transmitter</span>
-        <label>
-          <span>X</span>
-          <input
-            data-toy-range="transmitter"
-            aria-label="Transmitter X"
-            aria-describedby="signal-toy-keyboard-help"
-            type="range"
-            min="48"
-            max="432"
-            value="104"
-          />
-        </label>
-        <label>
-          <span>Y</span>
-          <input
-            data-toy-range-y="transmitter"
-            aria-label="Transmitter Y"
-            aria-describedby="signal-toy-keyboard-help"
-            type="range"
-            min="54"
-            max="166"
-            value="104"
-          />
-        </label>
-      </div>
-      <div class="signal-toy__axis-group" role="group" aria-label="Receiver position controls">
-        <span class="signal-toy__axis-title">Receiver</span>
-        <label>
-          <span>X</span>
-          <input
-            data-toy-range="receiver"
-            aria-label="Receiver X"
-            aria-describedby="signal-toy-keyboard-help"
-            type="range"
-            min="48"
-            max="432"
-            value="370"
-          />
-        </label>
-        <label>
-          <span>Y</span>
-          <input
-            data-toy-range-y="receiver"
-            aria-label="Receiver Y"
-            aria-describedby="signal-toy-keyboard-help"
-            type="range"
-            min="54"
-            max="166"
-            value="82"
-          />
-        </label>
-      </div>
+      {handles.map((handle) => (
+        <div
+          class:list={[
+            'signal-toy__axis-group',
+            { 'signal-toy__axis-group--rx': handle.id === 'receiver' },
+          ]}
+          role="group"
+          aria-label={`${handle.label} position controls`}
+        >
+          <span class="signal-toy__axis-title">{handle.label}</span>
+          {axes.map((axis) => (
+            <label>
+              <span class="control-coordinate">
+                {axis.label}
+                <b aria-hidden="true" data-control-value>
+                  {handle[axis.id]}
+                </b>
+              </span>
+              <input
+                data-toy-range={axis.id === 'x' ? handle.id : undefined}
+                data-toy-range-y={axis.id === 'y' ? handle.id : undefined}
+                aria-label={`${handle.label} ${axis.label}`}
+                aria-describedby="signal-toy-keyboard-help"
+                type="range"
+                min={axis.min}
+                max={axis.max}
+                value={handle[axis.id]}
+              />
+            </label>
+          ))}
+        </div>
+      ))}
     </div>
   </div>
 
@@ -305,3 +294,99 @@
 
   initSignalToys();
 </script>
+
+<style>
+  /* One pair of controls per plotted handle. Keep the graph itself optically flat. */
+  .signal-toy__axis-group {
+    --control-ink: #dfff68;
+  }
+  .signal-toy__axis-group--rx {
+    --control-ink: #ff8a72;
+  }
+  .signal-toy__axis-title {
+    color: #e2eaf8;
+    font-size: 0.68rem;
+    font-weight: 650;
+  }
+  .signal-toy__axis-title::before {
+    content: '';
+    display: inline-block;
+    width: 0.48rem;
+    height: 0.48rem;
+    margin-inline-end: 0.45rem;
+    border-radius: 50%;
+    background: var(--control-ink);
+  }
+  .control-coordinate {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    font-size: 0.68rem;
+    line-height: 1;
+    letter-spacing: 0.015em;
+    color: #b8c9df;
+  }
+  .control-coordinate b {
+    color: var(--control-ink);
+    font-size: 0.74rem;
+    font-weight: 550;
+    font-variant-numeric: tabular-nums;
+  }
+  /* The native range still owns all pointer, keyboard and touch behavior. */
+  @media (forced-colors: none) {
+    .signal-toy__controls input[type='range'] {
+      --cap:
+        linear-gradient(90deg, transparent 43%, #0d1729 44% 55%, transparent 56%),
+        linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--control-ink), white 36%),
+          var(--control-ink) 52%,
+          color-mix(in srgb, var(--control-ink), #16263c 52%)
+        );
+      appearance: none;
+      margin: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .signal-toy__controls input[type='range']::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 8px;
+      background: #0e192b;
+      box-shadow:
+        inset 0 1px 1px #061224,
+        0 1px #8ea2bd;
+    }
+    .signal-toy__controls input[type='range']::-moz-range-track {
+      height: 5px;
+      border-radius: 8px;
+      background: #0e192b;
+      box-shadow:
+        inset 0 1px 1px #061224,
+        0 1px #8ea2bd;
+    }
+    .signal-toy__controls input[type='range']::-webkit-slider-thumb {
+      appearance: none;
+      box-sizing: border-box;
+      width: 15px;
+      height: 20px;
+      margin-top: -7px;
+      border: 1px solid #111923;
+      border-radius: 4px;
+      background: var(--cap);
+      box-shadow:
+        inset 0 1px 0 #ffffff9e,
+        0 2px 2px #081323a6;
+    }
+    .signal-toy__controls input[type='range']::-moz-range-thumb {
+      box-sizing: border-box;
+      width: 15px;
+      height: 20px;
+      border: 1px solid #111923;
+      border-radius: 4px;
+      background: var(--cap);
+      box-shadow:
+        inset 0 1px 0 #ffffff9e,
+        0 2px 2px #081323a6;
+    }
+  }
+</style>

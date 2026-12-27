@@ -4,6 +4,7 @@ import '../../styles/atlas-work.css';
 import '../../styles/fieldbook-work.css';
 import '../../styles/work-edition.css';
 import '../../styles/work-preview-course-archive.css';
+import '../../styles/work-gallery.css';
 import AtlasEvidencePocket from '../../components/AtlasEvidencePocket.astro';
 import { getEntry } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
@@ -265,11 +266,11 @@ const description =
         data-leaf-project={allProjects[0]!.id}
       >
         <div data-work-leaf-content>
-          <WorkProofLeaf project={allProjects[0]!} showArt />
+          <WorkProofLeaf project={allProjects[0]!} />
         </div>
         {allProjects.map((project) => (
           <template data-leaf-template={project.id}>
-            <WorkProofLeaf project={project} showArt={project.id === 'riscv-simulator'} />
+            <WorkProofLeaf project={project} />
           </template>
         ))}
       </aside>
@@ -290,18 +291,6 @@ const description =
     </a>
   </section>
 </BaseLayout>
-
-<style>
-  .work-item--compact :global(.project-card) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
-  }
-
-  .work-item--compact :global(.project-card h3) {
-    max-width: 28ch;
-    font-size: clamp(1.75rem, 3vw, 2.75rem);
-  }
-</style>
 
 <script>
   import '../../scripts/work-index';

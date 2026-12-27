@@ -1,9 +1,6 @@
 /* Work-only Field Book chapter: project identities, the filter register and
  * proof tabs share the same paper, rule and printed ink. Case CSS is unchanged. */
 @media screen {
-  .fieldbook-a .work-heading.playground-page-hero {
-    padding-block: clamp(0.9rem, 1.7vw, 1.4rem) 0.75rem;
-  }
   .fieldbook-a .work-heading .play-kicker {
     margin-bottom: 0.35rem;
     letter-spacing: 0.06em;
@@ -16,12 +13,6 @@
   }
   .fieldbook-a .work-section:has(.work-grid) {
     padding-block-end: clamp(1.6rem, 3vw, 2.8rem);
-  }
-  .fieldbook-a .work-section-heading .section-heading {
-    margin-bottom: clamp(0.9rem, 2vw, 1.5rem);
-  }
-  .fieldbook-a .work-section-heading .section-heading h2 {
-    font-size: clamp(1.9rem, 3vw, 2.8rem);
   }
   .fieldbook-a .work-contact {
     padding-block-start: clamp(1.2rem, 2vw, 2rem);
@@ -45,10 +36,6 @@
     opacity: 0.9;
     font-size: 0.63rem;
     margin-inline-start: 0.14rem;
-  }
-  .fieldbook-a .work-toolbar__right .work-view-btn,
-  .fieldbook-a .work-toolbar__right .work-search-btn {
-    min-height: 40px;
   }
   .fieldbook-a .work-search-btn {
     gap: 0.6rem;
@@ -82,11 +69,6 @@
   .fieldbook-a .work-grid .project-card::before {
     content: none;
   }
-  .fieldbook-a .work-grid .project-card__head {
-    border-bottom: 1px solid var(--field-rule);
-    padding-bottom: 0.55rem;
-    margin-bottom: 0.65rem;
-  }
   .fieldbook-a .work-grid .project-card__datum {
     padding: 0.1rem 0;
     color: var(--field-blue);
@@ -118,23 +100,6 @@
     transform: rotate(5deg);
     box-shadow: none;
   }
-  .fieldbook-a .work-grid .project-card h3::after {
-    border-radius: 0;
-    background: var(--field-acid);
-    height: 0.13em;
-  }
-  .fieldbook-a .work-grid .project-card__stage {
-    border: 1px solid var(--field-rule);
-    border-radius: 0;
-    background: var(--field-faint);
-    padding: 0.4rem;
-  }
-  .fieldbook-a .work-grid .project-card__stage .project-visual__root {
-    border-radius: 0;
-  }
-  .fieldbook-a .work-grid .project-list {
-    gap: clamp(1.3rem, 2.5vw, 2.2rem);
-  }
   .fieldbook-a .work-grid .project-card .tag-list {
     margin-block: 0.6rem;
     gap: 0.28rem 0.6rem;
@@ -147,9 +112,6 @@
     padding: 0.1rem 0 0.1rem 0.5rem;
     color: var(--field-deep);
     font-size: 0.69rem;
-  }
-  .fieldbook-a .work-grid .project-card__actions {
-    margin-top: 0.55rem;
   }
   .fieldbook-a .work-grid .project-card__spec-strip dd {
     white-space: normal;
@@ -210,17 +172,6 @@
     }
     .fieldbook-a .work-filter-btn__count {
       font-size: 0.62rem;
-    }
-    .fieldbook-a .work-toolbar__right .work-view-btn,
-    .fieldbook-a .work-toolbar__right .work-search-btn {
-      min-height: 44px;
-    }
-    .fieldbook-a .work-grid .project-card__sticker-slot .proj-sticker--card {
-      width: 52px;
-      height: 52px;
-    }
-    .fieldbook-a .work-grid .project-card h3 {
-      font-size: clamp(1.75rem, 7vw, 2.3rem);
     }
   }
   @media (prefers-reduced-motion: reduce) {

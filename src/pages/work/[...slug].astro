@@ -5,6 +5,7 @@ import '../../styles/case-field-sheets.css';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
 import PrefetchComparison from '../../components/PrefetchComparison.astro';
+import CaseContents from '../../components/CaseContents.astro';
 import CaseSourceLinks from '../../components/CaseSourceLinks.astro';
 import ProofPageMark from '../../components/ProofPageMark.astro';
 import CourseEvidence from '../../components/CourseEvidence.astro';
@@ -48,6 +49,34 @@ const titleBreak = data.title.indexOf(':');
 const pageTitle = titleBreak >= 0 ? data.title.slice(0, titleBreak) : data.title;
 const projectDatum = getProjectDatum(project.id);
 const social = getProjectSocialMetadata(project.id);
+const originalCaptures: Record<
+  string,
+  { src: string; height: number; width: number; alt: string; caption: string }
+> = {
+  'chronos-dsp': {
+    src: '/chronos-l-corridor-preview.webp',
+    width: 960,
+    height: 430,
+    alt: 'Native Chronos-DSP v3.2.0 L-corridor workbench with concrete walls, transmitter, receiver and simulated rays.',
+    caption: 'L-corridor simulation · actual v3.2.0 3D workbench, paused at tick 10.',
+  },
+  'modulation-studio': {
+    src: '/modulation-carrier-offset-preview.webp',
+    width: 960,
+    height: 370,
+    alt: 'Actual received-signal plot under Carrier Offset Stress, green QPSK and amber 16-QAM.',
+    caption:
+      'Carrier Offset Stress · QPSK (green) vs 16-QAM (amber), deterministic simulated waveform.',
+  },
+  tasveer: {
+    src: '/tasveer-menu-preview.webp',
+    width: 520,
+    height: 185,
+    alt: 'Actual Tasveer public menu showing The Roll and The Crew.',
+    caption: 'Live site · public menu crop (Dec 2026).',
+  },
+};
+const originalCapture = originalCaptures[project.id];
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
 const proofFirst = project.id === 'chronos-dsp' || Boolean(data.evidenceNote);
@@ -145,23 +174,26 @@ const tocLinks = [
         )}
       </h1>
       <p class="case-hero__summary">{data.summary}</p>
-      {primaryEvidence && (
+      {(primaryEvidence || tocLinks.length > 1) && (
         <div class="case-hero__actions">
-          <div class="case-primary-action">
-            <a class="button button--primary" href={primaryEvidence.href}>
-              {primaryEvidence.text} <span aria-hidden="true">↓</span>
-            </a>
-            {proofFirst && (
-              <a href="#overview" class="arrow-link case-story-link">
-                Read the project <span aria-hidden="true">↓</span>
+          {primaryEvidence && (
+            <div class="case-primary-action">
+              <a class="button button--primary" href={primaryEvidence.href}>
+                {primaryEvidence.text} <span aria-hidden="true">↓</span>
               </a>
-            )}
-          </div>
+              {proofFirst && (
+                <a href="#overview" class="arrow-link case-story-link">
+                  Read the project <span aria-hidden="true">↓</span>
+                </a>
+              )}
+            </div>
+          )}
           {comparisonFirst && (
             <a class="arrow-link case-ledger-jump" href="#ledger-title">
               Results &amp; sources <span aria-hidden="true">↓</span>
             </a>
           )}
+          {tocLinks.length > 1 && <CaseContents sections={tocLinks} />}
         </div>
       )}
     </header>
@@ -310,6 +342,29 @@ const tocLinks = [
           projectTitle={pageTitle}
           credit={credit}
         />
+      )}
+
+      {originalCapture && (
+        <details class="original-capture" data-original-capture>
+          <summary>View original capture</summary>
+          <figure>
+            <img
+              src={originalCapture.src}
+              alt={originalCapture.alt}
+              width={originalCapture.width}
+              height={originalCapture.height}
+              data-preview-source={
+                project.id === 'tasveer'
+                  ? 'https://leelanshkharbanda.github.io/tasveer/'
+                  : undefined
+              }
+              data-preview-date="2026-12-27"
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption>{originalCapture.caption}</figcaption>
+          </figure>
+        </details>
       )}
 
       {data.results.length > 0 && (
@@ -474,3 +529,30 @@ const tocLinks = [
 <script>
   import '../../scripts/home-hero';
 </script>
+
+<style>
+  .original-capture {
+    border-block: 1px solid var(--field-rule);
+    margin-block: 1.25rem;
+    color: var(--field-ink);
+  }
+  .original-capture summary {
+    cursor: pointer;
+    padding: 0.7rem 0;
+    color: var(--field-blue);
+    font-weight: 650;
+  }
+  .original-capture figure {
+    margin: 0 0 0.9rem;
+  }
+  .original-capture img {
+    width: 100%;
+    max-width: 960px;
+    height: auto;
+    display: block;
+  }
+  .original-capture figcaption {
+    padding-block: 0.5rem;
+    color: var(--secondary);
+  }
+</style>

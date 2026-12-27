@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <title>Role-based university ERP with two schemas</title>
+  <desc>A symbolic two-drawer record cabinet. Three role cards represent admin, instructor and student access; one drawer is the authentication schema auth_db and the other the ERP records schema erp_db. The cabinet is a source-grounded illustration, not an interface screenshot or audited security boundary.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <g stroke="#d5cdbd" fill="none" stroke-width="1.5"><path d="M40 80V40h40M880 40h40v40M920 380v40h-40M80 420H40v-40M40 230h14M906 230h14M480 40v14M480 406v14"/><path d="M88 104H872M88 367H872" stroke-dasharray="3 13"/></g>
+  <!-- Three tactile role tickets keyed differently to the same desktop service. -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <g transform="translate(116 42) rotate(-5 104 104)">
+      <rect x="6" y="6" width="204" height="205" rx="14" fill="#d5cdbd" stroke="none"/>
+      <rect width="204" height="205" rx="14" fill="#d9c9ef"/>
+      <rect x="13" y="13" width="178" height="179" rx="9" fill="#f9f4e8" stroke="#a99bbf" stroke-width="2"/>
+      <circle cx="102" cy="62" r="19" fill="#d9c9ef"/>
+      <path d="M70 111q0-25 32-25t32 25z" fill="#2444c4"/>
+      <path d="M150 67h28m-14-14v28" stroke="#2444c4" stroke-width="5" stroke-linecap="round"/>
+      <text x="102" y="140" text-anchor="middle" fill="#182844" stroke="none" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700">Admin</text>
+    </g>
+    <g transform="translate(378 42)">
+      <rect x="6" y="6" width="204" height="205" rx="14" fill="#d5cdbd" stroke="none"/>
+      <rect width="204" height="205" rx="14" fill="#e79b56"/>
+      <rect x="13" y="13" width="178" height="179" rx="9" fill="#f9f4e8" stroke="#c68b53" stroke-width="2"/>
+      <path d="M44 36h116v64H44z" fill="#d9c9ef"/>
+      <path d="M60 57h65M60 74h43M102 100v19M76 119h52" stroke="#182844" stroke-width="4" stroke-linecap="round"/>
+      <path d="M151 45v43" stroke="#2444c4" stroke-width="6"/>
+      <text x="102" y="146" text-anchor="middle" fill="#182844" stroke="none" font-family="Arial,Helvetica,sans-serif" font-size="32" font-weight="700">Instructor</text>
+    </g>
+    <g transform="translate(640 42) rotate(5 104 104)">
+      <rect x="6" y="6" width="204" height="205" rx="14" fill="#d5cdbd" stroke="none"/>
+      <rect width="204" height="205" rx="14" fill="#2444c4"/>
+      <rect x="13" y="13" width="178" height="179" rx="9" fill="#f9f4e8" stroke="#a3aed6" stroke-width="2"/>
+      <path d="m43 58 59-24 59 24-59 24z" fill="#d9c9ef"/>
+      <path d="M68 69v28q34 19 68 0V69M161 58v48" fill="none" stroke="#182844" stroke-linecap="round"/>
+      <text x="102" y="140" text-anchor="middle" fill="#182844" stroke="none" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="700">Student</text>
+    </g>
+  </g>
+  <!-- The record cabinet keeps the actual auth and ERP schemas visibly separate. -->
+  <rect x="79" y="202" width="814" height="203" rx="21" fill="#d5cdbd"/>
+  <rect x="73" y="196" width="814" height="203" rx="21" fill="#e4dccc" stroke="#182844" stroke-width="4"/>
+  <path d="M91 211H869" stroke="#f9f4e8" stroke-width="4" stroke-linecap="round"/>
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <rect x="94" y="222" width="374" height="156" rx="10" fill="#2444c4"/>
+    <rect x="492" y="222" width="374" height="156" rx="10" fill="#d9c9ef"/>
+    <rect x="108" y="237" width="346" height="126" rx="8" fill="#f9f4e8"/>
+    <rect x="506" y="237" width="346" height="126" rx="8" fill="#f9f4e8"/>
+    <rect x="123" y="252" width="90" height="94" rx="8" fill="#d9c9ef" stroke="#a99bbf" stroke-width="2"/>
+    <path d="M148 292v-14q0-19 20-19t20 19v14" fill="none" stroke-width="5"/>
+    <rect x="137" y="286" width="62" height="46" rx="7" fill="#2444c4"/>
+    <circle cx="168" cy="304" r="5" fill="#e1ff75" stroke="none"/><path d="M168 307v9" stroke="#e1ff75" stroke-width="4"/>
+    <rect x="521" y="252" width="90" height="94" rx="8" fill="#d9c9ef" stroke="#a99bbf" stroke-width="2"/>
+    <path d="M534 275h30l7 8h27v45h-64z" fill="#e79b56"/>
+    <path d="M543 266h42v19h-42z" fill="#f9f4e8"/>
+    <path d="M555 272h20M543 298h44M543 310h30" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <text x="330" y="315" text-anchor="middle" fill="#182844" font-family="Menlo,Consolas,monospace" font-size="38" font-weight="700">auth_db</text>
+  <text x="728" y="315" text-anchor="middle" fill="#182844" font-family="Menlo,Consolas,monospace" font-size="38" font-weight="700">erp_db</text>
+</svg>

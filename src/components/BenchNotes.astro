@@ -2,25 +2,37 @@
 import ProjectSticker from './ProjectSticker.astro';
 import { getProjectDatum } from '../data/curation';
 import CourseSpecimen from './CourseSpecimen.astro';
-import { cmosEvidence, fsmEvidence, speakerEvidence } from '../data/course-evidence';
+import { cmosEvidence, fsmEvidence, speakerEvidence, zeroDbEer } from '../data/course-evidence';
 const specimens = [
   {
     slug: 'cmos-standard-cells',
     course: cmosEvidence.course,
     title: 'After the layout',
     question: cmosEvidence.question,
+    difference: `+${(cmosEvidence.inverter.afterPs - cmosEvidence.inverter.beforePs).toFixed(1)} ps`,
+    reading: 'inverter delay after extraction',
+    control:
+      'Same voltage, temperature and slow process corner. These are simulations, not measurements on silicon.',
   },
   {
     slug: 'fsm-encoding',
     course: fsmEvidence.course,
     title: 'One controller, two encodings',
-    question: 'How much logic changes?',
+    question: 'Does the encoding save logic?',
+    difference: `−${fsmEvidence.oneHot.flipFlops - fsmEvidence.gray.flipFlops}`,
+    reading: 'state flops with Gray',
+    control:
+      'Same five-state controller and generic synthesis flow. Cell count does not measure chip area.',
   },
   {
     slug: 'speaker-verification',
     course: speakerEvidence.course,
     title: 'A voice in the noise',
     question: 'What happens at 0 dB?',
+    difference: `+${(zeroDbEer - speakerEvidence.cleanEer).toFixed(2)} pp`,
+    reading: 'error rate at 0 dB',
+    control:
+      'Same trained models and enrolled speech. Only the probe recordings received synthetic noise.',
   },
 ] as const;
 ---
@@ -28,7 +40,7 @@ const specimens = [
 <section class="bench evidence-sheet" aria-labelledby="bench-title">
   <header class="sheet-header">
     <h3 id="bench-title">From the lab bench</h3>
-    <span class="sheet-edition">Three questions / three results</span>
+    <span class="sheet-edition">Three coursework comparisons</span>
   </header>
   <ul class="sheet-specimens">
     {specimens.map((item) => (
@@ -55,38 +67,53 @@ const specimens = [
             </span>
           </div>
           <CourseSpecimen slug={item.slug} variant="home" />
+          <span class="sheet-difference">
+            <strong>{item.difference}</strong>
+            <span>{item.reading}</span>
+          </span>
         </a>
       </li>
     ))}
   </ul>
+  <details class="sheet-setup">
+    <summary>
+      <span class="sheet-setup__icon" aria-hidden="true"></span>
+      What stayed the same?
+    </summary>
+    <dl>
+      {specimens.map((item) => (
+        <div>
+          <dt>
+            {getProjectDatum(item.slug)} · {item.course}
+          </dt>
+          <dd>{item.control}</dd>
+        </div>
+      ))}
+    </dl>
+  </details>
 </section>
 <style>
   .evidence-sheet {
-    --sheet-line: #9b9788;
-    --sheet-muted: #5c5a50;
-    --sheet-ink: #1d1e19;
-    --sheet-fill: #fffaf0;
-    margin-block: clamp(2rem, 4vw, 4.15rem);
-    color: var(--sheet-ink);
+    margin-block: var(--selected-gap);
+    color: var(--field-ink);
   }
   .sheet-header {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
-    margin-bottom: 0.7rem;
-    padding: 0.5rem 0 0.8rem;
-    border-top: 2px solid var(--ink);
+    padding: 0.8rem 0 0.65rem;
+    border-top: 1px solid var(--field-blue);
   }
   .sheet-header h3 {
-    color: var(--ink);
     margin: 0;
-    font: 650 clamp(1.45rem, 3vw, 2.25rem)/1.08 var(--display);
+    font: 700 clamp(1.65rem, 3vw, 2.7rem)/1.05 var(--display);
     letter-spacing: -0.045em;
   }
   .sheet-edition {
-    font: 500 0.75rem/1.3 var(--mono);
-    color: var(--secondary);
+    font: 600 0.75rem/1.3 var(--mono);
+    color: var(--field-deep);
+    text-align: end;
   }
   .sheet-specimens {
     list-style: none;
@@ -94,50 +121,61 @@ const specimens = [
     margin: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 0.85rem;
+    gap: 0;
+    border-block: 1px solid var(--field-rule);
+    border-block-start-color: var(--field-blue);
+    background: color-mix(in srgb, var(--field-paper) 96%, var(--field-blue));
   }
   .sheet-leaf {
     min-width: 0;
-    --tag: #dfff68;
+    --specimen-signal: #16665c;
+  }
+  .sheet-leaf:nth-child(2) {
+    --specimen-signal: #593f89;
+  }
+  .sheet-leaf:nth-child(3) {
+    --specimen-signal: #98422e;
+  }
+  .sheet-leaf + .sheet-leaf .specimen {
+    border-inline-start: 1px solid var(--field-rule);
   }
   .specimen {
     position: relative;
     display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 1rem;
+    grid-template-areas: 'copy' 'figure' 'difference';
+    grid-template-rows: auto 1fr auto;
+    gap: 0.65rem;
     height: 100%;
-    padding: 0.9rem 1rem 1rem;
-    background: var(--sheet-fill);
-    border: 1.5px solid var(--sheet-ink);
-    border-top: 5px solid var(--tag);
-    color: var(--sheet-ink);
+    padding: 1rem var(--selected-inset) 0.7rem;
+    color: var(--field-ink);
     text-decoration: none;
-    box-shadow: 3px 3px 0 var(--sheet-ink);
   }
   .specimen-copy {
+    grid-area: copy;
     min-width: 0;
   }
   .specimen-meta {
     display: flex;
     align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.6rem;
+    gap: 0.42rem;
+    margin-bottom: 0.4rem;
+  }
+  .specimen-meta :global(.proj-sticker) {
+    filter: drop-shadow(0 1px 1px #18284436);
   }
   .specimen-meta small {
-    font: 650 0.71rem/1.25 var(--mono);
-    color: var(--sheet-muted);
+    font: 650 0.72rem/1.25 var(--mono);
+    color: var(--field-blue);
   }
   .specimen-title {
     display: block;
-    font: 650 clamp(1.18rem, 2.1vw, 1.75rem)/1.03 var(--display);
-    letter-spacing: -0.04em;
-    overflow-wrap: normal;
+    font: 650 clamp(1.18rem, 2.1vw, 1.75rem)/1.05 var(--display);
+    letter-spacing: -0.041em;
   }
   .specimen-question {
     display: block;
-    margin-top: 0.32rem;
-    color: var(--sheet-muted);
+    margin-top: 0.25rem;
+    color: var(--secondary);
     font-size: 1rem;
     line-height: 1.3;
   }
@@ -145,105 +183,231 @@ const specimens = [
     font: 650 0.95em/1 var(--mono);
     color: var(--field-blue);
   }
-  .specimen:focus-visible {
-    outline: 3px solid var(--signal);
+  .specimen:focus-visible,
+  .sheet-setup summary:focus-visible {
+    z-index: 1;
+    outline: 3px solid var(--field-blue);
     outline-offset: 3px;
   }
-  .specimen:focus-visible .specimen-title {
+  .sheet-setup summary:focus-visible {
+    outline-offset: -3px;
+  }
+  .specimen:is(:focus-visible, :hover) .specimen-title {
+    color: var(--field-blue);
     text-decoration: underline;
     text-underline-offset: 0.16em;
   }
-  @media (hover: hover) and (pointer: fine) {
-    .specimen {
-      transition: transform 120ms ease;
-    }
-    .specimen:hover {
-      transform: translate(-2px, -2px);
-    }
-    .specimen:hover .specimen-title {
-      text-decoration: underline;
-      text-underline-offset: 0.16em;
+  .specimen:target .specimen-title {
+    color: var(--field-blue);
+  }
+  .specimen :global(.course-specimen--home) {
+    --accent: var(--specimen-signal);
+    --specimen-line: #98a5bd;
+    --specimen-muted: #425473;
+    --specimen-text: var(--field-ink);
+    grid-area: figure;
+    display: grid;
+    align-content: center;
+    padding: 0.68rem 0.75rem;
+    border: 1px solid #a4afc6;
+    border-top-color: #8293b4;
+    background:
+      linear-gradient(#4b6b9c0a 1px, transparent 1px) left 0 top 0 / 1rem 1rem,
+      linear-gradient(90deg, #4b6b9c0a 1px, transparent 1px) left 0 top 0 / 1rem 1rem,
+      #edf0f6;
+    box-shadow:
+      inset 0 2px 2px #23395e16,
+      0 1px #fff;
+  }
+  .specimen :global(.specimen-value) {
+    font-family: var(--mono);
+    font-size: 0.98rem;
+    letter-spacing: -0.04em;
+  }
+  .specimen :global(.specimen-track) {
+    height: 0.62rem;
+    background: repeating-linear-gradient(
+      to right,
+      #dae1ee 0 calc(25% - 1px),
+      #9facc6 calc(25% - 1px) 25%
+    );
+    box-shadow: inset 0 1px 1px #24395724;
+  }
+  .specimen :global(.specimen-fill--reference) {
+    background: repeating-linear-gradient(
+      130deg,
+      #eff4fc 0 2px,
+      var(--specimen-muted) 2px 3px,
+      #eff4fc 3px 5px
+    );
+  }
+  .sheet-difference {
+    grid-area: difference;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.08rem 0.48rem;
+    font: 550 0.82rem/1.25 var(--body);
+    color: var(--secondary);
+  }
+  .sheet-difference strong {
+    color: var(--specimen-signal);
+    font: 650 0.89rem/1.2 var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .sheet-setup {
+    border-bottom: 1px solid var(--field-rule);
+  }
+  .sheet-setup summary {
+    position: relative;
+    display: list-item;
+    width: fit-content;
+    min-height: 44px;
+    padding: 0.8rem var(--selected-inset) 0.8rem calc(var(--selected-inset) + 1.5rem);
+    color: var(--field-blue);
+    font: 650 0.88rem/1.3 var(--body);
+    cursor: pointer;
+    list-style: none;
+  }
+  .sheet-setup summary::-webkit-details-marker {
+    display: none;
+  }
+  .sheet-setup summary:is(:hover, :focus-visible) {
+    text-decoration: underline;
+    text-underline-offset: 0.17em;
+  }
+  .sheet-setup__icon {
+    position: absolute;
+    inset-inline-start: var(--selected-inset);
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 0.95rem;
+    height: 0.95rem;
+    background: var(--field-faint);
+    border: 1px solid #a5b1ce;
+    color: var(--field-deep);
+  }
+  .sheet-setup__icon::before,
+  .sheet-setup__icon::after {
+    grid-area: 1 / 1;
+    display: block;
+    width: 0.43rem;
+    height: 1px;
+    background: currentColor;
+    content: '';
+  }
+  .sheet-setup__icon::after {
+    transform: rotate(90deg);
+  }
+  .sheet-setup[open] .sheet-setup__icon::after {
+    display: none;
+  }
+  .sheet-setup dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.8rem 0;
+    margin: 0 0 0.85rem;
+  }
+  .sheet-setup dl > div {
+    padding-inline: var(--selected-inset);
+  }
+  .sheet-setup dl > div + div {
+    border-inline-start: 1px solid var(--field-rule);
+  }
+  .sheet-setup dt {
+    margin-block-end: 0.28rem;
+    color: var(--field-blue);
+    font: 650 0.72rem/1.3 var(--mono);
+  }
+  .sheet-setup dd {
+    margin: 0;
+    color: var(--field-ink);
+    font: 500 0.9rem/1.35 var(--body);
+  }
+  @media (min-width: 761px) and (max-width: 1050px) {
+    .specimen-copy {
+      min-block-size: 6.15rem;
     }
   }
-
   @media (max-width: 760px) {
-    :global(#selected-work > .section-heading) {
-      margin-bottom: 0.2rem;
-    }
-    .evidence-sheet {
-      margin-block-start: 0;
-    }
     .sheet-header {
-      padding: 0.3rem 0 0.48rem;
-      margin: 0;
+      padding: 0.5rem 0 0.6rem;
     }
     .sheet-edition {
       display: none;
     }
-    .sheet-specimens {
+    .sheet-specimens,
+    .sheet-setup dl {
       grid-template-columns: 1fr;
-      gap: 0;
     }
-    .specimen {
-      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
-      grid-template-rows: 1fr;
-      align-items: start;
-      gap: 0.6rem;
-      padding: 0.42rem 0.5rem 0.45rem;
-      min-height: 100px;
-      border-top: 1.5px solid var(--sheet-ink);
-      border-left: 4px solid var(--tag);
-      box-shadow: none;
+    .sheet-setup dl > div + div {
+      border-inline-start: 0;
     }
     .sheet-leaf + .sheet-leaf .specimen {
-      border-top: 0;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--field-rule);
     }
-    .specimen-meta {
-      gap: 0.25rem;
-      margin-bottom: 0.32rem;
+    .specimen {
+      align-items: start;
+      grid-template-areas: 'copy figure' 'difference figure';
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 0.48rem 0.55rem;
+      padding-block: 0.7rem;
+    }
+    .specimen :global(.course-specimen--home) {
+      align-self: stretch;
+      padding: 0.42rem;
+    }
+    .specimen :global(.specimen-value) {
+      font-size: 0.86rem;
+    }
+    .specimen :global(.specimen-track) {
+      height: 0.43rem;
     }
     .specimen-meta :global(.proj-sticker) {
       display: none;
     }
-    .specimen-meta small {
-      font-size: 0.72rem;
-    }
     .specimen-title {
-      font-size: 1.06rem;
+      font-size: 1.14rem;
     }
     .specimen-question {
-      font-size: 0.79rem;
-      line-height: 1.15;
-      margin-top: 0.2rem;
+      line-height: 1.22;
+      font-size: 0.85rem;
     }
-    .specimen-copy {
-      padding-bottom: 0.55rem;
+    .sheet-difference {
+      display: grid;
+      justify-items: start;
+      font-size: 0.75rem;
     }
-  }
-  @media (max-width: 600px) {
-    :global(#selected-work > .section-heading) {
-      row-gap: 0.65rem;
+    .sheet-difference strong {
+      font-size: 0.81rem;
     }
   }
   @media (max-width: 359px) {
     .specimen {
+      grid-template-areas: 'copy' 'figure' 'difference';
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
-      gap: 0.4rem;
-      padding: 0.65rem;
+      grid-template-rows: auto auto auto;
     }
-    .specimen-copy {
-      padding-bottom: 0;
+    .sheet-difference {
+      display: flex;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .specimen {
-      transition: none !important;
-      transform: none !important;
+  @media (forced-colors: active) {
+    .specimen :global(.specimen-fill--reference) {
+      background: CanvasText;
+      border-color: CanvasText;
+      forced-color-adjust: none;
     }
-  }
-  :global(html[data-motion='reduced']) .specimen {
-    transition: none !important;
-    transform: none !important;
+    .sheet-setup__icon::before,
+    .sheet-setup__icon::after {
+      background: ButtonText;
+      forced-color-adjust: none;
+    }
   }
 </style>

@@ -4,9 +4,7 @@ import { getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { roleLabels, statusLabels } from '../data/site';
 import '../styles/sketchbook-projects.css';
-import ArchiveExhibit from './ArchiveExhibit.astro';
-import CourseSpecimen from './CourseSpecimen.astro';
-import KladdeVisual from './KladdeVisual.astro';
+import ProjectExhibit from './ProjectExhibit.astro';
 import ProjectSticker from './ProjectSticker.astro';
 import ProjectVisual from './ProjectVisual.astro';
 
@@ -75,22 +73,9 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
     </h3>
   </div>
 
-  {['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'].includes(project.id) && (
-    <CourseSpecimen slug={project.id} variant="card" />
-  )}
-
-  {(project.id === 'university-erp' || project.id === 'tasveer') && (
-    <ArchiveExhibit projectId={project.id} variant="card" />
-  )}
-
-  {showVisual && project.id === 'kladde' && (
-    <div class="project-card__stage">
-      <KladdeVisual variant="card" caption={data.diagramCaption} />
-    </div>
-  )}
-
-  {(showVisual || project.id === 'riscv-simulator') && data.diagram !== 'none' && (
-    <div class="project-card__stage">
+  <div class="project-card__stage">
+    {data.diagram === 'none' && <ProjectExhibit projectId={project.id} />}
+    {(showVisual || project.id === 'riscv-simulator') && data.diagram !== 'none' && (
       <ProjectVisual
         id={`card-${project.id}`}
         diagram={data.diagram}
@@ -101,8 +86,8 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
         projectTitle={shortTitle}
         credit={credit}
       />
-    </div>
-  )}
+    )}
+  </div>
 
   <div class="project-card__content">
     <p class="project-card__summary">{data.summary}</p>

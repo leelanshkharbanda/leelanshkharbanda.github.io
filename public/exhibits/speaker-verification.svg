@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <title>Speaker verification degradation under synthetic probe noise</title>
+  <desc>A microphone sits beside two conceptual waveform strips. Raw development equal error rate was 3.06% on clean probes and 42.63% when white Gaussian noise was added to probes at 0 dB SNR. Waveforms are illustrative, not real recordings or measured traces.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <g stroke="#d5cdbd" fill="none" stroke-width="1.5"><path d="M40 80V40h40M880 40h40v40M920 380v40h-40M80 420H40v-40M40 230h14M906 230h14M480 40v14M480 406v14"/><path d="M88 102H872M88 364H872" stroke-dasharray="3 13"/></g>
+  <!-- A microphone and its cable: one familiar physical silhouette. -->
+  <g stroke="#182844" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <ellipse cx="200" cy="362" rx="128" ry="29" fill="#d5cdbd" stroke="none"/>
+    <ellipse cx="194" cy="350" rx="124" ry="29" fill="#2444c4"/>
+    <ellipse cx="194" cy="345" rx="113" ry="18" fill="#7188df" stroke="none"/>
+    <rect x="175" y="253" width="38" height="95" rx="11" fill="#2444c4"/>
+    <path d="M111 165v61q0 76 83 76t83-76v-61" fill="none" stroke-width="22"/>
+    <path d="M111 165v61q0 76 83 76t83-76v-61" stroke="#2444c4" fill="none" stroke-width="12"/>
+    <rect x="134" y="55" width="120" height="207" rx="59" fill="#d5cdbd" stroke="none" transform="translate(6 6)"/>
+    <rect x="134" y="55" width="120" height="207" rx="59" fill="#d9c9ef"/>
+    <path d="M148 160v41q0 48 46 48t46-48v-41z" fill="#2444c4" stroke="none"/>
+    <path d="M134 160h120" stroke="#182844"/>
+    <g stroke="#7a6a98" stroke-width="4">
+      <path d="M151 99h86M145 117h98M143 135h102M166 81h56M165 87v61M184 76v72M203 76v72M222 87v61"/>
+    </g>
+    <path d="M154 167v28q0 28 24 40" fill="none" stroke="#93a6f2" stroke-width="5"/>
+    <circle cx="194" cy="207" r="8" fill="#e1ff75" stroke="none"/>
+    <path d="M319 348h20q16 0 16-17v-95q0-14 17-14h22" fill="none" stroke="#2444c4" stroke-width="6"/>
+  </g>
+  <!-- Two matched probe cards. Waveforms are conceptual, not recordings. -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <rect x="404" y="71" width="478" height="146" rx="15" fill="#d5cdbd" stroke="none"/>
+    <rect x="398" y="65" width="478" height="146" rx="15" fill="#f9f4e8"/>
+    <rect x="404" y="241" width="478" height="146" rx="15" fill="#d5cdbd" stroke="none"/>
+    <rect x="398" y="235" width="478" height="146" rx="15" fill="#f9f4e8"/>
+    <path d="M415 82H859M415 252H859" stroke="#fffdfa" stroke-width="4"/>
+    <rect x="414" y="120" width="240" height="74" rx="6" fill="#e1e8cf" stroke="#a9b49b" stroke-width="2"/>
+    <rect x="414" y="290" width="240" height="74" rx="6" fill="#f3dfcf" stroke="#c9a489" stroke-width="2"/>
+    <path d="M424 157h220M424 327h220" stroke="#b8aa9a" stroke-width="2" stroke-dasharray="4 5"/>
+    <path d="M424 157q9 0 15-13t15 13 15 15 15-15 15-22 15 22 15 17 15-17 15-12 15 12 15 16 15-16 15-7 15 7" fill="none" stroke="#2444c4" stroke-width="5" stroke-linecap="round"/>
+    <path d="m424 332 10-24 9 36 11-19 9-17 7 39 9-34 10-11 10 45 10-31 11 13 9 12 10-31 9 34 10-42 9 37 10-13 10 17 10-42 9 28 10 6 10-13 9 11" fill="none" stroke="#a94829" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <g fill="#182844" font-family="Arial,Helvetica,sans-serif" font-weight="700">
+    <text x="416" y="107" font-size="35">Clean</text>
+    <text x="416" y="277" font-size="35">0 dB SNR</text>
+    <text x="858" y="109" text-anchor="end" font-size="27">EER</text>
+    <text x="858" y="186" text-anchor="end" font-size="56" fill="#2444c4">3.06%</text>
+    <text x="858" y="356" text-anchor="end" font-size="56" fill="#a94829">42.63%</text>
+  </g>
+</svg>

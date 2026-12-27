@@ -1,4 +1,5 @@
 ---
+import { getProjectExhibit } from '../data/project-exhibits';
 import CounterLedgerDiagram from './diagrams/CounterLedgerDiagram.astro';
 import ConstellationDiagram from './diagrams/ConstellationDiagram.astro';
 import InstructionTraceDiagram from './diagrams/InstructionTraceDiagram.astro';
@@ -50,7 +51,6 @@ const traceArrowId = `${figureId}-trace-arrow`;
 // Work previews communicate one authored idea; only Inspect needs the full plate.
 const preview = id.startsWith('card-') || id.startsWith('leaf-');
 const previewOnly = preview && variant === 'hero';
-const previewProps = { preview, previewOnly };
 
 const descriptions: Record<ProjectDiagram, string> = {
   'signal-path':
@@ -68,34 +68,17 @@ const descriptions: Record<ProjectDiagram, string> = {
   none: 'No visual is rendered.',
 };
 
-// A preview is a deliberate excerpt, while Inspect retains the detailed original.
-const previews: Record<Exclude<ProjectDiagram, 'none'>, { alt: string; caption: string }> = {
-  'signal-path': {
-    alt: 'Illustrative candidate rays from simulated scene geometry.',
-    caption: 'A simulated propagation scene.',
-  },
-  'local-system': {
-    alt: 'Local core with parallel SQLite, ONNX and LanceDB connections; optional network outside.',
-    caption: 'Local retrieval architecture.',
-  },
-  constellation: {
-    alt: 'Fixed-seed simulated QPSK impaired samples and recovered receiver decisions.',
-    caption: 'Impaired samples → recovered decisions.',
-  },
-  'counter-ledger': {
-    alt: 'Schematic budget of four out of thirteen PMU events, 715 candidate subsets selected on training data and whole binaries held out for evaluation.',
-    caption: 'Fixed-subset evaluation, grouped by binary.',
-  },
-  'memory-grid': {
-    alt: 'Simulated 16-cell expert and bounded HBM cache schematic; predicted prefetches and demand share one copy link.',
-    caption: 'Simulated 16-cell transfer schematic.',
-  },
-  'instruction-trace': {
-    alt: 'Example RV32I-subset ADDI word with exact register fields and selected ADD and SW functional results; no cycle timing.',
-    caption: 'Functional trace; no cycle timing.',
-  },
+// The browse illustration is one shared art family; the original diagram
+// remains intact for the case and the Inspect control.
+const excerptIds: Record<Exclude<ProjectDiagram, 'none'>, string> = {
+  'signal-path': 'chronos-dsp',
+  'local-system': 'life-os',
+  constellation: 'modulation-studio',
+  'counter-ledger': 'hpc-boost',
+  'memory-grid': 'moe-memory-wall',
+  'instruction-trace': 'riscv-simulator',
 };
-const excerpt = preview && diagram !== 'none' ? previews[diagram] : undefined;
+const excerpt = preview && diagram !== 'none' ? getProjectExhibit(excerptIds[diagram]) : undefined;
 const shownAlt = excerpt?.alt ?? alt;
 const shownCaption = excerpt?.caption ?? caption;
 const shownDescription = excerpt?.alt ?? descriptions[diagram];
@@ -126,10 +109,11 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
   >
     <svg
       class={`diagram-svg project-visual__svg project-visual__svg--${diagram}`}
-      viewBox={viewBoxes[diagram]}
+      viewBox={preview ? '0 0 960 460' : viewBoxes[diagram]}
+      data-inspect-viewbox={inspectOriginal ? viewBoxes[diagram] : undefined}
       width="960"
       height={
-        diagram === 'local-system'
+        preview || diagram === 'local-system'
           ? 460
           : diagram === 'constellation'
             ? 370
@@ -173,19 +157,24 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
         </marker>
       </defs>
 
-      {diagram === 'signal-path' && (
-        <SignalPathDiagram arrowId={arrowId} traceArrowId={traceArrowId} {...previewProps} />
+      {!previewOnly && (
+        <g data-inspect-art style={preview ? 'display:none' : undefined}>
+          {diagram === 'signal-path' && (
+            <SignalPathDiagram arrowId={arrowId} traceArrowId={traceArrowId} />
+          )}
+          {diagram === 'local-system' && (
+            <LocalSystemDiagram arrowId={arrowId} traceArrowId={traceArrowId} />
+          )}
+          {diagram === 'constellation' && <ConstellationDiagram arrowId={arrowId} />}
+          {diagram === 'counter-ledger' && <CounterLedgerDiagram arrowId={arrowId} />}
+          {diagram === 'memory-grid' && <MemoryGridDiagram traceArrowId={traceArrowId} />}
+          {diagram === 'instruction-trace' && <InstructionTraceDiagram arrowId={arrowId} />}
+        </g>
       )}
-      {diagram === 'local-system' && (
-        <LocalSystemDiagram arrowId={arrowId} traceArrowId={traceArrowId} {...previewProps} />
-      )}
-      {diagram === 'constellation' && <ConstellationDiagram arrowId={arrowId} {...previewProps} />}
-      {diagram === 'counter-ledger' && <CounterLedgerDiagram arrowId={arrowId} {...previewProps} />}
-      {diagram === 'memory-grid' && (
-        <MemoryGridDiagram traceArrowId={traceArrowId} {...previewProps} />
-      )}
-      {diagram === 'instruction-trace' && (
-        <InstructionTraceDiagram arrowId={arrowId} {...previewProps} />
+      {excerpt && (
+        <g data-layout="preview">
+          <image href={excerpt.src} width="960" height="460" aria-hidden="true" />
+        </g>
       )}
     </svg>
 

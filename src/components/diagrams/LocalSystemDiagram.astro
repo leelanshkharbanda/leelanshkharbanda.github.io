@@ -649,83 +649,168 @@ const plateId = `${arrowId}-plate`;
   )}
 
   {preview && (
-    <g data-layout="preview">
-      <path
-        d="M46 45H643L672 72V423L647 442H45L24 421V64Z"
-        fill="#0d192e"
-        stroke="#60718e"
-        stroke-width="2"
-      />
-      <path
-        d="M46 28H643L672 55V406L647 425H45L24 404V47Z"
-        fill={`url(#${coreId})`}
-        stroke="#95abc5"
-        stroke-width="2"
-      />
-      <path d="M30 400V51L49 34H641" stroke="#d5dfed" stroke-width="2" opacity=".5" fill="none" />
-      <text x="54" y="78" class="ls-compact-boundary-label">
-        LOCAL CORE
-      </text>
-      <!-- One shared on-device module surface, three parallel services, not a serial pipeline. -->
+    <g data-layout="preview" class="ls-preview-desk">
+      {/* Cutaway of the implemented product architecture, not an app screenshot.
+          Source: records, semantic recall, bandit/explanation in Life OS README
+          and src-tauri/src/agent/intelligence.rs. No invented data or UI state. */}
+      <rect width="960" height="460" fill="#e8e4d8" />
+      <path d="M16 16H944V444H16Z" fill="none" stroke="#b8b19e" stroke-width="2" />
+      <rect x="30" y="82" width="900" height="328" rx="15" fill="#9faaa9" opacity=".5" />
       <rect
-        x="56"
-        y="98"
-        width="588"
-        height="296"
-        rx="3"
-        fill={`url(#${wellId})`}
-        stroke="#60718e"
+        x="30"
+        y="67"
+        width="900"
+        height="328"
+        rx="15"
+        fill="#f8f4e8"
+        stroke="#8993a3"
+        stroke-width="2.4"
+      />
+      <path d="M45 79H914M42 92V379" fill="none" stroke="#fffdf6" stroke-width="4" />
+      <path d="M56 49H904" stroke="#9b9ba0" stroke-width="2" stroke-dasharray="3 7" />
+      <text x="56" y="45" class="ls-preview-register">
+        LIFE OS / ON DEVICE
+      </text>
+
+      <!-- Product records: a tangible stack of the actual tracked domains. -->
+      <path d="M63 124H327L343 140V352H63Z" fill="#c0bcaa" stroke="#8c8d90" stroke-width="2" />
+      <path d="M54 112H318L334 128V340H54Z" fill="#f5ddba" stroke="#a59a86" stroke-width="2" />
+      <path d="M47 99H310L326 115V327H47Z" fill="#fffaf0" stroke="#969990" stroke-width="2.6" />
+      <path d="M310 99V115H326" fill="#dfd9c7" stroke="#969990" stroke-width="2" />
+      <text x="66" y="135" class="ls-preview-heading">
+        RECORDS
+      </text>
+      <path d="M68 155H304M68 210H304M68 265H304" stroke="#dad6c9" stroke-width="2" />
+      <g fill="#274b77" aria-hidden="true">
+        <path d="M70 170H82V196H70ZM87 178H94V196H87Z" />
+        <path d="M69 230H96V235H69ZM72 223H78V244H72ZM87 223H93V244H87Z" />
+        <circle cx="82" cy="285" r="11" fill="none" stroke="#274b77" stroke-width="4" />
+        <path d="M80 285l4 4 7-8" fill="none" stroke="#274b77" stroke-width="2.5" />
+      </g>
+      <text x="108" y="196" class="ls-preview-row">
+        Study
+      </text>
+      <text x="108" y="250" class="ls-preview-row">
+        Workout
+      </text>
+      <text x="108" y="304" class="ls-preview-row">
+        Check-in
+      </text>
+      <rect
+        x="77"
+        y="351"
+        width="246"
+        height="32"
+        rx="4"
+        fill="#d7e2e5"
+        stroke="#a5b5bf"
         stroke-width="2"
       />
-      <path
-        d="M83 116V376M83 148H128M83 245H128M83 342H128"
-        fill="none"
-        stroke="#75d6d2"
-        stroke-width="4"
-      />
-      <path
-        d="M128 195H624M128 292H624"
-        fill="none"
-        stroke="#60718e"
-        stroke-opacity=".48"
-        stroke-width="1.6"
-      />
-      <g
-        transform="translate(195 148) scale(.76)"
-        fill="none"
-        stroke="#75d6d2"
-        stroke-width="4.5"
-        stroke-linejoin="round"
-      >
-        <path d="M-35 -27C-35 -47 35 -47 35 -27V28C35 48 -35 48 -35 28ZM-35 -27C-35 -7 35 -7 35 -27M-35 0C-35 20 35 20 35 0" />
-      </g>
-      <g transform="translate(195 245) scale(.76)" fill="none" stroke="#75d6d2" stroke-width="4.5">
-        <path d="M-36 -36H-6V-6H-36ZM6 -36H36V-6H6ZM-36 6H-6V36H-36ZM6 6H36V36H6Z" />
-      </g>
-      <g transform="translate(195 342) scale(.76)" fill="none" stroke="#75d6d2" stroke-width="4.5">
-        <path d="M-37 -25H37M-37 0H37M-37 25H37M-17 -33V-17M21 -8V8M-1 17V33" />
-      </g>
-      <text x="268" y="164" class="ls-compact-title">
-        SQLITE
+      <text x="200" y="375" class="ls-preview-module" text-anchor="middle">
+        SQLite
       </text>
-      <text x="268" y="261" class="ls-compact-title">
+
+      <!-- One parallel service bank; no invented serial SQLite→ONNX→LanceDB flow. -->
+      <path
+        d="M349 150H372M349 288H372M372 150V288"
+        fill="none"
+        stroke="#546783"
+        stroke-width="3"
+      />
+      <rect x="371" y="112" width="227" height="262" rx="6" fill="#9eabbe" />
+      <rect
+        x="364"
+        y="104"
+        width="227"
+        height="262"
+        rx="6"
+        fill="#e1e9f0"
+        stroke="#99a9bf"
+        stroke-width="2.4"
+      />
+      <text x="477" y="145" class="ls-preview-heading" text-anchor="middle">
+        RECALL
+      </text>
+      <rect
+        x="380"
+        y="162"
+        width="195"
+        height="73"
+        rx="4"
+        fill="#b9cce3"
+        stroke="#8296b1"
+        stroke-width="2"
+      />
+      <path d="M390 170H565" stroke="#eff5fc" stroke-width="3" />
+      <text x="477" y="211" class="ls-preview-module" text-anchor="middle">
         ONNX
       </text>
-      <text x="268" y="358" class="ls-compact-title">
-        LANCE
+      <rect
+        x="380"
+        y="246"
+        width="195"
+        height="100"
+        rx="4"
+        fill="#c5c1e0"
+        stroke="#938cb5"
+        stroke-width="2"
+      />
+      <path d="M390 254H565" stroke="#f3effc" stroke-width="3" />
+      <text x="477" y="308" class="ls-preview-module" text-anchor="middle">
+        LanceDB
       </text>
-      <path d="M672 202H734" stroke="#b9c9e1" stroke-width="3" stroke-dasharray="7 7" />
-      <g transform="translate(825 202)" fill="none" stroke="#ff8567" stroke-width="4" opacity=".93">
-        <circle r="66" stroke-opacity=".4" stroke-dasharray="5 8" />
-        <circle r="51" />
-        <ellipse rx="26" ry="51" />
-        <path d="M-51 0H51M-40 -30H40M-40 30H40" />
-      </g>
-      <text x="825" y="310" class="ls-compact-optional-title" text-anchor="middle">
-        OPTIONAL
+
+      <!-- Result is the next action and its reasoning, not just a database list. -->
+      <path d="M598 228H621" fill="none" stroke="#546783" stroke-width="3" />
+      <path d="M615 221l7 7-7 7" fill="none" stroke="#546783" stroke-width="3" />
+      <rect x="638" y="125" width="269" height="241" rx="8" fill="#c0b6a0" />
+      <rect
+        x="630"
+        y="116"
+        width="269"
+        height="241"
+        rx="8"
+        fill="#fffaf0"
+        stroke="#b5a78b"
+        stroke-width="2.4"
+      />
+      <path d="M638 124H891" stroke="#fff" stroke-width="4" />
+      <rect
+        x="642"
+        y="132"
+        width="245"
+        height="57"
+        rx="4"
+        fill="#e1ef9d"
+        stroke="#bdce76"
+        stroke-width="1.8"
+      />
+      <text x="765" y="169" class="ls-preview-heading" text-anchor="middle">
+        NEXT ACTION
       </text>
-      <text x="825" y="370" class="ls-compact-optional-detail" text-anchor="middle">
-        NETWORK
+      <text x="650" y="243" class="ls-preview-module">
+        e.g. Study
+      </text>
+      <path d="M650 276H880" stroke="#d3cbc0" stroke-width="2" />
+      <text x="650" y="319" class="ls-preview-module">
+        Bandit · Why?
+      </text>
+      <path d="M900 338H912V368H826" stroke="#546783" stroke-width="2.7" fill="none" />
+      <path d="M831 361l-7 7 7 7" stroke="#546783" stroke-width="2.7" fill="none" />
+      <text x="652" y="382" class="ls-preview-network">
+        Feedback
+      </text>
+
+      <!-- Beyond the physical edge: network is genuinely optional. -->
+      <path
+        d="M898 373H920V429H794"
+        stroke="#786f77"
+        stroke-width="2.5"
+        fill="none"
+        stroke-dasharray="5 6"
+      />
+      <text x="777" y="438" class="ls-preview-network" text-anchor="end">
+        OPTIONAL NETWORK
       </text>
     </g>
   )}

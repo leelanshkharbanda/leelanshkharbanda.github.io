@@ -15,6 +15,7 @@ test('project diagram labels stay contained and connectors meet their targets', 
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const slug of diagramProjects) {
     await page.goto(`/work/${slug}/`);
+    if (slug === 'riscv-simulator') await page.locator('#riscv-encoding summary').click();
     await page.evaluate(() => document.fonts.ready);
     const defects = await page.locator('.project-visual__root').evaluate((figure) => {
       const svg = figure.querySelector('svg')!;
@@ -246,7 +247,7 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
     await page.goto('/work/?view=cards');
     await page.evaluate(() => document.fonts.ready);
     const frames = await page
-      .locator('.project-card__stage .project-visual__root')
+      .locator('.project-card__stage :is(.project-visual__root, .illustrated-exhibit)')
       .evaluateAll((figures) =>
         figures.map((figure) => {
           const stage = figure.closest('.project-card__stage')!;
@@ -257,6 +258,19 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
           // remaining unexplained gap may accumulate under the diagram.
           return {
             project: figure.closest<HTMLElement>('[data-project-card]')?.dataset.project,
+            artwork: (() => {
+              const art = figure.querySelector(
+                'svg [data-layout="preview"] > image, .illustrated-exhibit > img',
+              )!;
+              const box = art.getBoundingClientRect();
+              const container = figure.getBoundingClientRect();
+              return {
+                src: art.getAttribute('src') ?? art.getAttribute('href'),
+                width: box.width,
+                ratio: box.width / box.height,
+                inside: box.left >= container.left - 1 && box.right <= container.right + 1,
+              };
+            })(),
             stage: stage.getBoundingClientRect().bottom - figure.getBoundingClientRect().bottom,
             stageExpected:
               parseFloat(stageStyle.paddingBottom) + parseFloat(stageStyle.borderBottomWidth),
@@ -269,12 +283,22 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
     expect(frames.map(({ project }) => project)).toEqual([
       'hpc-boost',
       'moe-memory-wall',
+      'kladde',
       'life-os',
       'chronos-dsp',
       'modulation-studio',
+      'cmos-standard-cells',
+      'fsm-encoding',
+      'speaker-verification',
       'riscv-simulator',
+      'university-erp',
+      'tasveer',
     ]);
     for (const frame of frames) {
+      expect(frame.artwork.src).toBe(`/exhibits/${frame.project}.svg`);
+      expect(frame.artwork.inside).toBe(true);
+      expect(frame.artwork.width).toBeGreaterThan(280);
+      expect(frame.artwork.ratio).toBeCloseTo(960 / 460, 2);
       expect(Math.abs(frame.stage - frame.stageExpected)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(frame.figure - frame.figureExpected)).toBeLessThanOrEqual(0.5);
     }

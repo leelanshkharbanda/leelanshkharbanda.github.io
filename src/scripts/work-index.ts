@@ -1,4 +1,3 @@
-import { cloneDiagram } from './clone-diagram';
 import { gsap } from 'gsap';
 import { attachClipPill } from './header-nav';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
@@ -32,6 +31,44 @@ registerRouteLifecycle((signal) => {
   const grid = document.querySelector<HTMLElement>('[data-work-grid]');
   const toolbar = document.querySelector<HTMLElement>('[data-work-toolbar]');
   if (!grid || !toolbar) return;
+
+  const root = document.documentElement;
+  const header = document.querySelector<HTMLElement>('.atlas-header');
+  const headerHeight = () => header?.getBoundingClientRect().height ?? 0;
+  const toolbarHeight = () => toolbar.getBoundingClientRect().height;
+  const syncStickyClearance = () => {
+    // At large text or a short viewport, two stacked sticky surfaces can
+    // consume the reading area. Keep the native toolbar in flow instead.
+    toolbar.toggleAttribute(
+      'data-work-toolbar-static',
+      headerHeight() + toolbarHeight() > window.innerHeight * 0.42,
+    );
+    const clearance =
+      headerHeight() + (toolbar.hasAttribute('data-work-toolbar-static') ? 0 : toolbarHeight());
+    root.style.setProperty('--work-clearance', `${Math.ceil(clearance + 12)}px`);
+  };
+  const toolbarObserver = new ResizeObserver(syncStickyClearance);
+  toolbarObserver.observe(toolbar);
+  if (header) toolbarObserver.observe(header);
+  window.addEventListener('resize', syncStickyClearance, { signal });
+  syncStickyClearance();
+  grid.addEventListener(
+    'focusin',
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      requestAnimationFrame(() => {
+        if (signal.aborted || document.activeElement !== target) return;
+        const stickyBottom = toolbar.hasAttribute('data-work-toolbar-static')
+          ? headerHeight()
+          : Math.max(headerHeight(), toolbar.getBoundingClientRect().bottom);
+        const rect = target.getBoundingClientRect();
+        if (rect.top < stickyBottom + 8)
+          window.scrollBy({ top: rect.top - stickyBottom - 8, behavior: 'instant' });
+      });
+    },
+    { signal },
+  );
 
   const filterButtons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-work-filter]')];
   const viewButtons = [...toolbar.querySelectorAll<HTMLButtonElement>('[data-view-btn]')];
@@ -68,25 +105,6 @@ registerRouteLifecycle((signal) => {
     const source = leafTemplates.find((template) => template.dataset.leafTemplate === id);
     if (!source) return;
     leafContent.replaceChildren(source.content.cloneNode(true));
-    const plate = leafContent.querySelector<HTMLElement>('[data-leaf-plate]');
-    const original = item?.querySelector<SVGSVGElement>('.project-visual__root svg');
-    if (plate && original) {
-      const art = cloneDiagram(original, 'leaf');
-      if (art) {
-        if (art.querySelector('[data-layout="preview"]')) {
-          art
-            .querySelectorAll('[data-layout="full"], [data-layout="compact"]')
-            .forEach((detail) => detail.remove());
-        }
-        const caption = plate.querySelector('.project-visual__caption-text');
-        const cardCaption = original
-          .closest('figure')
-          ?.querySelector('.project-visual__caption-text');
-        if (caption && cardCaption) caption.textContent = cardCaption.textContent;
-        plate.prepend(art);
-        plate.hidden = false;
-      }
-    }
     leaf.dataset.leafProject = id;
     for (const candidate of items)
       candidate.toggleAttribute('data-leaf-active', candidate === item);
@@ -384,8 +402,8 @@ registerRouteLifecycle((signal) => {
           const inToolbar = toolbar.contains(target);
           const position = returnedItem ?? (inToolbar ? toolbar : target);
           const top = position.getBoundingClientRect().top + window.scrollY;
-          const stickyTop = Number.parseFloat(getComputedStyle(toolbar).top) || 0;
-          const offset = stickyTop + (inToolbar ? 0 : toolbar.getBoundingClientRect().height + 12);
+          const toolbarStatic = toolbar.hasAttribute('data-work-toolbar-static');
+          const offset = headerHeight() + (inToolbar || toolbarStatic ? 0 : toolbarHeight()) + 12;
           window.scrollTo({ top: Math.max(0, top - offset), behavior: 'instant' });
           target.focus({ preventScroll: true });
         })
@@ -396,5 +414,7 @@ registerRouteLifecycle((signal) => {
     activeFlip?.kill();
     grid.style.minHeight = '';
     stopFilterClip?.();
+    toolbarObserver.disconnect();
+    root.style.removeProperty('--work-clearance');
   };
 });

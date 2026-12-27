@@ -28,9 +28,7 @@ test('real exhibit is discoverable on a phone without burying its title or credi
   await expect(card.locator('.project-card__spec-strip')).toContainText('0.889 F1');
 });
 
-test('desktop exhibits and no-image coursework receive different, content-led folios', async ({
-  page,
-}) => {
+test('desktop exhibits and coursework share an aligned, content-led folio', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/work/?view=cards');
   await page.locator('[data-work-filter=vlsi]').click();
@@ -44,10 +42,16 @@ test('desktop exhibits and no-image coursework receive different, content-led fo
       cmos: row('cmos-standard-cells'),
     };
   });
-  expect(widths.hpc).toBeCloseTo(widths.width, 0);
-  expect(widths.moe).toBeCloseTo(widths.width, 0);
-  expect(widths.cmos).toBeCloseTo(widths.width, 0);
-  await expect(page.locator('#project-cmos-standard-cells .project-card__stage')).toHaveCount(0);
+  expect(widths.hpc).toBeCloseTo(widths.moe, 0);
+  expect(widths.hpc).toBeGreaterThan(widths.width * 0.45);
+  expect(widths.hpc).toBeLessThan(widths.width * 0.5);
+  expect(widths.cmos).toBeCloseTo(widths.hpc, 0);
+  await expect(
+    page.locator('#project-cmos-standard-cells .project-card__stage .illustrated-exhibit > img'),
+  ).toHaveAttribute('src', '/exhibits/cmos-standard-cells.svg');
+  await expect(
+    page.locator('#project-cmos-standard-cells .project-card__stage .illustrated-exhibit > img'),
+  ).toBeVisible();
   await expect(
     page.locator('#project-cmos-standard-cells .project-card__spec-strip'),
   ).toContainText('45.2 ps');

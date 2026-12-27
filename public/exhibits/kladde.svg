@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img">
+  <title>Pocket Press private notebook</title>
+  <desc>Flat illustration of the approved amber Pocket Press identity, ivory pages, violet bookmark, and a small local-vault lock seal.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <path d="M56 64V42H78 M882 42H904V64 M56 396V418H78 M882 418H904V396" fill="none" stroke="#d5cdbd" stroke-width="2"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Original Kladde Pocket Press identity translated to flat illustration; bookmark, asymmetrical lobes and paired eyes follow the approved icon. -->
+    <g transform="rotate(8 480 230)">
+      <path d="M530 79H783Q800 79 800 96V332Q800 348 784 348H530Z" fill="#bfb4a1" transform="translate(7 8)"/>
+      <path d="M530 74H782Q792 74 792 84V333Q792 341 784 341H530Z" fill="#ddd4c3" stroke="#182844" stroke-width="4"/>
+      <path d="M530 74H768Q778 74 778 84V319Q778 328 768 328H530Z" fill="#faf6e9" stroke="#182844" stroke-width="4"/>
+      <path d="M611 114H737 M611 146H737 M611 178H737 M611 210H716 M611 242H735 M611 274H690" fill="none" stroke="#bfb4a1" stroke-width="3"/>
+      <path d="M745 77V138L731 126 718 138V77Z" fill="#d9c9ef" stroke="#182844" stroke-width="4"/>
+    </g>
+    <g transform="translate(122 12) rotate(-9 309 221)">
+      <path d="M95 184C94 118 133 81 188 81 221 81 251 100 266 129 276 72 320 42 372 48 427 54 460 93 460 144L460 323C460 357 440 378 407 378H138C111 378 95 358 95 329Z" fill="#bfb4a1" transform="translate(12 11)"/>
+      <!-- Raised book block and durable binding, not a rectangular substitute for the icon. -->
+      <path d="M112 195C112 124 150 87 202 87 236 87 267 106 282 136 292 78 336 47 388 53 443 59 477 100 477 152L477 329C477 362 454 381 421 381H152C124 381 112 357 112 331Z" fill="#fff7e3" stroke="#182844" stroke-width="4"/>
+      <path d="M117 332Q117 365 151 370H422Q451 370 469 345 M119 343Q122 370 153 377H417" fill="none" stroke="#caa976" stroke-width="3"/>
+      <path d="M383 349V415L402 400 420 414V349Z" fill="#7f55b5" stroke="#182844" stroke-width="4"/>
+      <path d="M95 184C94 118 133 81 188 81 221 81 251 100 266 129 276 72 320 42 372 48 427 54 460 93 460 144L460 323C460 347 441 364 414 364H136C111 364 95 345 95 321Z" fill="#eaa63d" stroke="#182844" stroke-width="4.5"/>
+      <path d="M108 180C108 125 137 94 186 94 207 94 229 106 244 125 M277 124C287 83 326 58 372 61 412 64 440 95 447 133" fill="none" stroke="#fdd381" stroke-width="5"/>
+      <path d="M102 320Q102 354 135 355H414Q443 355 453 334" fill="none" stroke="#bf7629" stroke-width="6"/>
+      <rect x="244" y="210" width="29" height="53" rx="14.5" fill="#182844"/>
+      <rect x="315" y="195" width="29" height="53" rx="14.5" fill="#182844"/>
+    </g>
+    <!-- The seal denotes the private local archive, not a product control. -->
+    <g transform="translate(720 293) rotate(-8)">
+      <circle cx="0" cy="0" r="57" fill="#bfb4a1" transform="translate(6 6)"/>
+      <circle cx="0" cy="0" r="56" fill="#2444c4" stroke="#182844" stroke-width="4"/>
+      <circle cx="0" cy="0" r="46" fill="#f1eadc" stroke="#182844" stroke-width="3"/>
+      <path d="M-17 -3V-17a17 17 0 0 1 34 0V-3" fill="none" stroke="#182844" stroke-width="5"/>
+      <rect x="-23" y="-3" width="46" height="36" rx="7" fill="#e1ff75" stroke="#182844" stroke-width="4"/>
+      <path d="M0 13V23" stroke="#182844" stroke-width="5"/>
+    </g>
+
+  </g>
+</svg>

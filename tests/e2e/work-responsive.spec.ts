@@ -43,7 +43,9 @@ test('domain counts and actions remain fully visible around the measured tablet 
         tabs,
         actions,
         page: document.documentElement.scrollWidth,
-        stacked: bounds.height > 48,
+        stacked:
+          toolbar.querySelector('.work-toolbar__right')!.getBoundingClientRect().top >=
+          filters.bottom - 0.5,
         activeColor: getComputedStyle(active).color,
         activeBackground: getComputedStyle(active).backgroundColor,
       };

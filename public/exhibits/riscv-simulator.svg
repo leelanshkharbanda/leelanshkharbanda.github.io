@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <title>One RV32I instruction from assembly to register state</title>
+  <desc>Functional example: ADDI x1, x0, 5 encodes as hexadecimal 00500093, and changes register x1 to 5. The drawn encoder is a metaphor for the Python assembler, not hardware or a cycle-timing diagram.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <g stroke="#d5cdbd" fill="none" stroke-width="1.5"><path d="M40 80V40h40M880 40h40v40M920 380v40h-40M80 420H40v-40M40 230h14M906 230h14M480 40v14M480 406v14"/><path d="M88 106H872M88 356H872" stroke-dasharray="3 13"/></g>
+  <!-- Continuous desk-top instruction instrument, symbolic rather than silicon. -->
+  <rect x="72" y="107" width="810" height="270" rx="25" fill="#d5cdbd"/>
+  <rect x="66" y="101" width="810" height="270" rx="25" fill="#e4dccc" stroke="#182844" stroke-width="4"/>
+  <rect x="81" y="116" width="780" height="240" rx="14" fill="#f9f4e8" stroke="#c6bcab" stroke-width="2"/>
+  <!-- Input ticket -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <path d="M92 150h299v183H92l15-24-15-24 15-24-15-24 15-24-15-23 15-20z" fill="#d5cdbd" stroke="none" transform="translate(6 6)"/>
+    <path d="M92 150h299v183H92l15-24-15-24 15-24-15-24 15-24-15-23 15-20z" fill="#f9f4e8"/>
+    <path d="M108 169h266v51H108l-12-16 13-17z" fill="#d9c9ef" stroke="none"/>
+    <path d="M110 224h264" stroke="#c5bcab" stroke-dasharray="6 7" stroke-width="3"/>
+    <rect x="117" y="285" width="84" height="21" rx="4" fill="#2444c4"/>
+    <rect x="207" y="285" width="35" height="21" rx="4" fill="#2444c4"/>
+    <rect x="248" y="285" width="21" height="21" rx="4" fill="#d9c9ef"/>
+    <rect x="275" y="285" width="35" height="21" rx="4" fill="#e1ff75"/>
+    <rect x="316" y="285" width="49" height="21" rx="4" fill="#2444c4"/>
+  </g>
+  <text x="231" y="203" fill="#182844" text-anchor="middle" font-family="Menlo,Consolas,monospace" font-size="32" font-weight="700">ADDI x1,x0,5</text>
+  <text x="239" y="260" fill="#2444c4" text-anchor="middle" font-family="Menlo,Consolas,monospace" font-size="32" font-weight="700">0x00500093</text>
+  <!-- A single chunky cobalt encoder slot and its eight tactile pins. -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <rect x="367" y="143" width="245" height="202" rx="24" fill="#d5cdbd" stroke="none"/>
+    <rect x="361" y="137" width="245" height="202" rx="24" fill="#2444c4"/>
+    <path d="M378 157h211v162H378z" fill="none" stroke="#8298ef" stroke-width="3"/>
+    <g fill="#e79b56">
+      <path d="M379 122h23v15h-23zM432 122h23v15h-23zM485 122h23v15h-23zM538 122h23v15h-23zM379 339h23v15h-23zM432 339h23v15h-23zM485 339h23v15h-23zM538 339h23v15h-23z"/>
+    </g>
+    <path d="M391 203h186v70H391z" fill="#182844"/>
+    <path d="M403 216h162v44H403z" fill="#e1ff75" stroke="none"/>
+    <path d="M433 238h106m-17-14 17 14-17 14" stroke="#2444c4" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="483" y="191" fill="#f9f4e8" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="700">RV32I</text>
+  <!-- One highlighted destination register. -->
+  <g stroke="#182844" stroke-width="4">
+    <rect x="625" y="151" width="216" height="182" rx="15" fill="#d5cdbd" stroke="none" transform="translate(6 6)"/>
+    <rect x="625" y="151" width="216" height="182" rx="15" fill="#f9f4e8"/>
+    <path d="M627 186h212" stroke="#2444c4"/>
+    <rect x="643" y="208" width="180" height="90" rx="10" fill="#e1ff75"/>
+    <path d="M643 312h180" stroke="#d5cdbd" stroke-width="3"/>
+  </g>
+  <text x="733" y="179" text-anchor="middle" fill="#182844" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700">Register</text>
+  <text x="733" y="267" text-anchor="middle" fill="#182844" font-family="Menlo,Consolas,monospace" font-size="43" font-weight="700">x1 = 5</text>
+  <path d="M607 239h15" stroke="#2444c4" stroke-width="6"/>
+  <path d="m615 233 7 6-7 6" fill="none" stroke="#2444c4" stroke-width="4" stroke-linecap="round"/>
+  <path d="M111 390h734" stroke="#d5cdbd" stroke-width="2"/>
+  <path d="M111 386v8m734-8v8" stroke="#d5cdbd" stroke-width="2"/>
+</svg>

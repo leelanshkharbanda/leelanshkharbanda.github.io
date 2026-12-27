@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460">
+  <title>Context, recall and an adaptive next action</title>
+  <desc>Illustration of local records being recalled to choose a next action, with feedback returning to the selection process. The depicted action card is conceptual, not a screenshot.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <g stroke="#d5cdbd" fill="none" stroke-width="1.5">
+    <path d="M40 80V40h40M880 40h40v40M920 380v40h-40M80 420H40v-40M40 230h14M906 230h14M480 40v14M480 406v14"/>
+    <path d="M88 98H872M88 362H872" stroke-dasharray="3 13"/>
+  </g>
+  <!-- One tabletop sorter: record leaves, retrieval pocket, selected slip. -->
+  <rect x="74" y="70" width="814" height="318" rx="26" fill="#d5cdbd"/>
+  <rect x="68" y="64" width="814" height="318" rx="26" fill="#e4dccc" stroke="#182844" stroke-width="4"/>
+  <rect x="83" y="79" width="784" height="288" rx="18" fill="#f9f4e8" stroke="#c5bcab" stroke-width="2"/>
+  <path d="M95 363h760" stroke="#c5bcab" stroke-width="3" stroke-linecap="round"/>
+  <!-- Context deck: calendar, exercise and check-in are records, not tech logos. -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <rect x="105" y="112" width="216" height="207" rx="12" fill="#d5cdbd" stroke="none"/>
+    <g transform="rotate(-7 202 210)">
+      <rect x="98" y="101" width="196" height="207" rx="12" fill="#d9c9ef"/>
+      <path d="M118 149h156M120 167h71" stroke="#f9f4e8"/>
+    </g>
+    <g transform="rotate(5 214 210)">
+      <rect x="121" y="101" width="196" height="207" rx="12" fill="#e79b56"/>
+      <path d="M141 153h156" stroke="#f9f4e8"/>
+    </g>
+    <rect x="115" y="118" width="196" height="199" rx="12" fill="#f9f4e8"/>
+    <path d="M116 160H310V131q0-12-12-12H128q-12 0-12 12z" fill="#2444c4" stroke="none"/>
+    <g stroke="#f9f4e8" stroke-width="5" stroke-linecap="round"><path d="M153 129v15M273 129v15"/></g>
+    <g stroke="#182844" stroke-width="3">
+      <rect x="138" y="180" width="24" height="22" rx="3" fill="#d9c9ef"/>
+      <path d="M178 188h104M178 198h73M138 220h24v22h-24z" fill="none"/>
+      <path d="M178 228h91M178 238h64M138 260h24v22h-24z" fill="none"/>
+      <path d="M178 268h102M178 278h53" fill="none"/>
+      <path d="m143 230 6 6 10-12" stroke="#2444c4" stroke-width="4" fill="none"/>
+    </g>
+  </g>
+  <text x="213" y="355" text-anchor="middle" fill="#182844" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="700">Context</text>
+  <!-- Recall drawer: matching record is visibly drawn out, not a fake UI. -->
+  <path d="M323 216h45" stroke="#2444c4" stroke-width="5" stroke-linecap="round"/>
+  <path d="m357 205 13 11-13 11" fill="none" stroke="#2444c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <path d="M390 136h165l19 24v160H390z" transform="translate(6 6)" fill="#d5cdbd" stroke="none"/>
+    <rect x="403" y="109" width="131" height="139" rx="11" fill="#d9c9ef"/>
+    <path d="M420 132h92M420 149h53" stroke="#f9f4e8" stroke-width="5" stroke-linecap="round"/>
+    <path d="M389 170h185v128q0 15-15 15H404q-15 0-15-15z" fill="#2444c4"/>
+    <path d="M390 174h184" stroke="#f9f4e8" stroke-width="3"/>
+    <circle cx="471" cy="234" r="37" fill="#f9f4e8"/>
+    <circle cx="463" cy="228" r="18" fill="#d9c9ef"/>
+    <path d="m477 242 17 17" stroke-width="8" stroke-linecap="round"/>
+  </g>
+  <text x="480" y="355" text-anchor="middle" fill="#182844" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="700">Recall</text>
+  <path d="M584 216h45m-12-11 13 11-13 11" fill="none" stroke="#2444c4" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Selected action is the one acid-highlighted slot. -->
+  <g stroke="#182844" stroke-width="4" stroke-linejoin="round">
+    <rect x="651" y="108" width="194" height="205" rx="13" fill="#d5cdbd" stroke="none"/>
+    <rect x="645" y="102" width="194" height="205" rx="13" fill="#f9f4e8"/>
+    <path d="M646 147h192v-31q0-13-13-13H659q-13 0-13 13z" fill="#e1ff75" stroke="none"/>
+    <path d="M647 148h191" stroke-width="4"/>
+    <path d="m670 125 7 8 15-19" stroke="#2444c4" fill="none" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(675 174)">
+      <path d="M0 0q36-11 67 9 31-20 67-9v79q-35-11-67 9Q34 68 0 79z" fill="#d9c9ef"/>
+      <path d="M67 9v79M14 19q16-2 37 11M14 36q16-1 37 11M83 30q21-13 37-11M83 47q21-12 37-11" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>
+  </g>
+  <text x="742" y="355" text-anchor="middle" fill="#182844" font-family="Arial,Helvetica,sans-serif" font-size="37" font-weight="700">Next action</text>
+  <!-- Feedback closes the selection/recall loop. -->
+  <path d="M839 280h19v120H630V270h15" fill="none" stroke="#2444c4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="m636 260 10 10-10 10" fill="none" stroke="#2444c4" stroke-width="4" stroke-linecap="round"/>
+  <rect x="659" y="378" width="170" height="37" rx="5" fill="#f1eadc"/>
+  <text x="744" y="406" fill="#2444c4" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="36" font-weight="700">Feedback</text>
+</svg>

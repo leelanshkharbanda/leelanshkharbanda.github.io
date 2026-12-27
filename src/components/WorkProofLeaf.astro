@@ -3,15 +3,12 @@ import type { CollectionEntry } from 'astro:content';
 import { getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { roleLabels } from '../data/site';
-import ArchiveExhibit from './ArchiveExhibit.astro';
-import CourseSpecimen from './CourseSpecimen.astro';
-import ProjectVisual from './ProjectVisual.astro';
+import ProjectExhibit from './ProjectExhibit.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  showArt?: boolean;
 }
-const { project, showArt = false } = Astro.props;
+const { project } = Astro.props;
 const { data } = project;
 const meta = projectTechMeta[project.id]!;
 const evidence = meta.heroSpecs
@@ -27,60 +24,7 @@ const credit = data.creditLabel ?? roleLabels[data.role];
 </div>
 <p class="work-leaf__title">{data.title.split(':')[0]}</p>
 <p class="work-leaf__credit">{credit}</p>
-{['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'].includes(project.id) && (
-  <CourseSpecimen slug={project.id} variant="leaf" />
-)}
-
-{data.diagram !== 'none' && showArt && (
-  <ProjectVisual
-    id={`leaf-${project.id}`}
-    diagram={data.diagram}
-    alt={data.diagramAlt}
-    caption={data.diagramCaption}
-    variant="hero"
-    projectTitle={data.title.split(':')[0]}
-    credit={credit}
-  />
-)}
-{data.diagram !== 'none' && !showArt && (
-  <figure
-    class="project-visual__root project-visual__root--hero work-leaf__plate"
-    hidden
-    data-leaf-plate
-  >
-    <figcaption class="project-visual__caption">
-      <span class="project-visual__caption-text">{data.diagramCaption}</span>
-    </figcaption>
-  </figure>
-)}
-
-{(project.id === 'university-erp' || project.id === 'tasveer') && (
-  <ArchiveExhibit projectId={project.id} variant="leaf" />
-)}
-
-{project.id === 'kladde' && (
-  <figure class="work-leaf__app-art work-leaf__app-art--kladde">
-    <div class="work-leaf__app-pair">
-      <img
-        src="/kladde-pocket-press.webp"
-        alt="Original Pocket Press launcher artwork with its complete violet icon background"
-        width="512"
-        height="512"
-        loading="lazy"
-        decoding="async"
-      />
-      <img
-        src="/kladde-bop.webp"
-        alt="Bop, the separate cobalt plush companion"
-        width="320"
-        height="320"
-        loading="lazy"
-        decoding="async"
-      />
-    </div>
-    <figcaption>Pocket Press + Bop</figcaption>
-  </figure>
-)}
+<ProjectExhibit projectId={project.id} />
 
 <p class="work-leaf__summary">{data.summary}</p>
 <dl class="work-leaf__evidence">

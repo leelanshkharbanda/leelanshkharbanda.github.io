@@ -91,3 +91,19 @@
   stroke: var(--dark-secondary);
   stroke-width: 2.5;
 }
+
+/* The browse excerpt is a material cutaway. Inspect keeps the full schematic. */
+.project-visual__local-system :where(.ls-preview-desk) text {
+  fill: #20334e;
+  font-family: var(--display);
+  font-size: 36px;
+  letter-spacing: 0;
+  font-weight: 650;
+}
+.project-visual__local-system .ls-preview-heading {
+  font-size: 37px;
+  font-weight: 750;
+}
+.project-visual__local-system .ls-preview-row {
+  font-size: 39px;
+}

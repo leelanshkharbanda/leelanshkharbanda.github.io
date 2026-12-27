@@ -318,72 +318,6 @@
     font-weight: 650;
   }
 
-  .project-list {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(2.5rem, 5vw, 4.5rem);
-  }
-
-  .project-list .project-card {
-    grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    padding: clamp(1.25rem, 2.6vw, 2.25rem);
-  }
-
-  .project-list > .work-item:nth-child(even) .project-card {
-    --card-tilt: -0.35deg;
-  }
-
-  .project-list > .work-item:nth-child(even) .project-card__stage {
-    order: -1;
-  }
-
-  .project-list .project-card__stage {
-    min-height: 0;
-  }
-
-  .project-list .project-card h3 {
-    font-size: clamp(2.3rem, 3.6vw, 4rem);
-  }
-
-  .archive-grid {
-    gap: 1.75rem;
-  }
-
-  .project-card--archive {
-    display: flex;
-    min-height: 100%;
-    flex-direction: column;
-    padding: 1.25rem;
-  }
-
-  .project-card--archive .project-card__content {
-    height: 100%;
-    padding: 0.5rem 0;
-  }
-
-  .project-card--archive h3 {
-    font-size: clamp(1.8rem, 2.6vw, 2.8rem);
-  }
-
-  .project-card--archive .project-card__meta {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  .project-card--archive .project-card__meta span + span::before {
-    display: none;
-  }
-
-  .project-card--archive .project-card__summary {
-    font-size: 0.95rem;
-  }
-
-  .project-card--archive .project-card__actions {
-    margin-top: auto;
-  }
-
   .work-contact {
     text-align: left;
   }
@@ -401,31 +335,7 @@
     }
   }
 
-  @media (max-width: 1100px) {
-    .project-list .project-card {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .project-list > .work-item:nth-child(even) .project-card__stage,
-    .project-list > .work-item .project-card__stage,
-    .project-list .project-card:nth-child(even) .project-card__stage,
-    .project-list .project-card .project-card__stage {
-      order: 0;
-    }
-
-    .archive-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   @media (max-width: 900px) {
-    .project-list > .work-item:nth-child(even) .project-card__stage,
-    .project-list > .work-item .project-card__stage,
-    .project-list .project-card:nth-child(even) .project-card__stage,
-    .project-list .project-card .project-card__stage {
-      order: 0;
-    }
-
     .work-grid[data-view='index'] .work-index-header {
       display: none;
     }
@@ -447,19 +357,6 @@
   }
 
   @media (max-width: 640px) {
-    .project-list .project-card,
-    .project-card--archive {
-      padding: 1rem;
-    }
-
-    .project-list .project-card h3 {
-      font-size: clamp(1.8rem, 8.5vw, 2.6rem);
-    }
-
-    .archive-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
     .work-heading.playground-page-hero {
       grid-template-columns: minmax(0, 1fr);
       gap: 0.7rem;

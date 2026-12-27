@@ -75,6 +75,11 @@ export function initDiagramInspector() {
       const preview = clone.querySelector('[data-layout="preview"]');
       if (preview) {
         preview.remove();
+        clone.querySelector<SVGElement>('[data-inspect-art]')?.style.removeProperty('display');
+        if (source.dataset.inspectViewbox) {
+          clone.setAttribute('viewBox', source.dataset.inspectViewbox);
+          clone.setAttribute('height', String(clone.viewBox.baseVal.height));
+        }
         clone.querySelector<SVGElement>('[data-layout="full"]')?.style.removeProperty('display');
         if (figure.dataset.originalAlt)
           clone.setAttribute('aria-label', figure.dataset.originalAlt);
@@ -89,8 +94,8 @@ export function initDiagramInspector() {
       clone.classList.add('diagram-inspector__svg');
 
       activeSvg = clone;
-      baseWidth = source.viewBox.baseVal.width || 960;
-      baseHeight = source.viewBox.baseVal.height || 430;
+      baseWidth = clone.viewBox.baseVal.width || 960;
+      baseHeight = clone.viewBox.baseVal.height || 430;
       title.textContent = figure.dataset.projectTitle?.trim() || 'Diagram';
       const credit = figure.dataset.projectCredit?.trim();
       const diagramCaption =

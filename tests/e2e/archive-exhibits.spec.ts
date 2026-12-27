@@ -4,34 +4,34 @@ import { expect, test, type Locator } from '@playwright/test';
 const slugs = ['tasveer', 'university-erp'] as const;
 
 async function checkCompact(figure: Locator, slug: (typeof slugs)[number]) {
-  if (slug === 'tasveer') {
-    const image = figure.getByRole('img');
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toHaveAttribute('src', '/tasveer-menu-preview.webp');
-    await expect(image).toHaveAttribute(
-      'data-preview-source',
-      'https://leelanshkharbanda.github.io/tasveer/',
-    );
-    await expect(image).toHaveAttribute('data-preview-date', '2026-12-27');
-    await expect
-      .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
-      .toBe(520);
-    await expect(figure.locator('figcaption')).toContainText('public menu crop');
-  } else {
-    await expect(figure.getByRole('img')).toHaveAccessibleName(
-      /Admin user creation touches both schemas/,
-    );
-    for (const detail of [
-      'auth_db',
-      'erp_db',
-      'AuthService',
-      'Role-specific services',
-      'Admin provisioning uses both schemas.',
-    ]) {
-      await expect(figure).toContainText(detail);
-    }
-    await expect(figure.locator('figcaption')).toContainText('not a screenshot');
-  }
+  const image = figure.getByRole('img');
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toHaveAttribute('src', `/exhibits/${slug}.svg`);
+  await expect(image).toHaveAccessibleName(
+    slug === 'tasveer'
+      ? /film contact strip.*crew-credit leaf.*abstract frames rather than event photographs/
+      : /Admin, instructor and student.*separate auth_db and erp_db/,
+  );
+  await expect(figure.locator('figcaption')).toContainText(
+    slug === 'tasveer' ? 'illustrated editorial archive' : 'separate auth and ERP schemas',
+  );
+  expect(
+    await image.evaluate(async (element) => {
+      const img = element as HTMLImageElement;
+      await img.decode();
+      const bounds = img.getBoundingClientRect();
+      const figure = img.closest('figure')!.getBoundingClientRect();
+      return {
+        natural: [img.naturalWidth, img.naturalHeight],
+        proportions: Math.abs(bounds.width / bounds.height - 960 / 460) < 0.02,
+        entire:
+          bounds.left >= figure.left - 1 &&
+          bounds.right <= figure.right + 1 &&
+          bounds.top >= figure.top - 1 &&
+          bounds.bottom <= figure.bottom + 1,
+      };
+    }),
+  ).toEqual({ natural: [960, 460], proportions: true, entire: true });
   await expect(figure.getByRole('link')).toHaveCount(0);
   await expect(figure.getByRole('button')).toHaveCount(0);
 }
@@ -97,7 +97,7 @@ test('archive evidence appears in Cards and the optional index leaf without chan
   await page.goto('/work/?category=systems&view=cards');
   for (const slug of slugs) {
     const card = page.locator(`#project-${slug}`);
-    const figure = card.locator(`[data-archive-exhibit="${slug}"][data-archive-variant="card"]`);
+    const figure = card.locator(`.illustrated-exhibit[data-project-exhibit="${slug}"]`);
     await expect(figure).toBeVisible();
     await checkCompact(figure, slug);
     await expect(card.locator('h3 a')).toHaveAttribute(
@@ -116,7 +116,7 @@ test('archive evidence appears in Cards and the optional index leaf without chan
     const row = page.locator(`#entry-${slug} .work-item__row`);
     await row.focus();
     const leaf = page.locator(`[data-work-leaf][data-leaf-project="${slug}"]`);
-    const figure = leaf.locator(`[data-archive-exhibit="${slug}"][data-archive-variant="leaf"]`);
+    const figure = leaf.locator(`.illustrated-exhibit[data-project-exhibit="${slug}"]`);
     await expect(figure).toBeVisible();
     await checkCompact(figure, slug);
     await expect(row).toBeFocused();
@@ -132,7 +132,7 @@ test('archive evidence appears in Cards and the optional index leaf without chan
   await expect(page.locator('[data-work-leaf]')).toBeHidden();
   await page.locator('[data-view-btn=cards]').click();
   for (const slug of slugs) {
-    await expect(page.locator(`#project-${slug} [data-archive-exhibit]`)).toBeVisible();
+    await checkCompact(page.locator(`#project-${slug} [data-project-exhibit="${slug}"]`), slug);
   }
 });
 
@@ -161,4 +161,30 @@ test('no-script archive routes retain direct evidence and no misleading interact
   } finally {
     await context.close();
   }
+});
+
+test('Tasveer case preserves the original local public menu capture and attribution', async ({
+  page,
+}) => {
+  await page.goto('/work/tasveer/');
+  const capture = page.locator('details[data-original-capture]');
+  await expect(capture).toHaveCount(1);
+  await capture.getByText('View original capture', { exact: true }).click();
+  const image = capture.locator('img');
+  await expect(image).toBeVisible();
+  await expect(image).toHaveAttribute('src', '/tasveer-menu-preview.webp');
+  await expect(image).toHaveAttribute(
+    'data-preview-source',
+    'https://leelanshkharbanda.github.io/tasveer/',
+  );
+  await expect(image).toHaveAttribute('data-preview-date', '2026-12-27');
+  await expect(image).toHaveAccessibleName(/Tasveer.*(?:Roll|Crew)/i);
+  expect(
+    await image.evaluate(async (node) => {
+      const img = node as HTMLImageElement;
+      await img.decode();
+      return [img.naturalWidth, img.naturalHeight];
+    }),
+  ).toEqual([520, 185]);
+  await expect(capture.locator('figcaption')).toContainText('public menu crop');
 });

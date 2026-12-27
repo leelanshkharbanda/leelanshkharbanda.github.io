@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img">
+  <title>L-corridor propagation</title>
+  <desc>Illustrative cutaway of Chronos-DSP’s L-corridor scene; transmitter and receiver connected through candidate multipath routes.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <path d="M56 64V42H78 M882 42H904V64 M56 396V418H78 M882 418H904V396" fill="none" stroke="#d5cdbd" stroke-width="2"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Model-inspired cutaway, based on the native v3.2.0 L-corridor scenario; the paths are explanatory, not sampled results. -->
+    <path d="M88 196 683 111 887 290 289 400Z" fill="#c8bdab"/>
+    <path d="M82 179 677 95 882 273 284 382Z" fill="#f9f4e8" stroke="#182844" stroke-width="4"/>
+    <path d="M284 382 882 273V289L284 398Z" fill="#c9beae" stroke="#182844" stroke-width="4"/>
+    <path d="M82 179 284 382V398L82 195Z" fill="#ddd3c0" stroke="#182844" stroke-width="4"/>
+    <g stroke="#d5cdbd" stroke-width="2.5" fill="none">
+      <path d="M177 166 382 364 M281 151 485 345 M389 136 594 325 M492 121 701 305 M595 106 804 286"/>
+      <path d="M132 229 728 141 M181 279 780 186 M233 330 831 229"/>
+    </g>
+    <!-- Two wall segments meet at an actual propagation corner; a third divider stands independently. -->
+    <path d="M234 193 488 158 558 226 544 241 479 177 241 210Z" fill="#c5b9ab"/>
+    <path d="M230 193 480 158 480 55 230 90Z" fill="#d9c9ef" stroke="#182844" stroke-width="4"/>
+    <path d="M230 90 480 55 493 64 243 99Z" fill="#f9f4e8" stroke="#182844" stroke-width="4"/>
+    <path d="M480 158 480 55 568 139 568 242Z" fill="#9c92c9" stroke="#182844" stroke-width="4"/>
+    <path d="M480 55 493 64 581 148 568 139Z" fill="#f9f4e8" stroke="#182844" stroke-width="4"/>
+    <path d="M568 139 581 148V251L568 242Z" fill="#b7accf" stroke="#182844" stroke-width="4"/>
+    <path d="M240 181 467 149 M240 170 467 138" stroke="#f5ebfa" stroke-width="2" opacity=".8"/>
+    <g transform="translate(-12 -39)">
+    <path d="M704 154 774 225 774 331 704 260Z" transform="translate(6 6)" fill="#bfb4a1"/>
+    <path d="M704 154 774 225V331L704 260Z" fill="#dad0ea" stroke="#182844" stroke-width="4"/>
+    <path d="M704 154 717 150 787 221 774 225Z" fill="#faf5e9" stroke="#182844" stroke-width="4"/>
+    <path d="M774 225 787 221V327L774 331Z" fill="#a79ac7" stroke="#182844" stroke-width="4"/>
+    </g>
+    <!-- Distinct schematic routes terminate at the same receiver. -->
+    <path d="M277 284 570 242 790 269" fill="none" stroke="#182844" stroke-width="13"/>
+    <path d="M277 284 570 242 790 269" fill="none" stroke="#e1ff75" stroke-width="7"/>
+    <path d="M277 284 790 269" fill="none" stroke="#2444c4" stroke-width="5" stroke-dasharray="13 10"/>
+    <path d="M277 284 570 242 790 269" fill="none" stroke="#182844" stroke-width="2"/>
+    <circle cx="570" cy="242" r="10" fill="#e1ff75" stroke="#182844" stroke-width="4"/>
+    <path d="M253 253 270 248 288 251 302 261" fill="none" stroke="#2444c4" stroke-width="4"/>
+    <ellipse cx="277" cy="285" rx="35" ry="17" fill="#2444c4" stroke="#182844" stroke-width="4"/>
+    <ellipse cx="277" cy="280" rx="22" ry="11" fill="#f9f4e8" stroke="#182844" stroke-width="4"/>
+    <path d="M277 279V248" stroke="#182844" stroke-width="5"/>
+    <circle cx="277" cy="247" r="8" fill="#2444c4" stroke="#182844" stroke-width="3"/>
+    <ellipse cx="790" cy="271" rx="32" ry="15" fill="#e79b56" stroke="#182844" stroke-width="4"/>
+    <ellipse cx="790" cy="265" rx="20" ry="10" fill="#f9f4e8" stroke="#182844" stroke-width="4"/>
+    <path d="M790 264V235" stroke="#182844" stroke-width="5"/>
+    <circle cx="790" cy="235" r="8" fill="#e79b56" stroke="#182844" stroke-width="3"/>
+    <g font-family="Arial, sans-serif" font-size="40" font-weight="700" fill="#182844">
+      <text x="166" y="279">TX</text>
+      <text x="803" y="227">RX</text>
+    </g>
+
+  </g>
+</svg>

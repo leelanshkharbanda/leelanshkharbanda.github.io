@@ -1,0 +1,396 @@
+/* One gallery: every project uses a title, real mounted plate, reading copy,
+ * and the same evidence register. Natural row sizing, no equal-card height. */
+@media screen {
+  html:has([data-work-toolbar]) {
+    scroll-padding-top: var(--work-clearance, calc(var(--header-h) + 70px));
+  }
+  body.fieldbook-a .work-toolbar[data-work-toolbar-static] {
+    position: relative;
+    top: auto;
+  }
+  body.fieldbook-a .work-heading.playground-page-hero {
+    padding-block: clamp(1.35rem, 2.2vw, 2rem) clamp(1rem, 1.6vw, 1.35rem);
+  }
+  body.fieldbook-a .work-heading .play-kicker {
+    margin-bottom: 0.22rem;
+  }
+  body.fieldbook-a .work-toolbar__inner {
+    min-height: 54px;
+    padding-block: 4px;
+  }
+  body.fieldbook-a .work-toolbar__right {
+    gap: 0.65rem;
+  }
+  body.fieldbook-a .work-toolbar__right .work-view-btn,
+  body.fieldbook-a .work-toolbar__right .work-search-btn {
+    min-height: 44px;
+  }
+  body.fieldbook-a .work-view-switch,
+  body.fieldbook-a .work-search-btn {
+    border: 1px solid var(--field-rule);
+  }
+  body.fieldbook-a .work-view-btn + .work-view-btn {
+    border-color: var(--field-rule);
+  }
+  body.fieldbook-a .work-filter-list--overlay {
+    clip-path: inset(0 var(--clip-right, 0%) 0 var(--clip-left, 100%));
+  }
+  body.fieldbook-a .work-filter-btn:focus-visible,
+  body.fieldbook-a .work-view-btn:focus-visible,
+  body.fieldbook-a .work-search-btn:focus-visible {
+    outline: 2px solid var(--field-blue);
+    outline-offset: -3px;
+  }
+  body.fieldbook-a .work-view-btn[aria-pressed='true']:focus-visible {
+    outline-color: var(--field-acid);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .work-section-heading .section-heading {
+    border-block-start: 2px solid var(--field-blue);
+    padding-block-start: 0.8rem;
+    margin-bottom: 0.7rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .work-section-heading .section-heading h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    line-height: 1.12;
+    margin: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .work-section-heading--archive {
+    margin-top: 1rem;
+  }
+
+  body.fieldbook-a .work-grid[data-view='cards'] :is(.project-list, .archive-grid) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.35rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] :is(.project-list, .archive-grid).is-empty {
+    display: none;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    :is(.project-list, .archive-grid)
+    > .work-item:not(.is-hidden),
+  body.fieldbook-a .work-grid[data-view='cards'] .work-item__card {
+    display: block;
+    min-width: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    align-content: start;
+    align-items: start;
+    gap: 0;
+    min-width: 0;
+    min-height: 0;
+    height: auto;
+    border: 0;
+    border-block-start: 1px solid var(--field-rule);
+    background: transparent;
+    padding: 0.85rem 0 0;
+    box-shadow: none;
+    overflow: visible;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card > * {
+    min-width: 0;
+    grid-column: 1;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead {
+    padding-block-end: 0.72rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__head {
+    border: 0;
+    margin: 0;
+    padding: 0 0 0.6rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__head-left {
+    gap: 0.25rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.68rem;
+    margin: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__meta span + span::before {
+    display: inline;
+    margin-inline-end: 0.45rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__sticker-slot {
+    flex: 0 0 auto;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__sticker-slot .proj-sticker--card {
+    width: clamp(44px, 3.8vw, 58px);
+    height: clamp(44px, 3.8vw, 58px);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead h3 {
+    font-size: clamp(1.75rem, 2.45vw, 2.7rem);
+    line-height: 1.08;
+    letter-spacing: -0.04em;
+    margin: 0;
+    max-width: none;
+    overflow-wrap: anywhere;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card h3::after {
+    content: none;
+  }
+
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage {
+    order: 0;
+    display: block;
+    container-type: inline-size;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    border: 1px solid var(--field-rule);
+    padding: 0.4rem;
+    border-radius: 0;
+    background: var(--field-paper);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage > * {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    margin: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .project-visual__root {
+    border: 0;
+  }
+  /* One equal 960:460 paper exhibit for every project. No crop or forced card height. */
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .project-visual__root > svg,
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .illustrated-exhibit > img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 960 / 460;
+    background: var(--field-paper);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .project-visual__caption {
+    display: flex;
+    min-height: 44px;
+    padding: 0.4rem 0.5rem 0;
+    border: 0;
+    color: var(--field-ink);
+    font: 500 0.82rem/1.3 var(--body);
+    align-items: center;
+  }
+
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__content {
+    display: grid;
+    height: auto;
+    align-content: start;
+    padding: 0.7rem 0 0.65rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__summary {
+    color: var(--field-ink);
+    font-size: 1rem;
+    line-height: 1.47;
+    margin: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card .tag-list {
+    margin-block: 0.55rem 0.3rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__actions {
+    margin: 0.15rem 0 0;
+    gap: 0.7rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__actions a {
+    min-height: 44px;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__spec-strip {
+    border-inline: 0;
+    background: transparent;
+    margin: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__spec-strip > div {
+    padding: 0.45rem 0.35rem;
+    min-width: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .field-work-question {
+    background: transparent;
+    padding-inline-start: 0;
+  }
+
+  /* Tablet uses a broad evidence plate with concise title and context above. */
+  @media (641px <= width < 1120px) {
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      grid-template-areas: 'meta meta' 'title summary' 'stage stage' 'tags actions' 'spec spec';
+      column-gap: clamp(1.1rem, 3vw, 2rem);
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead,
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__content {
+      display: contents;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__head {
+      grid-area: meta;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead h3 {
+      grid-area: title;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__summary {
+      grid-area: summary;
+      padding-block-end: 0.7rem;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage {
+      grid-area: stage;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card .tag-list {
+      grid-area: tags;
+      align-self: center;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__actions {
+      grid-area: actions;
+      justify-content: flex-end;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__spec-strip {
+      grid-area: spec;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) and (max-width: 1119px) {
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      grid-template-areas: 'meta stage' 'title stage' 'summary stage' 'tags stage' 'actions stage' 'spec spec';
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__actions {
+      justify-content: start;
+    }
+  }
+
+  /* Siblings share their native content-derived row boundaries (not height:
+   * the largest real title/plate/copy in a row defines that track). */
+  @media (min-width: 1120px) {
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .project-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .archive-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .archive-grid:not(:has(> .work-item:not(.is-hidden):nth-child(3 of :not(.is-hidden)))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      :is(.project-list, .archive-grid) {
+      row-gap: 0;
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      align-items: stretch;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      :is(.project-list, .archive-grid)
+      > .work-item:not(.is-hidden) {
+      display: grid;
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-block-end: 1.8rem;
+      gap: 0;
+    }
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .work-item__card,
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .project-card {
+      display: grid;
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .project-card__lead {
+      align-self: start;
+    }
+    body.fieldbook-a .work-grid[data-view='cards']:not([data-pocket-active]) .project-card__stage {
+      align-self: start;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .archive-grid
+      .project-card__lead
+      h3 {
+      font-size: clamp(1.6rem, 2.2vw, 2.35rem);
+    }
+    /* Odd final featured project becomes a real editorial spread instead of
+     * leaving a half-screen blank. The same rule works after a domain filter. */
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden)) {
+      grid-column: 1 / -1;
+      grid-row: span 1;
+      grid-template-rows: auto;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .work-item__card {
+      grid-row: auto;
+      display: block;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .project-card {
+      grid-row: auto;
+      grid-template-rows: auto 1fr auto;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      grid-template-areas: 'lead art' 'body art' 'spec spec';
+      gap: 0 clamp(1.5rem, 3vw, 3rem);
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .project-card__lead {
+      grid-area: lead;
+      align-self: start;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .project-card__stage {
+      grid-area: art;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .project-card__content {
+      grid-area: body;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']:not([data-pocket-active])
+      .project-list
+      > .work-item:nth-child(odd of :not(.is-hidden)):nth-last-child(1 of :not(.is-hidden))
+      .project-card__spec-strip {
+      grid-area: spec;
+      margin-block-start: 0.6rem;
+    }
+  }
+  @media (max-width: 640px) {
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead h3 {
+      font-size: clamp(1.65rem, 7vw, 2rem);
+    }
+    body.fieldbook-a .work-toolbar__right {
+      gap: 0.4rem;
+    }
+    body.fieldbook-a .work-grid[data-view='cards'] .project-card__head {
+      padding-block-end: 0.45rem;
+    }
+  }
+  body.fieldbook-a .work-grid[data-view='cards'][data-pocket-active] .work-item:not(.is-hidden) {
+    display: grid;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'][data-pocket-active] .work-item__card {
+    grid-column: 1;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'][data-pocket-active] .atlas-keep {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

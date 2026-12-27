@@ -63,6 +63,16 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
   if (staticNote) staticNote.hidden = true;
   toy.classList.add('has-signal-toy-controls');
 
+  const coordinates = Array.from(
+    toy.querySelectorAll<HTMLInputElement>('[data-toy-range], [data-toy-range-y]'),
+    (input) => ({
+      input,
+      value: input.closest('label')?.querySelector('[data-control-value]'),
+      handle: (input.dataset.toyRange ?? input.dataset.toyRangeY) as HandleName,
+      axis: input.hasAttribute('data-toy-range-y') ? ('y' as const) : ('x' as const),
+    }),
+  );
+
   const initialTx = { x: 104, y: 104 };
   const initialRx = { x: 370, y: 82 };
   const state = {
@@ -419,11 +429,10 @@ export function updateSignalToy(toy: HTMLElement, signal?: AbortSignal): void {
     if (deltaEl) deltaEl.textContent = `Δτ ${(deltaD / 3).toFixed(1)}ns`;
     if (gainEl) gainEl.textContent = `RX ${rxDb >= 0 ? '+' : ''}${rxDb.toFixed(1)}dB`;
 
-    for (const name of ['transmitter', 'receiver'] as const) {
-      const rxInput = toy.querySelector<HTMLInputElement>(`[data-toy-range="${name}"]`);
-      const ryInput = toy.querySelector<HTMLInputElement>(`[data-toy-range-y="${name}"]`);
-      if (rxInput) rxInput.value = String(Math.round(state[name].x));
-      if (ryInput) ryInput.value = String(Math.round(state[name].y));
+    for (const { input, value, handle, axis } of coordinates) {
+      const current = String(Math.round(state[handle][axis]));
+      input.value = current;
+      if (value && value.textContent !== current) value.textContent = current;
     }
     drawScope(true);
   };

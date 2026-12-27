@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 460" width="960" height="460" role="img">
+  <title>The Roll and The Crew</title>
+  <desc>Physical abstract film contact strip overlapping a paper crew-credit leaf, with geometric frames rather than event photography.</desc>
+  <rect width="960" height="460" fill="#f1eadc"/>
+  <path d="M56 64V42H78 M882 42H904V64 M56 396V418H78 M882 418H904V396" fill="none" stroke="#d5cdbd" stroke-width="2"/>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- An abstract film/contact strip and crew credit leaf; geometric thumbnails deliberately contain no event images. -->
+    <g transform="translate(138 82) rotate(-8 260 150)">
+      <path d="M64 8H535L584 56V264H64Z" transform="translate(7 9)" fill="#bfb4a1"/>
+      <path d="M64 0H527L582 55V261H64Z" fill="#faf5e8" stroke="#182844" stroke-width="4"/>
+      <path d="M527 0V55H582" fill="#d9c9ef" stroke="#182844" stroke-width="4"/>
+      <text x="220" y="45" font-family="Arial, sans-serif" font-weight="700" font-size="39" fill="#182844">THE CREW</text>
+      <path d="M101 67H539" stroke="#182844" stroke-width="4"/>
+      <g stroke="#b0a493" stroke-width="4" fill="none">
+        <path d="M101 113H250 M101 135H210 M320 113H500 M320 135H460"/>
+        <path d="M101 175H250 M101 197H214 M320 175H500 M320 197H448"/>
+      </g>
+      <rect x="100" y="228" width="83" height="11" fill="#2444c4"/>
+      <path d="M320 234H497" stroke="#2444c4" stroke-width="3"/>
+    </g>
+    <!-- Physical negative strip in the foreground, front-facing image windows with geometric artwork. -->
+    <g transform="translate(117 158) rotate(5 365 116) scale(.98)">
+      <rect x="6" y="8" width="732" height="232" rx="12" fill="#bfb4a1"/>
+      <rect width="732" height="232" rx="12" fill="#2444c4" stroke="#182844" stroke-width="4"/>
+      <path d="M12 44H720 M12 192H720" stroke="#182844" stroke-width="4"/>
+      <path d="M17 12H715 M17 219H715" stroke="#d9c9ef" stroke-width="3" opacity=".8"/>
+      <g fill="#f1eadc" stroke="#182844" stroke-width="3">
+        <rect x="25" y="17" width="22" height="13" rx="2"/>
+        <rect x="25" y="203" width="22" height="13" rx="2"/>
+        <rect x="65" y="17" width="22" height="13" rx="2"/>
+        <rect x="65" y="203" width="22" height="13" rx="2"/>
+        <rect x="105" y="17" width="22" height="13" rx="2"/>
+        <rect x="105" y="203" width="22" height="13" rx="2"/>
+        <rect x="145" y="17" width="22" height="13" rx="2"/>
+        <rect x="145" y="203" width="22" height="13" rx="2"/>
+        <rect x="185" y="17" width="22" height="13" rx="2"/>
+        <rect x="185" y="203" width="22" height="13" rx="2"/>
+        <rect x="225" y="17" width="22" height="13" rx="2"/>
+        <rect x="225" y="203" width="22" height="13" rx="2"/>
+        <rect x="265" y="203" width="22" height="13" rx="2"/>
+        <rect x="305" y="203" width="22" height="13" rx="2"/>
+        <rect x="405" y="203" width="22" height="13" rx="2"/>
+        <rect x="445" y="203" width="22" height="13" rx="2"/>
+        <rect x="485" y="17" width="22" height="13" rx="2"/>
+        <rect x="485" y="203" width="22" height="13" rx="2"/>
+        <rect x="525" y="17" width="22" height="13" rx="2"/>
+        <rect x="525" y="203" width="22" height="13" rx="2"/>
+        <rect x="565" y="17" width="22" height="13" rx="2"/>
+        <rect x="565" y="203" width="22" height="13" rx="2"/>
+        <rect x="605" y="17" width="22" height="13" rx="2"/>
+        <rect x="605" y="203" width="22" height="13" rx="2"/>
+        <rect x="645" y="17" width="22" height="13" rx="2"/>
+        <rect x="645" y="203" width="22" height="13" rx="2"/>
+        <rect x="685" y="17" width="22" height="13" rx="2"/>
+        <rect x="685" y="203" width="22" height="13" rx="2"/>
+      </g>
+      <rect x="26" y="54" width="212" height="128" rx="2" fill="#faf5e8" stroke="#182844" stroke-width="4"/>
+      <rect x="260" y="54" width="212" height="128" rx="2" fill="#d9c9ef" stroke="#182844" stroke-width="4"/>
+      <rect x="494" y="54" width="212" height="128" rx="2" fill="#faf5e8" stroke="#182844" stroke-width="4"/>
+      <g fill="none" stroke="#182844" stroke-width="4">
+        <path d="M49 77V68H66 M198 68H218V85 M49 153V167H65 M202 167H218V153"/>
+        <path d="M286 75V68H303 M436 68H453V83 M286 153V167H303 M437 167H453V153"/>
+        <path d="M516 80V68H532 M670 68H686V84 M516 152V167H532 M670 167H686V152"/>
+      </g>
+      <!-- Frame 1: aperture in motion. Frame 2: abstract offset lines. Frame 3: a light cone. -->
+      <circle cx="132" cy="118" r="43" fill="#d9c9ef" stroke="#182844" stroke-width="4"/>
+      <path d="M132 75 171 98 154 142 111 150 90 118 109 84 132 75Z" fill="#2444c4" stroke="#182844" stroke-width="3"/>
+      <path d="M132 90 156 104 152 130 127 140 107 122 112 100Z" fill="#f1eadc" stroke="#182844" stroke-width="3"/>
+      <path d="M301 148 347 87 386 139 429 83" fill="none" stroke="#2444c4" stroke-width="8"/>
+      <path d="M300 90 342 145 388 92 432 141" fill="none" stroke="#182844" stroke-width="4"/>
+      <path d="M600 83 647 152 553 152Z" fill="#e79b56" stroke="#182844" stroke-width="4"/>
+      <circle cx="600" cy="116" r="13" fill="#e1ff75" stroke="#182844" stroke-width="3"/>
+      <text x="366" y="36" font-family="Arial, sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="#f1eadc">THE ROLL</text>
+    </g>
+
+  </g>
+</svg>

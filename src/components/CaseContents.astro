@@ -1,0 +1,161 @@
+---
+interface Props {
+  sections: readonly { slug: string; text: string }[];
+}
+
+const { sections } = Astro.props;
+---
+
+<details class="case-contents" data-case-contents>
+  <summary>
+    <span>On this page</span>
+    <span class="case-contents__chevron" aria-hidden="true"></span>
+  </summary>
+  <nav aria-label="Case sections">
+    <ul>
+      {sections.map(({ slug, text }) => (
+        <li>
+          <a href={`#${slug}`}>{text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</details>
+
+<style>
+  .case-contents {
+    flex: 1 0 100%;
+    min-width: 0;
+  }
+
+  .case-contents summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: var(--field-paper);
+    cursor: pointer;
+    min-height: 44px;
+    font: 650 0.82rem/1.2 var(--mono);
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    list-style: none;
+  }
+
+  .case-contents summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .case-contents__chevron {
+    border: solid var(--case-acid);
+    border-width: 0 1.5px 1.5px 0;
+    inline-size: 0.42rem;
+    block-size: 0.42rem;
+    transform: translateY(-0.12rem) rotate(45deg);
+  }
+
+  .case-contents[open] .case-contents__chevron {
+    transform: translateY(0.1rem) rotate(225deg);
+  }
+
+  .case-contents summary:focus-visible {
+    color: var(--case-acid);
+    outline-offset: 2px;
+  }
+
+  .case-contents nav {
+    max-inline-size: 38rem;
+    background: var(--field-paper);
+    border-block-start: 2px solid var(--case-acid);
+    margin-block: 0.15rem 0.35rem;
+    padding: 0.35rem 0.75rem;
+  }
+
+  .case-contents ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    column-gap: 0.85rem;
+    margin: 0;
+    padding: 0;
+  }
+
+  .case-contents a {
+    min-block-size: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0.3rem 0.35rem;
+    color: var(--case-deep);
+    border-block-end: 1px solid var(--field-rule);
+    font: 650 0.96rem/1.25 var(--body);
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.case-study .case-hero) .case-contents a:focus-visible {
+    background: var(--field-faint);
+    outline-color: var(--case-deep);
+    outline-offset: -2px;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .case-contents summary:hover {
+      color: var(--case-acid);
+    }
+
+    .case-contents a:hover {
+      background: var(--field-faint);
+    }
+  }
+
+  @media print {
+    .case-contents {
+      display: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .case-contents {
+      forced-color-adjust: auto;
+    }
+
+    .case-contents summary,
+    .case-contents__chevron,
+    .case-contents a {
+      color: LinkText;
+      border-color: currentColor;
+    }
+  }
+</style>
+
+<script>
+  import { registerRouteLifecycle } from '../scripts/motion-lifecycle';
+
+  registerRouteLifecycle((signal) => {
+    const contents = document.querySelector('[data-case-contents]');
+    contents?.addEventListener(
+      'click',
+      (event) => {
+        if (
+          !(event instanceof MouseEvent) ||
+          !(event.target instanceof Element) ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.altKey ||
+          event.shiftKey
+        ) {
+          return;
+        }
+        const anchor = event.target.closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!anchor) return;
+        const heading = document.getElementById(decodeURIComponent(anchor.hash.slice(1)));
+        if (!heading) return;
+        // The URL and history remain native. Explicit focus ensures the next
+        // keyboard step starts here, including in Safari.
+        if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      },
+      { signal },
+    );
+  });
+</script>

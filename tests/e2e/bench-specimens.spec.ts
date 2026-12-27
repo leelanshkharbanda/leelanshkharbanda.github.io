@@ -134,3 +134,62 @@ test('specimen comparisons remain visible without hover or JavaScript at narrow 
     await context.close();
   }
 });
+
+test('comparison takeaways use the visible result and setup notes toggle from the keyboard', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('/#selected-work');
+  const bench = page.getByRole('region', { name: 'From the lab bench' });
+  await expect(bench.locator('.sheet-difference strong')).toHaveText([
+    '+1.5 ps',
+    '−2',
+    '+39.57 pp',
+  ]);
+  await expect(bench.locator('#bench-fsm-encoding .sheet-difference')).toContainText(
+    'state flops with Gray',
+  );
+  const setup = bench.locator('.sheet-setup');
+  const trigger = setup.locator('summary');
+  await expect(setup.locator('dl')).toBeHidden();
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  expect((await trigger.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.keyboard.press('Enter');
+  await expect(setup.locator('dl')).toBeVisible();
+  await expect(setup.locator('dd')).toHaveCount(3);
+  await expect(setup.locator('dd').first()).toContainText('not measurements on silicon');
+  await expect(setup.locator('dd').last()).toContainText(
+    'Only the probe recordings received synthetic noise',
+  );
+  await page.keyboard.press('Space');
+  await expect(setup.locator('dl')).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await expect(bench.getByRole('link')).toHaveCount(3);
+});
+
+test('the native setup also opens on a narrow touch screen without JavaScript', async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({
+    hasTouch: true,
+    javaScriptEnabled: false,
+    reducedMotion: 'reduce',
+    viewport: { width: 320, height: 664 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.goto(new URL('/#selected-work', baseURL).href);
+    const setup = page.locator('.sheet-setup');
+    await setup.locator('summary').tap();
+    await expect(setup.locator('dl')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      320,
+    );
+    await setup.locator('summary').tap();
+    await expect(setup.locator('dl')).toBeHidden();
+  } finally {
+    await context.close();
+  }
+});
