@@ -146,9 +146,36 @@ function favicon() {
  * to the generated public file. Source-only mode is read-only and does not
  * depend on reproducing the same raster encoding on another platform.
  */
-async function emit(relativePath, source, rasterize = false) {
+async function emit(relativePath, source, rasterize = false, iconSize = null) {
   const file = join(root, relativePath);
-  const sourceSha256 = sha256(source + (rasterize ? '\n' + JSON.stringify(pngOptions) : ''));
+  const recipe = rasterize ? '\n' + JSON.stringify(pngOptions) : '';
+  const sourceSha256 = sha256(source + recipe + (iconSize ? '\n' + JSON.stringify(iconSize) : ''));
+  const render = async () => {
+    if (!rasterize) return Buffer.from(source);
+    const png = (size) => sharp(Buffer.from(source)).resize(size, size).png(pngOptions).toBuffer();
+    if (Array.isArray(iconSize)) {
+      // Standard ICO directory, each entry points at a complete PNG. Keep
+      // the default /favicon.ico available for browsers that do not use SVG.
+      const frames = await Promise.all(iconSize.map(png));
+      const header = Buffer.alloc(6 + 16 * frames.length);
+      header.writeUInt16LE(1, 2);
+      header.writeUInt16LE(frames.length, 4);
+      let offset = header.length;
+      frames.forEach((frame, i) => {
+        const entry = 6 + i * 16;
+        header[entry] = iconSize[i];
+        header[entry + 1] = iconSize[i];
+        header.writeUInt16LE(1, entry + 4);
+        header.writeUInt16LE(32, entry + 6);
+        header.writeUInt32LE(frame.length, entry + 8);
+        header.writeUInt32LE(offset, entry + 12);
+        offset += frame.length;
+      });
+      return Buffer.concat([header, ...frames]);
+    }
+    if (iconSize) return png(iconSize);
+    return sharp(Buffer.from(source)).png(pngOptions).toBuffer();
+  };
   let buffer;
   if (checking) {
     const record = expected.assets?.[relativePath];
@@ -160,17 +187,13 @@ async function emit(relativePath, source, rasterize = false) {
       throw new Error(`Stale generated file: ${relativePath}. Run npm run social:generate.`);
     }
     if (checkPixels) {
-      const rendered = rasterize
-        ? await sharp(Buffer.from(source)).png(pngOptions).toBuffer()
-        : Buffer.from(source);
+      const rendered = await render();
       if (!rendered.equals(buffer)) {
         throw new Error(`Stale generated image: ${relativePath}. Run npm run social:generate.`);
       }
     }
   } else {
-    buffer = rasterize
-      ? await sharp(Buffer.from(source)).png(pngOptions).toBuffer()
-      : Buffer.from(source);
+    buffer = await render();
     await writeFile(file, buffer);
   }
   assets[relativePath] = { sourceSha256, fileSha256: sha256(buffer) };
@@ -187,7 +210,12 @@ for (const slug of projectOrder) {
 }
 await emit('public/og.svg', homepageImage() + '\n');
 await emit('public/og.png', homepageImage(), true);
-await emit('public/favicon.svg', favicon() + '\n');
+const faviconSource = favicon() + '\n';
+await emit('public/favicon.svg', faviconSource);
+await emit('public/favicon-lk-v2.svg', faviconSource);
+await emit('public/favicon.ico', faviconSource, true, [16, 32, 48]);
+await emit('public/favicon.png', faviconSource, true, 32);
+await emit('public/apple-touch-icon.png', faviconSource, true, 180);
 
 if (checking) {
   const expectedPaths = Object.keys(expected.assets ?? {}).sort();

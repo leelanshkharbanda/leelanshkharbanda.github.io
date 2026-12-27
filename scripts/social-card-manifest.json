@@ -1,6 +1,22 @@
 {
   "schemaVersion": 1,
   "assets": {
+    "public/apple-touch-icon.png": {
+      "sourceSha256": "4a761d8a471d9b29e79dbd37bd91e1a0ca0093d51120f817c0805bc905e51d55",
+      "fileSha256": "6a1450456a35ad5bb9a9bd82f04db907c38ba2aee0de35a70116fb904cac8569"
+    },
+    "public/favicon-lk-v2.svg": {
+      "sourceSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba",
+      "fileSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba"
+    },
+    "public/favicon.ico": {
+      "sourceSha256": "9d312c28bc76813f6157e0fb4a57d06e6d8a653650cdcb5ef9cab7738cc85565",
+      "fileSha256": "e6bb2cee74e6fee409ab5c18e35d7332507812455d576e1852c999be5d2b950e"
+    },
+    "public/favicon.png": {
+      "sourceSha256": "fac225fb4f3b0b320e475412685018e520567c538e7412fdcacdd657b922519f",
+      "fileSha256": "2caa860db3ba903ac582124740b28a2f73a1dc575fbeafd33f7d554475e228b1"
+    },
     "public/favicon.svg": {
       "sourceSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba",
       "fileSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba"
