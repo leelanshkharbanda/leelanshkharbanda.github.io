@@ -256,6 +256,7 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
           // The declared paper inset and frame borders are intentional; no
           // remaining unexplained gap may accumulate under the diagram.
           return {
+            project: figure.closest<HTMLElement>('[data-project-card]')?.dataset.project,
             stage: stage.getBoundingClientRect().bottom - figure.getBoundingClientRect().bottom,
             stageExpected:
               parseFloat(stageStyle.paddingBottom) + parseFloat(stageStyle.borderBottomWidth),
@@ -265,7 +266,14 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
           };
         }),
       );
-    expect(frames).toHaveLength(5);
+    expect(frames.map(({ project }) => project)).toEqual([
+      'hpc-boost',
+      'moe-memory-wall',
+      'life-os',
+      'chronos-dsp',
+      'modulation-studio',
+      'riscv-simulator',
+    ]);
     for (const frame of frames) {
       expect(Math.abs(frame.stage - frame.stageExpected)).toBeLessThanOrEqual(0.5);
       expect(Math.abs(frame.figure - frame.figureExpected)).toBeLessThanOrEqual(0.5);
@@ -289,16 +297,36 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/work/?view=cards');
-  const cardOrder = await page.locator('.project-list .project-card').evaluateAll((cards) =>
+  const cardOrder = await page.locator('.project-card[data-project]').evaluateAll((cards) =>
     cards.map((card) => {
       const heading = card.querySelector('h3');
-      const stage = card.querySelector('.project-card__stage');
-      if (!heading || !stage) return true;
-      return heading.getBoundingClientRect().top < stage.getBoundingClientRect().top;
+      const preview = card.querySelector(
+        '.project-card__stage, .course-specimen--card, [data-archive-exhibit]',
+      );
+      return {
+        project: (card as HTMLElement).dataset.project,
+        ordered:
+          heading !== null &&
+          preview !== null &&
+          heading.getBoundingClientRect().bottom <= preview.getBoundingClientRect().top + 0.5,
+      };
     }),
   );
-  expect(cardOrder).toHaveLength(9);
-  expect(cardOrder.every(Boolean)).toBe(true);
+  expect(cardOrder.map(({ project }) => project)).toEqual([
+    'hpc-boost',
+    'moe-memory-wall',
+    'kladde',
+    'life-os',
+    'chronos-dsp',
+    'modulation-studio',
+    'cmos-standard-cells',
+    'fsm-encoding',
+    'speaker-verification',
+    'riscv-simulator',
+    'university-erp',
+    'tasveer',
+  ]);
+  expect(cardOrder.every(({ ordered }) => ordered)).toBe(true);
 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/missing-record/');

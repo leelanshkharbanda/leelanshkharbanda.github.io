@@ -13,30 +13,80 @@ test('playground opens with a personal intro, chip companion, and three linked p
   await expect(page.locator('[data-atlas-specimen]')).toHaveCount(3);
 });
 
-test('project cards auto-level on hover/focus and keep spec strips contained', async ({ page }) => {
+test('Work sheets stay level while the sticker and title respond to hover, focus, and motion settings', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/work/?view=cards');
+  await page.evaluate(() => document.fonts.ready);
   const card = page.locator('#project-moe-memory-wall');
-  const angle = () =>
-    card.evaluate((element) => {
-      const val = getComputedStyle(element).transform;
-      if (val === 'none') return 0;
-      const matrix = new DOMMatrixReadOnly(val);
+  const sticker = card.locator('.project-card__sticker-slot');
+  const title = card.locator('h3 a');
+  const stickerAngle = () =>
+    sticker.evaluate((element) => {
+      const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform);
       return (Math.atan2(matrix.b, matrix.a) * 180) / Math.PI;
     });
+  const titleInkScale = () =>
+    card
+      .locator('h3')
+      .evaluate(
+        (element) => new DOMMatrixReadOnly(getComputedStyle(element, '::after').transform).a,
+      );
 
-  await expect.poll(async () => Math.abs((await angle()) + 0.35)).toBeLessThan(0.15);
+  await card.scrollIntoViewIfNeeded();
+  await page.mouse.move(0, 0);
+  const rest = await card.boundingBox();
+  expect(rest).not.toBeNull();
+  const expectStationary = async () => {
+    const current = await card.boundingBox();
+    expect(current).not.toBeNull();
+    for (const dimension of ['x', 'y', 'width', 'height'] as const) {
+      expect(current![dimension]).toBeCloseTo(rest![dimension], 2);
+    }
+  };
+  await expect(card).toHaveCSS('transform', 'none');
+  await expect.poll(async () => Math.abs((await stickerAngle()) + 7)).toBeLessThan(0.15);
+  await expect.poll(titleInkScale).toBeCloseTo(0, 2);
+
   await card.hover();
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.05);
+  await expect.poll(async () => Math.abs((await stickerAngle()) - 5)).toBeLessThan(0.15);
+  await expect.poll(titleInkScale).toBeCloseTo(1, 2);
+  await expect(card).toHaveCSS('transform', 'none');
+  await expectStationary();
 
   await page.mouse.move(0, 0);
-  await expect.poll(async () => Math.abs((await angle()) + 0.35)).toBeLessThan(0.15);
+  await expect.poll(async () => Math.abs((await stickerAngle()) + 7)).toBeLessThan(0.15);
+  await expect.poll(titleInkScale).toBeCloseTo(0, 2);
+  await expectStationary();
+
+  await title.focus();
+  await expect(title).toBeFocused();
+  await expect(title).toHaveCSS('text-decoration-line', 'underline');
+  await expect.poll(async () => Math.abs((await stickerAngle()) - 5)).toBeLessThan(0.15);
+  await expect.poll(titleInkScale).toBeCloseTo(1, 2);
+  await expect(card).toHaveCSS('transform', 'none');
+  await expectStationary();
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
+  await expect(card).toHaveCSS('transform', 'none');
+  await expect(sticker).toHaveCSS('transform', 'none');
+  await expect(sticker).toHaveCSS('transition-duration', '0s');
+  await expect.poll(titleInkScale).toBeCloseTo(1, 2);
 
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Reduce motion' }).click();
-  await expect.poll(async () => Math.abs(await angle())).toBeLessThan(0.01);
+  await title.focus();
+  await expect(title).toBeFocused();
+  await expect(card).toHaveCSS('transform', 'none');
+  await expect(sticker).toHaveCSS('transform', 'none');
+  await expect(sticker).toHaveCSS('transition-duration', '0s');
+  await expect.poll(titleInkScale).toBeCloseTo(1, 2);
+  const reduced = await card.boundingBox();
+  expect(reduced).not.toBeNull();
+  expect(reduced!.width).toBeCloseTo(rest!.width, 2);
+  expect(reduced!.height).toBeCloseTo(rest!.height, 2);
 });
 
 test('project card spec strips stay contained at 320px and 200% text', async ({ page }) => {
@@ -470,6 +520,16 @@ test('arrow links nudge on hover and keyboard focus', async ({ page }, testInfo)
   const link = page.locator('#project-chronos-dsp .project-card__actions .arrow-link').first();
   const title = page.locator('#project-chronos-dsp h3 a');
   const arrow = link.locator('span').first();
+  const inspect = page.getByRole('button', { name: 'Inspect Chronos-DSP diagram' });
+  const tabKey = testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab';
+  // Diagram inspection is a real focusable action before the ordinary case link.
+  const focusReadMore = async () => {
+    await title.focus();
+    await page.keyboard.press(tabKey);
+    await expect(inspect).toBeFocused();
+    await page.keyboard.press(tabKey);
+    await expect(link).toBeFocused();
+  };
   const translation = () =>
     arrow.evaluate((element) => {
       const transform = getComputedStyle(element).transform;
@@ -482,9 +542,7 @@ test('arrow links nudge on hover and keyboard focus', async ({ page }, testInfo)
   await page.mouse.move(0, 0);
   await expect.poll(translation).toBe(0);
 
-  await title.focus();
-  await page.keyboard.press(testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
-  await expect(link).toBeFocused();
+  await focusReadMore();
   await expect(link).toHaveCSS('outline-style', 'solid');
   await expect(link).toHaveCSS('outline-width', '3px');
   await expect.poll(translation).toBeGreaterThan(3.5);
@@ -494,15 +552,13 @@ test('arrow links nudge on hover and keyboard focus', async ({ page }, testInfo)
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await link.hover();
   await expect(arrow).toHaveCSS('transform', 'none');
-  await title.focus();
-  await page.keyboard.press(testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await focusReadMore();
   await expect(arrow).toHaveCSS('transform', 'none');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Reduce motion' }).click();
   await link.hover();
   await expect(arrow).toHaveCSS('transform', 'none');
-  await title.focus();
-  await page.keyboard.press(testInfo.project.name === 'webkit' ? 'Alt+Tab' : 'Tab');
+  await focusReadMore();
   await expect(arrow).toHaveCSS('transform', 'none');
 });
 

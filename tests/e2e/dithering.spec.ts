@@ -97,46 +97,52 @@ test('runtime save-data stops the dither loop', async ({ page }) => {
   await expect(canvas).toHaveAttribute('data-motion', 'static');
 });
 
-test('dither remains visible on the exposed wide paper without leaking into the cobalt cover', async ({
+test('the opaque cobalt cover joins the paper proof fold without dither leakage', async ({
   page,
 }) => {
-  // The blue broadside is intentionally opaque. A whole-hero image average now
-  // measures the amount of cobalt, not whether the exposed paper has texture.
+  // The approved Macro cover is full cobalt, not a cobalt card on exposed paper.
+  // Sample the actual cover and proof surfaces and retain the separate renderer
+  // lifecycle/animation contracts above.
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const width of [1101, 1440]) {
+  for (const width of [1101, 1440, 1600]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await expect(page.locator('[data-dither-field]')).toHaveAttribute('data-ready', 'true');
+    const canvas = page.locator('[data-dither-field]');
+    await expect(canvas).toHaveAttribute('data-ready', 'true');
+    await expect(canvas).toHaveAttribute('data-motion', 'static');
     await page.evaluate(() => document.fonts.ready);
     const regions = await page.evaluate(() => {
-      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-      const hero = rect('.blue-hero');
-      const copy = rect('.hero-copy');
-      const chip = rect('[data-chip-trigger]');
-      const rightStart = Math.max(chip.right + 8, hero.right - hero.width * 0.1);
+      const hero = document.querySelector('.home-art')!;
+      const copy = hero.querySelector('.hero-copy')!.getBoundingClientRect();
+      const proof = hero.querySelector('.blue-hero-proof')!;
+      const proofBox = proof.getBoundingClientRect();
       const clip = (x: number, y: number, width: number, height: number) => ({
         x: Math.ceil(x),
         y: Math.ceil(y),
-        width: Math.floor(width),
-        height: Math.floor(height),
+        width,
+        height,
       });
       return {
-        // Leave the companion, copy and any lettering out of the handmade edge sample.
-        paper: clip(rightStart, hero.top + 12, hero.right - rightStart - 4, hero.height - 24),
+        foldGap: proofBox.top - copy.bottom,
+        coverPaint: getComputedStyle(hero, '::before').backgroundImage,
+        proofPaint: getComputedStyle(proof, '::before').backgroundColor,
+        proofPaintWidth: parseFloat(getComputedStyle(proof, '::before').width),
+        // Stable interior samples avoid text, the illuminated chip, and outlines.
         cover: clip(copy.right - 42, copy.top + 12, 28, 36),
+        proof: clip(proofBox.left + 200, proofBox.top + 5, 50, 12),
       };
     });
-    expect(regions.paper.width, `${width}px exposed edge`).toBeGreaterThan(24);
-    expect(regions.paper.height).toBeGreaterThan(100);
-    const withDither = await page.screenshot({ clip: regions.paper, scale: 'css' });
+    expect(Math.abs(regions.foldGap), `${width}px continuous fold`).toBeLessThanOrEqual(1);
+    expect(regions.coverPaint).toContain('linear-gradient');
+    expect(regions.coverPaint).toMatch(/rgb\(36,\s*68,\s*196\)/);
+    expect(regions.proofPaint).toBe('rgb(251, 249, 239)');
+    expect(regions.proofPaintWidth).toBeGreaterThanOrEqual(width - 1);
     const withCover = await page.screenshot({ clip: regions.cover, scale: 'css' });
+    const withProof = await page.screenshot({ clip: regions.proof, scale: 'css' });
     await page.addStyleTag({ content: '.dither-field { display: none !important; }' });
-    const withoutDither = await page.screenshot({ clip: regions.paper, scale: 'css' });
     const withoutCover = await page.screenshot({ clip: regions.cover, scale: 'css' });
-    expect(
-      await meanChannelDifference(withDither, withoutDither),
-      `${width}px paper`,
-    ).toBeGreaterThan(1);
+    const withoutProof = await page.screenshot({ clip: regions.proof, scale: 'css' });
     expect(await meanChannelDifference(withCover, withoutCover), `${width}px cobalt`).toBe(0);
+    expect(await meanChannelDifference(withProof, withoutProof), `${width}px ivory proof`).toBe(0);
   }
 });
