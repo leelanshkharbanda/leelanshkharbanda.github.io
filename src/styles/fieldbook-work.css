@@ -1,0 +1,241 @@
+/* Work-only Field Book chapter: project identities, the filter register and
+ * proof tabs share the same paper, rule and printed ink. Case CSS is unchanged. */
+@media screen {
+  .fieldbook-a .work-heading.playground-page-hero {
+    padding-block: clamp(0.9rem, 1.7vw, 1.4rem) 0.75rem;
+  }
+  .fieldbook-a .work-heading .play-kicker {
+    margin-bottom: 0.35rem;
+    letter-spacing: 0.06em;
+  }
+  .fieldbook-a .work-heading .play-kicker::before {
+    content: none;
+  }
+  .fieldbook-a .work-heading .playground-page-hero__intro {
+    line-height: 1.35;
+  }
+  .fieldbook-a .work-section:has(.work-grid) {
+    padding-block-end: clamp(1.6rem, 3vw, 2.8rem);
+  }
+  .fieldbook-a .work-section-heading .section-heading {
+    margin-bottom: clamp(0.9rem, 2vw, 1.5rem);
+  }
+  .fieldbook-a .work-section-heading .section-heading h2 {
+    font-size: clamp(1.9rem, 3vw, 2.8rem);
+  }
+  .fieldbook-a .work-contact {
+    padding-block-start: clamp(1.2rem, 2vw, 2rem);
+  }
+  .fieldbook-a .work-toolbar {
+    border-color: var(--field-rule);
+  }
+  .fieldbook-a .work-filter-btn {
+    gap: 0.28rem;
+    min-height: 44px;
+    font-size: 0.69rem;
+    padding-inline: 0.85rem;
+    border-radius: 0;
+    letter-spacing: 0.015em;
+  }
+  .fieldbook-a .work-filter-list--overlay {
+    background: var(--field-blue);
+  }
+  .fieldbook-a .work-filter-btn__count {
+    font-variant-numeric: tabular-nums;
+    opacity: 0.9;
+    font-size: 0.63rem;
+    margin-inline-start: 0.14rem;
+  }
+  .fieldbook-a .work-toolbar__right .work-view-btn,
+  .fieldbook-a .work-toolbar__right .work-search-btn {
+    min-height: 40px;
+  }
+  .fieldbook-a .work-search-btn {
+    gap: 0.6rem;
+    padding-inline: 0.7rem;
+  }
+  .fieldbook-a .work-search-btn__label {
+    display: inline;
+  }
+  .fieldbook-a .work-grid[data-view='index'] .work-item__row:focus-visible {
+    outline-offset: -3px;
+  }
+  .fieldbook-a .work-grid[data-view='index'] .work-item__row {
+    border-color: var(--field-rule);
+  }
+
+  /* A card unfolds the index into a sheet: no rotated frame, coloured binder
+   * spine, pile of badges or hover translation; the content still has its
+   * own live diagram, sticker and native controls. */
+  .fieldbook-a .work-grid .project-card {
+    border: 1px solid var(--field-rule);
+    border-top: 2px solid var(--field-blue);
+    border-radius: 0;
+    background: var(--field-paper);
+    box-shadow: none;
+    transform: none;
+  }
+  .fieldbook-a .work-grid .project-card:is(:hover, :focus-within, .is-hovered) {
+    box-shadow: none;
+    transform: none;
+  }
+  .fieldbook-a .work-grid .project-card::before {
+    content: none;
+  }
+  .fieldbook-a .work-grid .project-card__head {
+    border-bottom: 1px solid var(--field-rule);
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.65rem;
+  }
+  .fieldbook-a .work-grid .project-card__datum {
+    padding: 0.1rem 0;
+    color: var(--field-blue);
+    border: 0;
+    border-bottom: 2px solid var(--field-acid);
+    background: transparent;
+    border-radius: 0;
+    transform: none;
+  }
+  .fieldbook-a .work-grid .project-card__cat {
+    padding: 0 0.45rem;
+    color: var(--field-blue);
+    border: 0;
+    border-inline-start: 1px solid var(--field-rule);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .fieldbook-a .work-grid .project-card__sticker-slot {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .fieldbook-a
+    .work-grid
+    .project-card:is(:hover, :focus-within, .is-hovered)
+    .project-card__sticker-slot {
+    transform: rotate(5deg);
+    box-shadow: none;
+  }
+  .fieldbook-a .work-grid .project-card h3::after {
+    border-radius: 0;
+    background: var(--field-acid);
+    height: 0.13em;
+  }
+  .fieldbook-a .work-grid .project-card__stage {
+    border: 1px solid var(--field-rule);
+    border-radius: 0;
+    background: var(--field-faint);
+    padding: 0.4rem;
+  }
+  .fieldbook-a .work-grid .project-card__stage .project-visual__root {
+    border-radius: 0;
+  }
+  .fieldbook-a .work-grid .project-list {
+    gap: clamp(1.3rem, 2.5vw, 2.2rem);
+  }
+  .fieldbook-a .work-grid .project-card .tag-list {
+    margin-block: 0.6rem;
+    gap: 0.28rem 0.6rem;
+  }
+  .fieldbook-a .work-grid .project-card .tag-list li {
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid var(--field-rule);
+    border-radius: 0;
+    padding: 0.1rem 0 0.1rem 0.5rem;
+    color: var(--field-deep);
+    font-size: 0.69rem;
+  }
+  .fieldbook-a .work-grid .project-card__actions {
+    margin-top: 0.55rem;
+  }
+  .fieldbook-a .work-grid .project-card__spec-strip dd {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .fieldbook-a .work-grid .project-card__spec-strip {
+    border-color: var(--field-rule);
+    border-radius: 0;
+  }
+  .fieldbook-a .work-grid .project-card__spec-strip > div {
+    border-color: var(--field-rule);
+  }
+  .fieldbook-a .work-grid .project-card__spec-strip dt {
+    color: var(--field-blue);
+  }
+  .fieldbook-a .atlas-pocket__panel,
+  .fieldbook-a .atlas-pocket__entry {
+    border-color: var(--field-rule);
+    background: var(--field-paper);
+  }
+  .fieldbook-a .atlas-pocket__entry {
+    border-top: 2px solid var(--field-blue);
+  }
+
+  @media (max-width: 900px) {
+    .fieldbook-a .work-grid[data-view='index'] .work-item__row {
+      grid-template-columns: 2.8rem minmax(0, 1fr);
+      row-gap: 0.2rem;
+      column-gap: 0.55rem;
+      padding: 0.55rem 0.65rem;
+    }
+    .fieldbook-a .work-index__id {
+      align-self: start;
+      padding-top: 0.35rem;
+    }
+    .fieldbook-a .work-index__title,
+    .fieldbook-a .work-index__stack,
+    .fieldbook-a .work-index__metric,
+    .fieldbook-a .work-index__credit {
+      grid-column: 2;
+    }
+    .fieldbook-a .work-index__title {
+      line-height: 1.16;
+    }
+    .fieldbook-a .work-index__credit {
+      font-size: 0.83rem;
+      line-height: 1.2;
+    }
+    .fieldbook-a .work-index__metric {
+      line-height: 1.2;
+    }
+  }
+  @media (max-width: 640px) {
+    .fieldbook-a .work-filter-btn {
+      padding-inline: 0.08rem;
+      font-size: 0.64rem;
+      column-gap: 0.14rem;
+    }
+    .fieldbook-a .work-filter-btn__count {
+      font-size: 0.62rem;
+    }
+    .fieldbook-a .work-toolbar__right .work-view-btn,
+    .fieldbook-a .work-toolbar__right .work-search-btn {
+      min-height: 44px;
+    }
+    .fieldbook-a .work-grid .project-card__sticker-slot .proj-sticker--card {
+      width: 52px;
+      height: 52px;
+    }
+    .fieldbook-a .work-grid .project-card h3 {
+      font-size: clamp(1.75rem, 7vw, 2.3rem);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fieldbook-a
+      .work-grid
+      .project-card:is(:hover, :focus-within, .is-hovered)
+      .project-card__sticker-slot {
+      transform: none;
+    }
+  }
+  html[data-motion='reduced']
+    .fieldbook-a
+    .work-grid
+    .project-card:is(:hover, :focus-within, .is-hovered)
+    .project-card__sticker-slot {
+    transform: none;
+  }
+}

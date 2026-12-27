@@ -3,9 +3,11 @@ import '../../styles/diagrams/memory-grid.css';
 
 interface Props {
   traceArrowId: string;
+  preview?: boolean;
+  previewOnly?: boolean;
 }
 
-const { traceArrowId } = Astro.props;
+const { traceArrowId, preview = false, previewOnly = false } = Astro.props;
 
 const expertCells = Array.from({ length: 16 }, (_, index) => ({
   state: [0, 5, 10, 15].includes(index) ? 'predicted' : 'off-chip',
@@ -17,360 +19,700 @@ const cacheCells = Array.from({ length: 16 }, (_, index) => ({
 ---
 
 <g class="project-visual__memory-grid">
-  <g data-layout="full">
-    <text class="memory-grid__header" x="40" y="42">
-      SIMULATED EXPERT-WEIGHT PATH
-    </text>
-    <text class="memory-grid__boundary-label" x="920" y="42" text-anchor="end">
-      BATCH-1 DECODE BOUNDARY
-    </text>
-    <path class="memory-grid__header-rule" d="M 40 58 H 920" />
+  <defs>
+    <linearGradient id={`${traceArrowId}-edge`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60716c" />
+      <stop offset="0.38" stop-color="#29352f" />
+      <stop offset="1" stop-color="#0e1411" />
+    </linearGradient>
+  </defs>
+  {!previewOnly && (
+    <g data-layout="full" style={preview ? 'display:none' : undefined}>
+      <text class="memory-grid__header" x="40" y="42">
+        SIMULATED EXPERT-WEIGHT PATH
+      </text>
+      <text class="memory-grid__boundary-label" x="920" y="42" text-anchor="end">
+        BATCH-1 DECODE · SIMULATION
+      </text>
+      <path class="memory-grid__header-rule" d="M 40 58 H 920" />
 
-    <rect
-      class="project-visual__panel project-visual__panel--raised memory-grid__predictor-panel"
-      x="40"
-      y="70"
-      width="310"
-      data-node="predictor"
-      data-hnode="n1"
-      data-deps="n1 n3"
-      height="76"
-      rx="2"
-    />
-    <text class="memory-grid__stage-title" x="60" y="102">
-      NEXT-LAYER PREDICTOR
-    </text>
-    <text class="memory-grid__predictor-note" x="60" y="128">
-      causal · bounded
-    </text>
-    <path
-      class="memory-grid__predictor-path"
-      d="M 195 146 V 174 H 602 V 198"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="predictor-cache"
-      data-from="predictor"
-      data-to="cache"
-      data-edge
-      data-deps="n1 n3"
-    />
-    <text
-      class="memory-grid__path-label memory-grid__path-label--predicted"
-      x="398"
-      y="164"
-      text-anchor="middle"
-    >
-      PREDICTED PREFETCH
-    </text>
-
-    <rect
-      class="project-visual__boundary memory-grid__stage-boundary"
-      x="40"
-      y="200"
-      data-node="experts"
-      data-hnode="n2"
-      data-deps="n2 n3"
-      width="278"
-      height="196"
-      rx="3"
-    />
-    <text class="memory-grid__stage-title" x="56" y="226">
-      OFF-CHIP EXPERTS
-    </text>
-    <text class="memory-grid__section-note" x="302" y="226" text-anchor="end">
-      16-CELL VIEW
-    </text>
-    <g class="project-visual__expert-grid">
-      {expertCells.map((cell, index) => (
-        <rect
-          class={`project-visual__expert-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__expert-cell--predicted' : ''}`}
-          data-state={cell.state}
-          x={55 + (index % 4) * 65}
-          y={242 + Math.floor(index / 4) * 34}
-          width="54"
-          height="24"
-          rx="1"
-        />
-      ))}
-    </g>
-    <text class="memory-grid__section-note" x="56" y="386">
-      HIGHLIGHTED = PREDICTED
-    </text>
-
-    <path
-      class="project-visual__path memory-grid__prefetch-path"
-      d="M 318 282 H 440"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="experts-cache-prefetch"
-      data-from="experts"
-      data-to="cache"
-      data-edge
-      data-deps="n2 n3"
-    />
-    <text
-      class="memory-grid__path-label memory-grid__path-label--predicted"
-      x="380"
-      y="270"
-      text-anchor="middle"
-    >
-      PREDICTED PREFETCH
-    </text>
-    <text class="memory-grid__link-label" x="380" y="310" text-anchor="middle">
-      ONE COPY LINK
-    </text>
-    <path
-      class="project-visual__path memory-grid__demand-path"
-      d="M 318 334 H 440"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="experts-cache-demand"
-      data-from="experts"
-      data-to="cache"
-      data-edge
-      data-deps="n2 n3"
-    />
-    <text
-      class="memory-grid__path-label memory-grid__path-label--demand"
-      x="380"
-      y="354"
-      text-anchor="middle"
-    >
-      DEMAND &gt; PREFETCH
-    </text>
-
-    <rect
-      class="project-visual__boundary memory-grid__stage-boundary"
-      x="442"
-      y="200"
-      data-node="cache"
-      data-hnode="n3"
-      data-deps="n1 n2 n3 n4"
-      width="320"
-      height="196"
-      rx="3"
-    />
-    <text class="memory-grid__stage-title" x="460" y="226">
-      BOUNDED HBM CACHE
-    </text>
-    <text class="memory-grid__section-note" x="744" y="226" text-anchor="end">
-      C = 64
-    </text>
-    <g class="project-visual__cache-grid">
-      {cacheCells.map((cell, index) => (
-        <rect
-          class={`project-visual__cache-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__cache-cell--predicted' : cell.state === 'resident' ? 'project-visual__cache-cell--resident' : ''}`}
-          data-state={cell.state}
-          x={460 + (index % 4) * 74}
-          y={242 + Math.floor(index / 4) * 34}
-          width="62"
-          height="24"
-          rx="1"
-        />
-      ))}
-    </g>
-    <g class="memory-grid__legend" aria-label="Cache states">
-      <g class="memory-grid__legend-item">
-        <rect
-          class="memory-grid__legend-swatch"
-          data-state="predicted"
-          x="460"
-          y="378"
-          width="14"
-          height="10"
-          rx="1"
-        />
-        <text class="memory-grid__legend-label" x="480" y="386">
-          PREDICTED
+      <path
+        d="M40 146h310v-76l6 6v76H46Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--raised memory-grid__predictor-panel"
+        x="40"
+        y="70"
+        width="310"
+        data-node="predictor"
+        data-hnode="n1"
+        data-deps="n1 n3"
+        height="76"
+        rx="2"
+      />
+      <path
+        d="M43 143V73H347"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title" x="60" y="102">
+        NEXT-LAYER PREDICTOR
+      </text>
+      <text class="memory-grid__predictor-note" x="60" y="128">
+        causal · bounded
+      </text>
+      <g class="memory-grid__sim-readout">
+        <text x="510" y="85" class="memory-grid__header">
+          TINYMOE-PROSE / C = 64 / SIMULATED
         </text>
-      </g>
-      <g class="memory-grid__legend-item">
-        <rect
-          class="memory-grid__legend-swatch"
-          data-state="resident"
-          x="560"
-          y="378"
-          width="14"
-          height="10"
-          rx="1"
-        />
-        <text class="memory-grid__legend-label" x="580" y="386">
-          RESIDENT
+        <text
+          x="510"
+          y="125"
+          class="memory-grid__stage-title"
+          style="font-size:31px;letter-spacing:-1px"
+        >
+          1.27×
         </text>
-      </g>
-      <g class="memory-grid__legend-item">
-        <rect
-          class="memory-grid__legend-swatch"
-          data-state="free"
-          x="660"
-          y="378"
-          width="14"
-          height="10"
-          rx="1"
-        />
-        <text class="memory-grid__legend-label" x="680" y="386">
-          FREE
+        <text x="635" y="109" class="memory-grid__stage-title">
+          21.18 → 16.65 ms/token
         </text>
+        <text x="635" y="126" class="memory-grid__section-note">
+          ON-DEMAND LRU → PREFETCH
+        </text>
+        <path d="M510 140H920" stroke="var(--dark-secondary)" stroke-opacity=".35" />
       </g>
+      <path
+        class="memory-grid__predictor-path"
+        d="M 195 146 V 174 H 602 V 198"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="predictor-cache"
+        data-from="predictor"
+        data-to="cache"
+        data-edge
+        data-deps="n1 n3"
+      />
+      <text
+        class="memory-grid__path-label memory-grid__path-label--predicted"
+        x="398"
+        y="164"
+        text-anchor="middle"
+      >
+        PREDICTED PREFETCH
+      </text>
+
+      <path
+        d="M40 396h278v-196l3 3v196H43Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__boundary memory-grid__stage-boundary"
+        x="40"
+        y="200"
+        data-node="experts"
+        data-hnode="n2"
+        data-deps="n2 n3"
+        width="278"
+        height="196"
+        rx="3"
+      />
+      <path
+        d="M43 393V203H315"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title" x="56" y="226">
+        OFF-CHIP EXPERTS
+      </text>
+      <text class="memory-grid__section-note" x="302" y="226" text-anchor="end">
+        16-CELL VIEW
+      </text>
+      <g class="project-visual__expert-grid">
+        {expertCells.map((cell, index) => (
+          <g>
+            <path
+              d={`M${55 + (index % 4) * 65} ${266 + Math.floor(index / 4) * 34}h54v-24l6 5v24h-54Z`}
+              fill={cell.state === 'predicted' ? '#a44d38' : '#101b15'}
+              opacity=".9"
+              aria-hidden="true"
+              pointer-events="none"
+            />
+            <rect
+              class={`project-visual__expert-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__expert-cell--predicted' : ''}`}
+              data-state={cell.state}
+              x={55 + (index % 4) * 65}
+              y={242 + Math.floor(index / 4) * 34}
+              width="54"
+              height="24"
+              rx="1"
+            />
+            <path
+              d={`M${55 + 2 + (index % 4) * 65} ${242 + 2 + Math.floor(index / 4) * 34}h50`}
+              stroke="#fff"
+              stroke-opacity=".18"
+              aria-hidden="true"
+              pointer-events="none"
+            />
+          </g>
+        ))}
+      </g>
+      <text class="memory-grid__section-note" x="56" y="386">
+        HIGHLIGHTED = PREDICTED
+      </text>
+
+      <path
+        class="project-visual__path memory-grid__prefetch-path"
+        d="M 318 282 H 440"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="experts-cache-prefetch"
+        data-from="experts"
+        data-to="cache"
+        data-edge
+        data-deps="n2 n3"
+      />
+      <text
+        class="memory-grid__path-label memory-grid__path-label--predicted"
+        x="380"
+        y="270"
+        text-anchor="middle"
+      >
+        PREDICTED PREFETCH
+      </text>
+      <text class="memory-grid__link-label" x="380" y="310" text-anchor="middle">
+        ONE COPY LINK
+      </text>
+      <path
+        class="project-visual__path memory-grid__demand-path"
+        d="M 318 334 H 440"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="experts-cache-demand"
+        data-from="experts"
+        data-to="cache"
+        data-edge
+        data-deps="n2 n3"
+      />
+      <text
+        class="memory-grid__path-label memory-grid__path-label--demand"
+        x="380"
+        y="354"
+        text-anchor="middle"
+      >
+        DEMAND &gt; PREFETCH
+      </text>
+
+      <path
+        d="M442 396h320v-196l3 3v196H445Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <path
+        d="M442 200H762L774 211V402H454L442 396Z"
+        fill="#111814"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <path d="M444 202H760V394H444Z" fill="#293630" aria-hidden="true" pointer-events="none" />
+      <path d="M450 236H752V371H450Z" fill="#18211c" aria-hidden="true" pointer-events="none" />
+      <path
+        d="M448 205H756V231H448Z"
+        fill="#34493e"
+        opacity=".65"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__boundary memory-grid__stage-boundary"
+        x="442"
+        y="200"
+        data-node="cache"
+        data-hnode="n3"
+        data-deps="n1 n2 n3 n4"
+        width="320"
+        height="196"
+        rx="3"
+      />
+      <path
+        d="M445 393V203H759"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title" x="460" y="226">
+        BOUNDED HBM CACHE
+      </text>
+      <text class="memory-grid__stage-title" x="744" y="226" text-anchor="end">
+        C = 64
+      </text>
+      <g class="project-visual__cache-grid">
+        {cacheCells.map((cell, index) => (
+          <g>
+            <path
+              d={`M${460 + (index % 4) * 74} ${266 + Math.floor(index / 4) * 34}h62v-24l6 5v24h-62Z`}
+              fill={
+                cell.state === 'predicted'
+                  ? '#a44d38'
+                  : cell.state === 'resident'
+                    ? '#36706b'
+                    : '#101b15'
+              }
+              opacity=".9"
+              aria-hidden="true"
+              pointer-events="none"
+            />
+            <rect
+              class={`project-visual__cache-cell memory-grid__cell ${cell.state === 'predicted' ? 'project-visual__cache-cell--predicted' : cell.state === 'resident' ? 'project-visual__cache-cell--resident' : ''}`}
+              data-state={cell.state}
+              x={460 + (index % 4) * 74}
+              y={242 + Math.floor(index / 4) * 34}
+              width="62"
+              height="24"
+              rx="1"
+            />
+            <path
+              d={`M${460 + 2 + (index % 4) * 74} ${242 + 2 + Math.floor(index / 4) * 34}h58`}
+              stroke="#fff"
+              stroke-opacity=".18"
+              aria-hidden="true"
+              pointer-events="none"
+            />
+          </g>
+        ))}
+      </g>
+      <g class="memory-grid__legend" aria-label="Cache states">
+        <g class="memory-grid__legend-item">
+          <rect
+            class="memory-grid__legend-swatch"
+            data-state="predicted"
+            x="460"
+            y="378"
+            width="14"
+            height="10"
+            rx="1"
+          />
+          <text class="memory-grid__legend-label" x="480" y="386">
+            PREDICTED
+          </text>
+        </g>
+        <g class="memory-grid__legend-item">
+          <rect
+            class="memory-grid__legend-swatch"
+            data-state="resident"
+            x="560"
+            y="378"
+            width="14"
+            height="10"
+            rx="1"
+          />
+          <text class="memory-grid__legend-label" x="580" y="386">
+            RESIDENT
+          </text>
+        </g>
+        <g class="memory-grid__legend-item">
+          <rect
+            class="memory-grid__legend-swatch"
+            data-state="free"
+            x="660"
+            y="378"
+            width="14"
+            height="10"
+            rx="1"
+          />
+          <text class="memory-grid__legend-label" x="680" y="386">
+            FREE
+          </text>
+        </g>
+      </g>
+
+      <path
+        class="project-visual__path memory-grid__serve-path"
+        d="M 762 294 H 818"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="cache-decode"
+        data-from="cache"
+        data-to="decode"
+        data-edge
+        data-deps="n3 n4"
+      />
+      <text class="memory-grid__path-label" x="789" y="282" text-anchor="middle">
+        READ
+      </text>
+      <path
+        d="M820 380h100v-154l6 6v154H826Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--raised memory-grid__decode-panel"
+        x="820"
+        y="226"
+        width="100"
+        data-node="decode"
+        data-hnode="n4"
+        data-deps="n3 n4"
+        height="154"
+        rx="2"
+      />
+      <path
+        d="M823 377V229H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title memory-grid__decode-title" x="834" y="258">
+        DECODE
+      </text>
+      <text class="memory-grid__decode-note" x="834" y="284">
+        EXPERT
+      </text>
+      <text class="memory-grid__decode-note" x="834" y="304">
+        REQUEST
+      </text>
+      <path class="memory-grid__stall-line" d="M 834 328 H 906" />
+      <text class="memory-grid__stall-label" x="834" y="352">
+        EXPOSED STALL
+      </text>
+      <text class="memory-grid__decode-note" x="834" y="372">
+        ON CACHE MISS
+      </text>
+
+      <text class="memory-grid__footer" x="40" y="418">
+        16-CELL SCHEMATIC VIEW · TRAFFIC + LATENCY ARE MODEL OUTPUTS
+      </text>
     </g>
+  )}
 
-    <path
-      class="project-visual__path memory-grid__serve-path"
-      d="M 762 294 H 818"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="cache-decode"
-      data-from="cache"
-      data-to="decode"
-      data-edge
-      data-deps="n3 n4"
-    />
-    <text class="memory-grid__path-label" x="789" y="282" text-anchor="middle">
-      READ
-    </text>
-    <rect
-      class="project-visual__panel project-visual__panel--raised memory-grid__decode-panel"
-      x="820"
-      y="226"
-      width="100"
-      data-node="decode"
-      data-hnode="n4"
-      data-deps="n3 n4"
-      height="154"
-      rx="2"
-    />
-    <text class="memory-grid__stage-title memory-grid__decode-title" x="834" y="258">
-      DECODE
-    </text>
-    <text class="memory-grid__decode-note" x="834" y="284">
-      EXPERT
-    </text>
-    <text class="memory-grid__decode-note" x="834" y="304">
-      REQUEST
-    </text>
-    <path class="memory-grid__stall-line" d="M 834 328 H 906" />
-    <text class="memory-grid__stall-label" x="834" y="352">
-      EXPOSED STALL
-    </text>
-    <text class="memory-grid__decode-note" x="834" y="372">
-      ON CACHE MISS
-    </text>
+  {!preview && (
+    <g data-layout="compact">
+      <text class="memory-grid__header" x="40" y="47">
+        SIMULATED · SCHEMATIC
+      </text>
+      <path class="memory-grid__header-rule" d="M 40 62 H 920" />
 
-    <text class="memory-grid__footer" x="40" y="418">
-      TRAFFIC + LATENCY ARE MODEL OUTPUTS
-    </text>
-  </g>
+      <path
+        d="M40 132h880v-62l6 6v62H46Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--raised memory-grid__predictor-panel"
+        x="40"
+        y="70"
+        width="880"
+        data-node="predictor"
+        height="62"
+        rx="2"
+      />
+      <path
+        d="M43 129V73H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title" x="62" y="113">
+        PREDICTOR
+      </text>
+      <text class="memory-grid__predictor-note" x="918" y="112" text-anchor="end">
+        PREDICTED PREFETCH
+      </text>
+      <path
+        class="memory-grid__predictor-path"
+        d="M 620 132 V 150"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="compact-predictor-cache"
+        data-from="predictor"
+        data-to="cache"
+      />
 
-  <g data-layout="compact">
-    <text class="memory-grid__header" x="40" y="42">
-      SIMULATED
-    </text>
-    <path class="memory-grid__header-rule" d="M 40 58 H 920" />
+      <path
+        d="M40 350h230v-194l6 6v194H46Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel memory-grid__compact-panel"
+        x="40"
+        y="156"
+        width="230"
+        data-node="experts"
+        height="194"
+        rx="3"
+      />
+      <path
+        d="M43 347V159H267"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__compact-note" x="62" y="190">
+        OFF-CHIP
+      </text>
+      <text class="memory-grid__stage-title" x="62" y="270">
+        EXPERTS
+      </text>
+      <g aria-hidden="true" pointer-events="none">
+        {expertCells.map((cell, index) => (
+          <rect
+            class="memory-grid__cell"
+            data-state={cell.state}
+            x={62 + (index % 4) * 45}
+            y={289 + Math.floor(index / 4) * 14}
+            width="42"
+            height="11"
+            rx="1"
+          />
+        ))}
+      </g>
 
-    <rect
-      class="project-visual__panel project-visual__panel--raised memory-grid__predictor-panel"
-      x="40"
-      y="70"
-      width="880"
-      data-node="predictor"
-      height="62"
-      rx="2"
-    />
-    <text class="memory-grid__stage-title" x="62" y="113">
-      PREDICTOR
-    </text>
-    <text class="memory-grid__predictor-note" x="918" y="112" text-anchor="end">
-      PREDICTED PREFETCH
-    </text>
-    <path
-      class="memory-grid__predictor-path"
-      d="M 620 132 V 150"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="compact-predictor-cache"
-      data-from="predictor"
-      data-to="cache"
-    />
+      <path
+        class="project-visual__path memory-grid__prefetch-path"
+        d="M 270 279 H 368"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="compact-experts-cache-prefetch"
+        data-from="experts"
+        data-to="cache"
+      />
+      <path
+        class="project-visual__path memory-grid__demand-path"
+        d="M 270 323 H 368"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="compact-experts-cache-demand"
+        data-from="experts"
+        data-to="cache"
+      />
 
-    <rect
-      class="project-visual__panel memory-grid__compact-panel"
-      x="40"
-      y="156"
-      width="230"
-      data-node="experts"
-      height="194"
-      rx="3"
-    />
-    <text class="memory-grid__compact-note" x="62" y="190">
-      OFF-CHIP
-    </text>
-    <text class="memory-grid__stage-title" x="62" y="270">
-      EXPERTS
-    </text>
+      <path
+        d="M370 350h300v-194l6 6v194H376Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel memory-grid__compact-panel"
+        x="370"
+        y="156"
+        width="300"
+        data-node="cache"
+        height="194"
+        rx="3"
+      />
+      <path
+        d="M373 347V159H667"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__compact-note" x="392" y="190">
+        C = 64
+      </text>
+      <text class="memory-grid__stage-title" x="392" y="270">
+        HBM CACHE
+      </text>
+      <g aria-hidden="true" pointer-events="none">
+        {cacheCells.map((cell, index) => (
+          <rect
+            class="memory-grid__cell"
+            data-state={cell.state}
+            x={392 + (index % 4) * 55}
+            y={289 + Math.floor(index / 4) * 14}
+            width="52"
+            height="11"
+            rx="1"
+          />
+        ))}
+      </g>
 
-    <path
-      class="project-visual__path memory-grid__prefetch-path"
-      d="M 270 279 H 368"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="compact-experts-cache-prefetch"
-      data-from="experts"
-      data-to="cache"
-    />
-    <path
-      class="project-visual__path memory-grid__demand-path"
-      d="M 270 323 H 368"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="compact-experts-cache-demand"
-      data-from="experts"
-      data-to="cache"
-    />
+      <path
+        class="project-visual__path memory-grid__serve-path"
+        d="M 670 279 H 708"
+        marker-end={`url(#${traceArrowId})`}
+        data-connector="compact-cache-decode"
+        data-from="cache"
+        data-to="decode"
+      />
+      <path
+        d="M710 350h210v-194l6 6v194H716Z"
+        fill={`url(#${traceArrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--raised memory-grid__compact-panel"
+        x="710"
+        y="156"
+        width="210"
+        data-node="decode"
+        height="194"
+        rx="3"
+      />
+      <path
+        d="M713 347V159H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="memory-grid__stage-title memory-grid__decode-title" x="732" y="198">
+        DECODE
+      </text>
+      <path class="memory-grid__stall-line" d="M 732 232 H 898" />
+      <text class="memory-grid__stall-label" x="732" y="278">
+        EXPOSED
+      </text>
+      <text class="memory-grid__stall-label memory-grid__stall-label--primary" x="732" y="342">
+        STALL
+      </text>
 
-    <rect
-      class="project-visual__panel memory-grid__compact-panel"
-      x="370"
-      y="156"
-      width="300"
-      data-node="cache"
-      height="194"
-      rx="3"
-    />
-    <text class="memory-grid__compact-note" x="392" y="190">
-      BOUNDED
-    </text>
-    <text class="memory-grid__stage-title" x="392" y="270">
-      HBM CACHE
-    </text>
+      <path class="memory-grid__demand-rule" d="M 40 376 H 180" />
+      <text class="memory-grid__path-label memory-grid__path-label--demand" x="200" y="388">
+        DEMAND FIRST
+      </text>
 
-    <path
-      class="project-visual__path memory-grid__serve-path"
-      d="M 670 279 H 708"
-      marker-end={`url(#${traceArrowId})`}
-      data-connector="compact-cache-decode"
-      data-from="cache"
-      data-to="decode"
-    />
-    <rect
-      class="project-visual__panel project-visual__panel--raised memory-grid__compact-panel"
-      x="710"
-      y="156"
-      width="210"
-      data-node="decode"
-      height="194"
-      rx="3"
-    />
-    <text class="memory-grid__stage-title memory-grid__decode-title" x="732" y="198">
-      DECODE
-    </text>
-    <path class="memory-grid__stall-line" d="M 732 232 H 898" />
-    <text class="memory-grid__stall-label" x="732" y="278">
-      EXPOSED
-    </text>
-    <text class="memory-grid__stall-label memory-grid__stall-label--primary" x="732" y="342">
-      STALL
-    </text>
+      <text class="memory-grid__footer" x="920" y="419" text-anchor="end">
+        NOT MEASURED
+      </text>
+    </g>
+  )}
 
-    <path class="memory-grid__demand-rule" d="M 40 376 H 180" />
-    <text class="memory-grid__path-label memory-grid__path-label--demand" x="200" y="388">
-      DEMAND FIRST
-    </text>
-
-    <text class="memory-grid__footer" x="920" y="419" text-anchor="end">
-      NOT MEASURED
-    </text>
-  </g>
+  {preview && (
+    <g data-layout="preview">
+      <text x="48" y="58" style="font:650 36px var(--mono);fill:var(--dark-secondary)">
+        OFF-CHIP EXPERTS
+      </text>
+      <text x="548" y="58" style="font:650 36px var(--mono);fill:var(--dark-trace)">
+        HBM · C=64
+      </text>
+      <path d="M48 76H330V306H48Z" fill="#1b211d" stroke="#536059" aria-hidden="true" />
+      <path d="M548 76H912V306H548Z" fill="#283b31" stroke="#74857a" aria-hidden="true" />
+      {expertCells.map((cell, i) => {
+        const x = 66 + (i % 4) * 65,
+          y = 94 + Math.floor(i / 4) * 51;
+        return (
+          <rect
+            x={x}
+            y={y}
+            width="54"
+            height="39"
+            rx="2"
+            class="memory-grid__cell"
+            data-state={cell.state}
+            aria-hidden="true"
+          />
+        );
+      })}
+      {cacheCells.map((cell, i) => {
+        const x = 566 + (i % 4) * 84,
+          y = 94 + Math.floor(i / 4) * 51;
+        return (
+          <g aria-hidden="true" pointer-events="none">
+            <path
+              d={`M${x} ${y + 39}h72v-39l6 5v39h-72Z`}
+              fill={
+                cell.state === 'predicted'
+                  ? '#a44d38'
+                  : cell.state === 'resident'
+                    ? '#36706b'
+                    : '#101b15'
+              }
+            />
+            <rect
+              x={x}
+              y={y}
+              width="72"
+              height="39"
+              rx="2"
+              class="memory-grid__cell"
+              data-state={cell.state}
+            />
+          </g>
+        );
+      })}
+      <path
+        d="M338 143H532"
+        stroke="var(--dark-signal)"
+        stroke-width="4"
+        stroke-dasharray="9 6"
+        marker-end={`url(#${traceArrowId})`}
+        aria-hidden="true"
+      />
+      <text
+        x="435"
+        y="126"
+        text-anchor="middle"
+        style="font:650 35px var(--mono);fill:var(--dark-signal)"
+      >
+        PREFETCH
+      </text>
+      <path
+        d="M338 239H532"
+        stroke="var(--dark-trace)"
+        stroke-width="4"
+        marker-end={`url(#${traceArrowId})`}
+        aria-hidden="true"
+      />
+      <text x="435" y="220" text-anchor="middle" style="font:650 35px var(--mono)">
+        DEMAND
+      </text>
+      <text
+        x="435"
+        y="284"
+        text-anchor="middle"
+        style="font:600 36px var(--body);fill:var(--dark-secondary)"
+      >
+        1 copy link
+      </text>
+      <rect x="48" y="348" width="24" height="24" fill="var(--dark-signal)" aria-hidden="true" />
+      <text x="80" y="370" style="font:600 36px var(--body)">
+        Predicted
+      </text>
+      <rect x="255" y="348" width="24" height="24" fill="var(--dark-trace)" aria-hidden="true" />
+      <text x="287" y="370" style="font:600 36px var(--body)">
+        Resident
+      </text>
+      <rect
+        x="459"
+        y="348"
+        width="24"
+        height="24"
+        fill="#2c322c"
+        stroke="var(--rule)"
+        aria-hidden="true"
+      />
+      <text x="491" y="370" style="font:600 36px var(--body)">
+        Free
+      </text>
+    </g>
+  )}
 </g>

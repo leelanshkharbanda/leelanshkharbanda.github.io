@@ -1,0 +1,205 @@
+/* This sheet is deliberately only used by the two human/reference routes.
+   PDF bytes and the existing print résumé stay independent of screen art direction. */
+@media screen {
+  .atlas-about-hero,
+  .atlas-person-story,
+  .atlas-person-life,
+  .atlas-person-toolkit,
+  .atlas-resume {
+    --ap-blue: var(--atlas-blue, #2444c4);
+    --ap-ink: var(--atlas-ink, #182844);
+    --ap-acid: var(--atlas-acid, #e1ff75);
+    --ap-sheet: var(--atlas-paper, #fbf9ef);
+    --ap-rule: #c5c8d7;
+  }
+
+  .atlas-about-hero.about-hero--editorial {
+    isolation: isolate;
+    color: var(--ap-sheet);
+    border-bottom: 0;
+    padding-block: clamp(2.6rem, 5vw, 4.9rem);
+  }
+  .atlas-about-hero.about-hero::before {
+    background: var(--ap-blue);
+  }
+  .atlas-about-hero .atlas-person-label {
+    margin: 0 0 1.35rem;
+    font: 650 0.86rem/1.25 var(--body);
+    color: var(--ap-acid);
+  }
+  .atlas-about-hero h1 {
+    margin: 0 0 1.05rem;
+    color: var(--ap-sheet);
+    font-size: clamp(3.5rem, 7vw, 7rem);
+    letter-spacing: -0.063em;
+    line-height: 0.94;
+  }
+  .atlas-about-hero .about-hero__intro {
+    color: var(--ap-sheet);
+    max-width: 28ch;
+    font-size: clamp(1.35rem, 2.3vw, 2.05rem);
+    line-height: 1.22;
+    letter-spacing: -0.023em;
+  }
+  .atlas-about-hero .about-hero__personal {
+    margin: 0;
+    color: #e4e6ff;
+    max-width: 48ch;
+    font: 400 1.07rem/1.47 var(--body);
+  }
+  .atlas-profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 1.35rem;
+    margin-top: 1.05rem;
+  }
+  .atlas-profile-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 44px;
+    color: var(--ap-sheet);
+    font: 650 0.97rem/1.3 var(--body);
+    text-decoration-color: #9ba9ff;
+  }
+  .atlas-profile-links a:hover,
+  .atlas-profile-links a:focus-visible {
+    color: var(--ap-acid);
+  }
+  .atlas-about-hero .chip-snapshot {
+    color: var(--ap-ink);
+  }
+  .atlas-about-hero .chip-snapshot__tape {
+    background: var(--ap-acid);
+  }
+  .atlas-person-story .about-editorial__notes,
+  .atlas-person-life .about-editorial__life {
+    background: var(--ap-sheet);
+    border-color: var(--ap-rule);
+    box-shadow: none;
+  }
+  .atlas-person-story .about-editorial__notes {
+    border-top: 3px solid var(--ap-blue);
+  }
+  .atlas-person-story .about-editorial__beat,
+  .atlas-person-story .about-editorial__beat + .about-editorial__beat {
+    border-color: var(--ap-blue);
+  }
+  .atlas-person-life .about-editorial__life {
+    border-left: 4px solid var(--ap-blue);
+  }
+  .atlas-person-story .about-editorial__note:hover,
+  .atlas-person-story .about-editorial__note:focus-visible,
+  .atlas-person-life .arrow-link,
+  .atlas-person-toolkit .about-editorial__reference h3 {
+    color: var(--ap-blue);
+  }
+  .atlas-person-toolkit.toolkit-section {
+    background: var(--ap-sheet);
+    border-color: var(--ap-rule);
+  }
+
+  .atlas-resume.resume-evidence {
+    max-width: 75rem;
+    padding-block: clamp(1.25rem, 3vw, 2.5rem) 4rem;
+  }
+  .atlas-resume .resume-actions {
+    margin-bottom: 1.5rem;
+  }
+  .atlas-resume__layout {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.23fr) minmax(0, 1fr);
+    align-items: start;
+    gap: clamp(1.4rem, 5vw, 4rem);
+  }
+  .atlas-resume__index {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    display: grid;
+    gap: 0.1rem;
+    border-top: 1px solid var(--ap-blue);
+    padding-top: 0.5rem;
+  }
+  .atlas-resume__index a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ap-ink);
+    font: 600 0.95rem/1.25 var(--body);
+    text-decoration: none;
+  }
+  .atlas-resume__index a:hover,
+  .atlas-resume__index a:focus-visible {
+    color: var(--ap-blue);
+    text-decoration: underline;
+  }
+  .atlas-resume .resume-artifact {
+    position: relative;
+  }
+  .atlas-resume .resume-header {
+    border-color: var(--ap-blue);
+    gap: 1rem 1.7rem;
+  }
+  .atlas-resume .resume-header .eyebrow,
+  .atlas-resume .resume-section h2 {
+    color: var(--ap-blue);
+  }
+  .atlas-resume .resume-header h1 {
+    color: var(--ap-ink);
+    letter-spacing: -0.053em;
+  }
+  .atlas-resume .resume-section h2 {
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .atlas-resume .resume-proof-cue,
+  .atlas-resume .resume-proof-foot a {
+    color: var(--ap-blue);
+  }
+  .atlas-resume .resume-proof-panel {
+    border-color: var(--ap-rule);
+    border-left: 3px solid var(--ap-blue);
+    background: var(--ap-sheet);
+  }
+  .atlas-resume .resume-proof-comparison strong {
+    color: var(--ap-blue);
+  }
+  .atlas-resume .resume-proof-close {
+    border-color: var(--ap-rule);
+  }
+  @media (max-width: 60rem) {
+    .atlas-resume__layout {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+    }
+    .atlas-resume__index {
+      position: static;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 1rem;
+      border-block: 1px solid var(--ap-rule);
+      padding: 0;
+      margin-bottom: 1.6rem;
+    }
+    .atlas-resume__index a {
+      font-size: 0.88rem;
+    }
+  }
+  @media (max-width: 38rem) {
+    .atlas-about-hero.about-hero--editorial {
+      padding-block: 2rem;
+      gap: 1.25rem;
+    }
+    .atlas-about-hero .atlas-person-label {
+      margin-bottom: 0.9rem;
+    }
+    .atlas-resume__index {
+      display: none;
+    }
+    .atlas-resume .resume-header h1 {
+      font-size: clamp(2.8rem, 8vw, 3.8rem);
+    }
+  }
+}

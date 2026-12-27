@@ -32,7 +32,7 @@ draft: false
 
 ## Overview
 
-A two-person Advanced Programming course project built with Java Swing, Gradle, and MySQL. It separates user authentication from ERP records across two MySQL schemas and gates admin, instructor, and student actions through `AuthService`, `AccessControlService`, and role-specific service handlers.
+My teammate and I built a desktop ERP in Java Swing, Gradle, and MySQL for Advanced Programming. We kept authentication and ERP records in two separate MySQL schemas. Admin, instructor, and student actions go through `AuthService`, `AccessControlService`, and role-specific service handlers.
 
 ## Source
 

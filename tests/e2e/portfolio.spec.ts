@@ -2,8 +2,12 @@ import { readFileSync, statSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { PDFDocument } from 'pdf-lib';
+import { getProjectSocialMetadata } from '../../src/data/project-social';
 
 const projectSlugs = [
+  'cmos-standard-cells',
+  'fsm-encoding',
+  'speaker-verification',
   'chronos-dsp',
   'kladde',
   'life-os',
@@ -28,14 +32,25 @@ test('home orients the visitor and shows exactly three selected projects', async
   await page.goto('/');
   await expect(page).toHaveTitle(/Leelansh Kharbanda/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Leelansh');
-  await expect(page.locator('#selected-work .project-card')).toHaveCount(3);
+  await expect(page.locator('[data-atlas-specimen]')).toHaveCount(3);
+  for (const slug of ['hpc-boost', 'moe-memory-wall', 'chronos-dsp']) {
+    await expect(page.locator(`#atlas-entry-${slug}`)).toHaveAttribute(
+      'href',
+      `/work/${slug}/?from=home&at=atlas-entry-${slug}`,
+    );
+  }
+  await expect(
+    page.getByRole('region', { name: 'From the lab bench' }).getByRole('link'),
+  ).toHaveCount(3);
   await expect(page.getByRole('link', { name: 'Résumé', exact: true }).first()).toBeVisible();
   await expect(page.locator('a[href^="mailto:leelansh24319@iiitd.ac.in"]').first()).toBeVisible();
 });
 
-test('work index preserves the six plus three curation model', async ({ page }) => {
-  await page.goto('/work/');
-  await expect(page.locator('.project-list .project-card')).toHaveCount(6);
+test('work index preserves the nine featured projects and three archived projects', async ({
+  page,
+}) => {
+  await page.goto('/work/?view=cards');
+  await expect(page.locator('.project-list .project-card')).toHaveCount(9);
   await expect(page.locator('.archive-grid .project-card')).toHaveCount(3);
   await expect(
     page.locator('#project-kladde a[href="https://github.com/leelanshkharbanda/kladde"]'),
@@ -44,7 +59,7 @@ test('work index preserves the six plus three curation model', async ({ page }) 
   await expect(page.locator('body')).not.toContainText('posthog');
 });
 
-test('kladde case study links to repo and release and toggles notebook visual', async ({
+test('kladde case study links to repo and release with authentic paired artwork', async ({
   page,
 }) => {
   await page.goto('/work/kladde/');
@@ -56,10 +71,12 @@ test('kladde case study links to repo and release and toggles notebook visual', 
     page.locator('.case-links a[href="https://github.com/leelanshkharbanda/kladde/releases"]'),
   ).toBeVisible();
   const visual = page.locator('[data-kladde-visual]');
-  await expect(visual).toHaveAttribute('data-mode', 'written');
-  await visual.locator('[data-kladde-toggle="voice"]').click();
-  await expect(visual).toHaveAttribute('data-mode', 'voice');
-  await expect(visual.locator('[data-kladde-status]')).toContainText('voice');
+  await expect(visual.getByRole('img', { name: /Original Kladde Pocket Press/ })).toBeVisible();
+  await expect(visual.getByRole('img', { name: /Bop, Kladde/ })).toBeVisible();
+  await expect(visual.getByRole('link', { name: /Release artifacts/ })).toHaveAttribute(
+    'href',
+    'https://github.com/leelanshkharbanda/kladde/releases',
+  );
 });
 
 for (const slug of projectSlugs) {
@@ -67,7 +84,13 @@ for (const slug of projectSlugs) {
     await page.goto(`/work/${slug}/`);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByRole('link', { name: /Back to work/ })).toBeVisible();
-    await expect(page.locator('.case-links a').first()).toHaveAttribute('href', /github\.com/);
+    if (['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'].includes(slug)) {
+      await expect(page.locator('.course-provenance')).toBeVisible();
+    } else {
+      await expect(
+        page.locator('.case-links a[href^="https://github.com"]').first(),
+      ).toBeAttached();
+    }
   });
 }
 
@@ -79,7 +102,16 @@ test('every route preserves core content without JavaScript', async ({ browser }
     await expect(page.getByRole('heading', { level: 1 }), route).toBeVisible();
   }
   await page.goto('/');
-  await expect(page.locator('#selected-work .project-card')).toHaveCount(3);
+  await expect(page.locator('[data-atlas-specimen]')).toHaveCount(3);
+  for (const slug of ['hpc-boost', 'moe-memory-wall', 'chronos-dsp']) {
+    await expect(page.locator(`#atlas-entry-${slug}`)).toHaveAttribute(
+      'href',
+      `/work/${slug}/?from=home&at=atlas-entry-${slug}`,
+    );
+  }
+  await expect(
+    page.getByRole('region', { name: 'From the lab bench' }).getByRole('link'),
+  ).toHaveCount(3);
   await expect(page.locator('a[href^="mailto:leelansh24319@iiitd.ac.in"]').first()).toBeVisible();
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/work/chronos-dsp/');
@@ -94,7 +126,7 @@ test('every route preserves core content without JavaScript', async ({ browser }
   await expect(page.getByRole('slider', { name: 'Signal stage' })).toBeDisabled();
   await expect(page.getByRole('slider', { name: 'Signal stage' })).toHaveValue('0');
   await expect(
-    page.getByText('Showing the first stage statically until controls load.'),
+    page.getByText('Showing the first stage. All four stages are in the table below.'),
   ).toBeVisible();
   await page.getByText('Stage table', { exact: true }).click();
   await expect(page.locator('.trace-static-details tbody tr')).toHaveCount(4);
@@ -243,11 +275,27 @@ test('indexable routes have unique metadata', async ({ page }) => {
     expect(description).toBeTruthy();
     titles.add(title);
     descriptions.add(description ?? '');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-      'href',
-      new RegExp(`^${productionOrigin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+    const canonical = new URL(route, productionOrigin).href;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', canonical);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', canonical);
+    const caseSlug = /^\/work\/([^/]+)\/$/.exec(route)?.[1];
+    const social = caseSlug
+      ? getProjectSocialMetadata(caseSlug)
+      : {
+          image: '/og.png?v=2',
+          alt: 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch',
+        };
+    const socialUrl = new URL(social.image, productionOrigin).href;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', socialUrl);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', socialUrl);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute(
+      'content',
+      social.alt,
     );
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png/);
+    await expect(page.locator('meta[name="twitter:image:alt"]')).toHaveAttribute(
+      'content',
+      social.alt,
+    );
   }
 
   expect(titles.size).toBe(routes.length);
@@ -364,9 +412,9 @@ test('trace stage handoff settles the active row and SVG node together', async (
   await page.keyboard.press('Enter');
   await expect(next).toBeFocused();
   await expect(channelRow).toHaveClass(/trace-inspector__stage-row--active/);
-  await expect(channelRow).toHaveCSS('background-color', 'rgb(35, 40, 35)');
-  await expect(channelBox).toHaveCSS('fill', 'rgb(53, 35, 30)');
-  await expect(channelBox).toHaveCSS('stroke', 'rgb(255, 133, 103)');
+  await expect(channelRow).toHaveCSS('background-color', 'rgb(38, 57, 88)');
+  await expect(channelBox).toHaveCSS('fill', 'rgb(38, 57, 88)');
+  await expect(channelBox).toHaveCSS('stroke', 'rgb(225, 255, 117)');
   await expect(page.locator('.trace-inspector__readout-heading')).toContainText('Channel');
   await expect(page.locator('.trace-inspector__status')).toContainText('Stage 2 of 4');
 });
@@ -389,9 +437,9 @@ test('reduced motion and the manual toggle snap trace stage colors', async ({ pa
       ].flatMap((value) => value.split(',').map((duration) => Number.parseFloat(duration)));
     });
   const expectChannelColors = async () => {
-    await expect(channelRow).toHaveCSS('background-color', 'rgb(35, 40, 35)');
-    await expect(channelBox).toHaveCSS('fill', 'rgb(53, 35, 30)');
-    await expect(channelBox).toHaveCSS('stroke', 'rgb(255, 133, 103)');
+    await expect(channelRow).toHaveCSS('background-color', 'rgb(38, 57, 88)');
+    await expect(channelBox).toHaveCSS('fill', 'rgb(38, 57, 88)');
+    await expect(channelBox).toHaveCSS('stroke', 'rgb(225, 255, 117)');
   };
   expect((await durations()).every((duration) => duration <= 0.001)).toBe(true);
   await page.getByRole('button', { name: 'Next', exact: true }).click();

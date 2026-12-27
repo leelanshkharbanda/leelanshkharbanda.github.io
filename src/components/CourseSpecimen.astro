@@ -1,0 +1,434 @@
+---
+/* Public result-only specimen, shared by the Home index and Work reading views.
+ * No private layout, RTL, netlist, report, recording or model is represented. */
+import {
+  cmosEvidence,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  zeroDbEer,
+} from '../data/course-evidence';
+
+interface Props {
+  slug: string;
+  variant?: 'home' | 'card' | 'leaf';
+}
+const { slug, variant = 'card' } = Astro.props;
+const cellGroup = variant === 'home' ? 1 : 7;
+const specimens = {
+  'cmos-standard-cells': {
+    kind: 'delay',
+    condition: `${cmosEvidence.voltageV} V · ${cmosEvidence.temperatureC} °C · ${cmosEvidence.corner} corner`,
+    limit: cmosEvidence.qualifier,
+    first: delayDisplay(cmosEvidence.inverter.beforePs),
+    second: delayDisplay(cmosEvidence.inverter.afterPs),
+    max: cmosEvidence.inverter.targetPs,
+    unit: 'ps',
+    left: 'Before',
+    right: 'After',
+  },
+  'fsm-encoding': {
+    kind: 'encoding',
+    condition:
+      variant === 'home'
+        ? `${fsmEvidence.gray.cells} vs ${fsmEvidence.oneHot.cells} generic cells`
+        : `${fsmEvidence.gray.flipFlops} vs ${fsmEvidence.oneHot.flipFlops} state flops · ${fsmEvidence.qualifier.toLowerCase()}`,
+    limit: variant === 'home' ? fsmEvidence.qualifier : `${cellGroup} cells / tile`,
+    first: variant === 'home' ? fsmEvidence.gray.flipFlops : fsmEvidence.gray.cells,
+    second: variant === 'home' ? fsmEvidence.oneHot.flipFlops : fsmEvidence.oneHot.cells,
+    max:
+      variant === 'home'
+        ? Math.max(fsmEvidence.gray.flipFlops, fsmEvidence.oneHot.flipFlops)
+        : Math.max(fsmEvidence.gray.cells, fsmEvidence.oneHot.cells),
+    unit: 'flops',
+    left: 'Gray',
+    right: 'One-hot',
+  },
+  'speaker-verification': {
+    kind: 'noise',
+    condition: 'Synthetic noise on probes only',
+    limit: 'Development EER',
+    first: speakerEvidence.cleanEer,
+    second: zeroDbEer,
+    max: 50,
+    unit: '%',
+    left: 'Clean',
+    right: '0 dB',
+  },
+} as const;
+const item = specimens[slug as keyof typeof specimens];
+const textValue = (value: number, unit: string) =>
+  unit === '%' ? value.toFixed(2) + '%' : value + ' ' + unit;
+---
+
+{item && (
+  <div
+    class:list={[
+      'specimen-visual',
+      'course-specimen',
+      `course-specimen--${variant}`,
+      `course-specimen--${item.kind}`,
+    ]}
+  >
+    {variant !== 'home' ? (
+      item.kind === 'delay' ? (
+        <>
+          <div class="work-specimen-register">
+            <span>Inverter delay</span>
+            <span>{item.limit}</span>
+          </div>
+          <div class="work-specimen-pair">
+            <div>
+              <span>{item.left}</span>
+              <strong>
+                {item.first}
+                <small> ps</small>
+              </strong>
+            </div>
+            <span aria-hidden="true" class="work-specimen-arrow">
+              →
+            </span>
+            <div>
+              <span>{item.right}</span>
+              <strong>
+                {item.second}
+                <small> ps</small>
+              </strong>
+            </div>
+          </div>
+          <div class="work-timing-rulers" aria-hidden="true">
+            {[item.first, item.second].map((n) => (
+              <i style={`--end:${(n / item.max) * 100}%`}></i>
+            ))}
+          </div>
+          <div class="work-specimen-register">
+            <span>0–{item.max} ps scale</span>
+            <strong>
+              +{(cmosEvidence.inverter.afterPs - cmosEvidence.inverter.beforePs).toFixed(1)} ps
+            </strong>
+          </div>
+          <span class="specimen-condition">{item.condition}</span>
+        </>
+      ) : item.kind === 'encoding' ? (
+        <>
+          <div class="work-specimen-register">
+            <span>State flops</span>
+            <span>{fsmEvidence.qualifier}</span>
+          </div>
+          <div class="work-state-plates">
+            {[
+              { label: 'Gray', data: fsmEvidence.gray },
+              { label: 'One-hot', data: fsmEvidence.oneHot },
+            ].map(({ label, data }) => (
+              <div class="work-state-lane">
+                <strong>{data.flipFlops}</strong>
+                <span>{label}</span>
+                <div class="work-state-tiles" aria-hidden="true">
+                  {Array.from({ length: data.flipFlops }, () => (
+                    <i></i>
+                  ))}
+                </div>
+                <small>{data.cells} generic cells</small>
+              </div>
+            ))}
+          </div>
+          <span class="specimen-condition">
+            {fsmEvidence.gray.flipFlops} vs {fsmEvidence.oneHot.flipFlops} state flops · generic
+            synthesis
+          </span>
+        </>
+      ) : (
+        <>
+          <div class="work-specimen-register">
+            <span>Noise sensitivity</span>
+            <span>Development EER</span>
+          </div>
+          <div class="work-specimen-pair work-specimen-pair--noise">
+            <div>
+              <span>{item.left}</span>
+              <strong>{textValue(item.first, item.unit)}</strong>
+            </div>
+            <div>
+              <span>{item.right}</span>
+              <strong>{textValue(item.second, item.unit)}</strong>
+            </div>
+          </div>
+          <svg
+            class="work-noise-curve"
+            viewBox="0 0 240 64"
+            role="img"
+            aria-label="Development EER on a 0 to 50% scale from 30 dB to 0 dB synthetic noise on probes: 10.71, 20.09, 24.32, 30.04, 34.95, 42.63 percent. Clean 3.06% shown separately above, not part of noise sweep."
+          >
+            <path d="M8 5V56H232M8 30H232" stroke="currentColor" opacity=".28" fill="none" />
+            <polyline
+              points={speakerEvidence.noise
+                .map(({ snr, eer }) => `${8 + ((30 - snr) / 30) * 224},${56 - (eer / 50) * 51}`)
+                .join(' ')}
+              stroke="var(--accent)"
+              stroke-width="2.3"
+              fill="none"
+            />
+            {speakerEvidence.noise.map(({ snr, eer }) => (
+              <circle
+                cx={8 + ((30 - snr) / 30) * 224}
+                cy={56 - (eer / 50) * 51}
+                r="3"
+                fill="var(--accent)"
+              />
+            ))}
+          </svg>
+          <div class="work-specimen-register">
+            <span>30 dB</span>
+            <span>0–50% EER</span>
+            <span>0 dB</span>
+          </div>
+          <span class="specimen-condition">{item.condition}</span>
+        </>
+      )
+    ) : (
+      <>
+        <div class="specimen-scale">
+          <span>
+            {item.kind === 'encoding'
+              ? variant === 'home'
+                ? 'State flops'
+                : 'Generic cells'
+              : item.limit}
+          </span>
+          <span class="specimen-unit">
+            {item.kind === 'delay'
+              ? `0–${item.max} ps`
+              : item.kind === 'noise'
+                ? '0–50% EER'
+                : item.limit}
+          </span>
+        </div>
+        {item.kind === 'encoding' ? (
+          <div class="specimen-data specimen-data--cells">
+            {[
+              { count: item.first, label: item.left },
+              { count: item.second, label: item.right },
+            ].map((row) => (
+              <div class="specimen-lane">
+                <span class="data-label">{row.label}</span>
+                <span
+                  class="specimen-flops"
+                  aria-hidden="true"
+                  style={`--tile-count:${Math.ceil(item.max / cellGroup)}`}
+                >
+                  {Array.from({ length: Math.ceil(item.max / cellGroup) }, (_, i) => (
+                    <i class:list={['flop', { 'flop--filled': i * cellGroup < row.count }]}></i>
+                  ))}
+                </span>
+                <strong class="specimen-value">{row.count}</strong>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div class="specimen-data">
+            {[
+              { value: item.first, label: item.left },
+              { value: item.second, label: item.right },
+            ].map((row, i) => (
+              <div class="specimen-lane">
+                <div class="lane-readout">
+                  <span class="data-label">{row.label}</span>
+                  <strong class="specimen-value">{textValue(row.value, item.unit)}</strong>
+                </div>
+                <div class="specimen-track" aria-hidden="true">
+                  <div
+                    class:list={['specimen-fill', { 'specimen-fill--reference': i === 0 }]}
+                    style={`--size:${(row.value / item.max) * 100}%`}
+                  ></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+        <span class="specimen-condition">{item.condition}</span>
+      </>
+    )}
+  </div>
+)}
+
+<style>
+  .course-specimen {
+    --accent: #56c5b2;
+    --specimen-line: #60718e;
+    --specimen-muted: #b9c9e1;
+    --specimen-text: #f5f7ff;
+    min-width: 0;
+    padding: 0.65rem;
+    background: linear-gradient(145deg, #213354, #192743);
+    border: 1px solid var(--specimen-line);
+    box-shadow: 0 2px #b2b7b3;
+    color: var(--specimen-text);
+  }
+  .course-specimen--home.course-specimen--encoding {
+    --accent: #c3abed;
+  }
+  .course-specimen--noise {
+    --accent: #ff9b82;
+  }
+  .course-specimen--card {
+    padding: clamp(0.7rem, 1.5vw, 1.1rem);
+  }
+  .course-specimen--home {
+    padding: 0.55rem 0.5rem;
+  }
+  .course-specimen--leaf {
+    margin-bottom: 0.55rem;
+  }
+  .specimen-scale,
+  .specimen-condition,
+  .data-label {
+    color: var(--specimen-muted);
+    font: 500 0.72rem/1.25 var(--mono);
+  }
+  .specimen-scale {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .specimen-unit {
+    text-align: right;
+  }
+  .specimen-data {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.55rem 0;
+  }
+  .specimen-lane {
+    min-width: 0;
+  }
+  .lane-readout {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.25rem;
+    align-items: baseline;
+    margin-bottom: 0.18rem;
+  }
+  .specimen-value {
+    font: 650 1.12rem/1.1 var(--display);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .specimen-track {
+    width: 100%;
+    height: 0.65rem;
+    background: repeating-linear-gradient(
+      to right,
+      #101c30 0 calc(25% - 1px),
+      var(--specimen-line) calc(25% - 1px) 25%
+    );
+    border-left: 1px solid var(--specimen-line);
+    box-shadow: inset 0 2px 2px #0005;
+  }
+  .specimen-fill,
+  .flop--filled {
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    box-shadow:
+      inset 0 1px #fff5,
+      inset 0 -1px #0004;
+  }
+  .specimen-fill {
+    width: var(--size);
+    height: 100%;
+  }
+  .specimen-fill--reference {
+    background: repeating-linear-gradient(
+      130deg,
+      transparent 0 3px,
+      var(--specimen-muted) 3px 4px,
+      transparent 4px 7px
+    );
+    border-color: var(--specimen-muted);
+    box-shadow: none;
+  }
+  .specimen-data--cells .specimen-lane {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(3.2rem, 1fr) minmax(3.2rem, 10rem) auto;
+    gap: 0.45rem;
+  }
+  .specimen-flops {
+    display: grid;
+    grid-template-columns: repeat(var(--tile-count), minmax(0, 1fr));
+    gap: 3px;
+  }
+  .flop {
+    border: 1px solid var(--specimen-line);
+    aspect-ratio: 1;
+  }
+  .flop--filled {
+    border-color: var(--accent);
+  }
+  .specimen-condition {
+    display: block;
+  }
+  .course-specimen:not(.course-specimen--home) .specimen-data--cells .specimen-lane {
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+  }
+  .course-specimen:not(.course-specimen--home) .flop {
+    aspect-ratio: auto;
+    height: clamp(0.75rem, 2vw, 1.2rem);
+  }
+  @media (min-width: 1101px) {
+    .course-specimen--card {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+    }
+  }
+  @media (max-width: 900px) {
+    .course-specimen--home.course-specimen--encoding .specimen-unit {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .course-specimen--home {
+      padding: 0.32rem;
+    }
+    .course-specimen--home .specimen-unit {
+      display: none;
+    }
+    .course-specimen--home .specimen-data {
+      gap: 0.2rem;
+      margin: 0.28rem 0;
+    }
+    .course-specimen--home .specimen-value {
+      font-size: 0.86rem;
+    }
+    .course-specimen--home .data-label {
+      font-size: 0.68rem;
+    }
+    .course-specimen--home .specimen-track {
+      height: 0.36rem;
+    }
+    .course-specimen--home .lane-readout {
+      margin-bottom: 0.08rem;
+      gap: 0.1rem;
+    }
+    .course-specimen--home .specimen-data--cells .specimen-lane {
+      grid-template-columns: 3.15rem minmax(2.5rem, 10rem) auto;
+      gap: 0.2rem;
+    }
+    .course-specimen--home .specimen-flops {
+      gap: 1.5px;
+    }
+    .course-specimen--home .specimen-condition {
+      font-size: 0.68rem;
+      line-height: 1.18;
+      padding-right: 0;
+    }
+  }
+  @media (forced-colors: active) {
+    .specimen-fill,
+    .flop--filled {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+</style>

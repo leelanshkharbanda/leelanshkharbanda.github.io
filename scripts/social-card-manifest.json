@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "assets": {
+    "public/favicon.svg": {
+      "sourceSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba",
+      "fileSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba"
+    },
+    "public/og.png": {
+      "sourceSha256": "923c52e38fea01472e6ccae77044a8d5776fb508a67b4df26019e8cd9b9fbff0",
+      "fileSha256": "011cc5042e042505150fc2396f9a4bb8a9b58b02abf42aa765a64034fb7e95aa"
+    },
+    "public/og.svg": {
+      "sourceSha256": "f2b38330e69078181dc98c1b24d8ce57594144825426aa6618b019de9f04ee7e",
+      "fileSha256": "f2b38330e69078181dc98c1b24d8ce57594144825426aa6618b019de9f04ee7e"
+    },
+    "public/og/chronos-dsp.png": {
+      "sourceSha256": "ea46f603cbdbf71d4c29bcca0594b282b33145ef493ea602c6e56789859b358d",
+      "fileSha256": "8340cd190a34837e08cd50a99f698b32fdabac1373458a6943e4e3a963c2d9d3"
+    },
+    "public/og/cmos-standard-cells.png": {
+      "sourceSha256": "c316a1981f0211215bb15ae25ff1d602f0856ecfa68e47cfde213c766d5f164f",
+      "fileSha256": "d519449cda45e823b5fbb9d4b0d3f1f8131f50f7f1d55fe1482da9dae5b316d4"
+    },
+    "public/og/fsm-encoding.png": {
+      "sourceSha256": "b955453e5e14fef07a77853b39a3035abbbabf963287980161e0f0f25ea2becd",
+      "fileSha256": "40257acf69fa17e8bfbfa3e409eb3900f46794a764417527bc1547293226e99f"
+    },
+    "public/og/hpc-boost.png": {
+      "sourceSha256": "8788e02f88ba1b5697dd99f318d8a68343c48512e8c9816f909b42759cc7bb84",
+      "fileSha256": "5dc43841459e1b4b157f811876b82040a5b210f919e1a87caaf87088d10bc73c"
+    },
+    "public/og/kladde.png": {
+      "sourceSha256": "43cd659f4338d78d4fa9fe5af569bdd87dbee5336648f0fbe49d6376f27bf997",
+      "fileSha256": "817e58a3bf29b8dd8d76f45e35b1f85b27c36fa37417e75c31fbceae828dbd30"
+    },
+    "public/og/life-os.png": {
+      "sourceSha256": "8997ca08411b237e70631d936311279d88bf0d1af339443bdb1ee49767431720",
+      "fileSha256": "bf1ee73ab81a90eb3c8244e74d4c1fb477061ce409a9533b8f307313045e4b8e"
+    },
+    "public/og/modulation-studio.png": {
+      "sourceSha256": "fc15f61c38380f18bb1e499dc5bfd2404548f7deec2e578cf318afcff515e724",
+      "fileSha256": "71fe9c434e6a03112326e9a6fd6971e058145bcf909d246a0901b7a733011860"
+    },
+    "public/og/moe-memory-wall.png": {
+      "sourceSha256": "b48526c5e85d783f6147503c2555327e0effce685ded9dfd577573d9cc7be499",
+      "fileSha256": "3367dc305d8ba19acc61449decdb3160f9c3631bd3ac1709827b5d51b9f6d1fe"
+    },
+    "public/og/riscv-simulator.png": {
+      "sourceSha256": "b61d55f9a6a82cb523184ae00a9083f1b1dc3d5b4b4d4989bf49e2d5706b08b2",
+      "fileSha256": "47b9ef2ed7764c1d2ee4859ee460fd94fdc58f54195244474c79439108c0be7f"
+    },
+    "public/og/speaker-verification.png": {
+      "sourceSha256": "a75b5679c17875d5fe20118f2e65790c5e49b7c59981d4c619cccc24c3687bf6",
+      "fileSha256": "63650114c02ec2e58b30fb8b866a583e6ed8331f9bffd049b00e6034bd178b9b"
+    },
+    "public/og/tasveer.png": {
+      "sourceSha256": "b46a5ba01afede22259ddc52e6e44e4dbfbd115de88db1ea47992b50f12c3bef",
+      "fileSha256": "99a604434ecb5360bc83c31b3039be20f6366c265003ac0b7e423ff188016ae6"
+    },
+    "public/og/university-erp.png": {
+      "sourceSha256": "9e31337299a072119cd8e708e8e87c63eb18ba89a26b1bb33af669b23fb5d0fd",
+      "fileSha256": "f01a808658f9983be96c191f5d97ccd8a6fa400c26eefe001c0b2192e0ef4a7a"
+    }
+  }
+}

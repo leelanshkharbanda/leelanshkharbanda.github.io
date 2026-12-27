@@ -1,8 +1,11 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { roleLabels, statusLabels } from '../data/site';
 import '../styles/sketchbook-projects.css';
+import ArchiveExhibit from './ArchiveExhibit.astro';
+import CourseSpecimen from './CourseSpecimen.astro';
 import KladdeVisual from './KladdeVisual.astro';
 import ProjectSticker from './ProjectSticker.astro';
 import ProjectVisual from './ProjectVisual.astro';
@@ -26,12 +29,12 @@ const cardColors: Record<string, string> = {
   tasveer: 'var(--play-yellow)',
 };
 
-const { project, index, variant = 'standard', showVisual = true } = Astro.props;
+const { project, variant = 'standard', showVisual = true } = Astro.props;
 const data = project.data;
 const shortTitle = data.title.split(':')[0];
 const cardColor = cardColors[project.id] ?? 'var(--play-yellow)';
 const meta = projectTechMeta[project.id];
-const datum = `P-${String(index + 1).padStart(2, '0')}`;
+const datum = getProjectDatum(project.id);
 const credit = data.creditLabel
   ? data.creditLabel
   : data.teamSize
@@ -48,7 +51,7 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
   data-project={project.id}
   style={`--card-color: ${cardColor}`}
 >
-  <div class="project-card__content">
+  <div class="project-card__lead">
     <div class="project-card__head">
       <div class="project-card__head-left">
         <div class="project-card__stamp">
@@ -70,6 +73,38 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
     <h3>
       <a href={`/work/${project.id}/`}>{shortTitle}</a>
     </h3>
+  </div>
+
+  {['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'].includes(project.id) && (
+    <CourseSpecimen slug={project.id} variant="card" />
+  )}
+
+  {(project.id === 'university-erp' || project.id === 'tasveer') && (
+    <ArchiveExhibit projectId={project.id} variant="card" />
+  )}
+
+  {showVisual && project.id === 'kladde' && (
+    <div class="project-card__stage">
+      <KladdeVisual variant="card" caption={data.diagramCaption} />
+    </div>
+  )}
+
+  {(showVisual || project.id === 'riscv-simulator') && data.diagram !== 'none' && (
+    <div class="project-card__stage">
+      <ProjectVisual
+        id={`card-${project.id}`}
+        diagram={data.diagram}
+        alt={data.diagramAlt}
+        caption={data.diagramCaption}
+        variant={project.id === 'riscv-simulator' ? 'hero' : 'card'}
+        transitionName={`project-${project.id}`}
+        projectTitle={shortTitle}
+        credit={credit}
+      />
+    </div>
+  )}
+
+  <div class="project-card__content">
     <p class="project-card__summary">{data.summary}</p>
     <ul class="tag-list" aria-label="Technologies used">
       {data.stack.slice(0, 4).map((item) => (
@@ -94,27 +129,6 @@ const demoLink = data.links.find((link) => link.kind === 'demo');
       )}
     </div>
   </div>
-
-  {showVisual && project.id === 'kladde' && (
-    <div class="project-card__stage">
-      <KladdeVisual variant="card" caption={data.diagramCaption} />
-    </div>
-  )}
-
-  {showVisual && data.diagram !== 'none' && (
-    <div class="project-card__stage">
-      <ProjectVisual
-        id={`card-${project.id}`}
-        diagram={data.diagram}
-        alt={data.diagramAlt}
-        caption={data.diagramCaption}
-        variant="card"
-        transitionName={`project-${project.id}`}
-        projectTitle={shortTitle}
-        credit={credit}
-      />
-    </div>
-  )}
 
   {meta && (
     <dl class="project-card__spec-strip">

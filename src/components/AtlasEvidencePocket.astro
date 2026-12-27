@@ -1,0 +1,73 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getProjectDatum } from '../data/curation';
+import { projectTechMeta } from '../data/project-meta';
+import { roleLabels } from '../data/site';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const proofAnchor = (project: CollectionEntry<'projects'>): string => {
+  if (project.id === 'moe-memory-wall') return '#prefetch-comparison';
+  if (project.id === 'chronos-dsp') return '#trace-title';
+  if (project.id === 'riscv-simulator') return '#riscv-branch-trace';
+  if (project.data.evidenceNote) return '#course-evidence';
+  return project.data.results.length ? '#ledger-title' : '';
+};
+---
+
+<section
+  class="atlas-pocket page-shell"
+  data-atlas-pocket
+  id="project-shortlist"
+  aria-label="Project shortlist"
+  hidden
+>
+  <div class="atlas-pocket__panel">
+    <p data-pocket-instructions>
+      Choose up to two projects from the index to keep their results and context side by side. Their
+      metrics measure different things, not a ranking.
+    </p>
+    <div class="atlas-pocket__results">
+      {projects.map((project) => {
+        const meta = projectTechMeta[project.id]!;
+        const result = project.data.results[0];
+        const url =
+          result?.source ?? project.data.links.find((link) => link.kind === 'source')?.url;
+        return (
+          <article class="atlas-pocket__entry" data-pocket-entry={project.id} hidden>
+            <p class="atlas-pocket__datum">
+              {getProjectDatum(project.id)} /{' '}
+              {project.data.creditLabel ?? roleLabels[project.data.role]}
+            </p>
+            <h2>{project.data.title.split(':')[0]}</h2>
+            <strong>
+              {project.id === 'hpc-boost' ? 'Earlier held-out · ' : ''}
+              {meta.metric}
+            </strong>
+            <p>{project.data.summary}</p>
+            {result && <p>{result.method}</p>}
+            <a href={`/work/${project.id}/?view=index${proofAnchor(project)}`}>
+              Read evidence <span aria-hidden="true">→</span>
+            </a>
+            {url && (
+              <a href={url} target="_blank" rel="noreferrer noopener">
+                Public source ↗ <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            )}
+            {project.data.evidenceNote && <small>{project.data.evidenceNote}</small>}
+            <button
+              type="button"
+              data-pocket-remove={project.id}
+              aria-label={`Remove ${project.data.title.split(':')[0]}`}
+            >
+              Remove
+            </button>
+          </article>
+        );
+      })}
+    </div>
+    <p data-pocket-status role="status" aria-live="polite"></p>
+  </div>
+</section>

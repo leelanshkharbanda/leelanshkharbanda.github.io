@@ -1,21 +1,3 @@
-.project-visual__constellation [data-layout='compact'] {
-  display: none;
-}
-
-.project-visual__constellation [data-layout='full'] {
-  display: inline;
-}
-
-@container project-visual (max-width: 420px) {
-  .project-visual__constellation [data-layout='full'] {
-    display: none;
-  }
-
-  .project-visual__constellation [data-layout='compact'] {
-    display: inline;
-  }
-}
-
 .project-visual__constellation .project-visual__constellation-title {
   fill: var(--paper) !important;
   font-size: 13px !important;
@@ -44,40 +26,6 @@
 
 .project-visual__constellation .project-visual__plot[data-stage='receiver'] {
   --constellation-accent: var(--dark-trace);
-}
-
-.project-visual__constellation .project-visual__plot[data-stage='source'] .project-visual__eyebrow {
-  fill: var(--paper) !important;
-}
-
-.project-visual__constellation
-  .project-visual__plot[data-stage='channel']
-  .project-visual__eyebrow {
-  fill: var(--dark-signal) !important;
-}
-
-.project-visual__constellation
-  .project-visual__plot[data-stage='receiver']
-  .project-visual__eyebrow {
-  fill: var(--dark-trace) !important;
-}
-
-.project-visual__constellation
-  .project-visual__plot[data-stage='source']
-  .project-visual__plot-frame {
-  fill: #1e211c;
-}
-
-.project-visual__constellation
-  .project-visual__plot[data-stage='channel']
-  .project-visual__plot-frame {
-  fill: #28231f;
-}
-
-.project-visual__constellation
-  .project-visual__plot[data-stage='receiver']
-  .project-visual__plot-frame {
-  fill: #1c2725;
 }
 
 .project-visual__constellation .project-visual__point {
@@ -177,4 +125,8 @@
 
 .project-visual__constellation [data-layout='compact'] .project-visual__connector {
   stroke-width: 2;
+}
+
+.project-visual__constellation .project-visual__plot .project-visual__eyebrow {
+  fill: var(--constellation-accent) !important;
 }

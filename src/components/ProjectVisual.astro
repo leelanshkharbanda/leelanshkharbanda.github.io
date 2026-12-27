@@ -47,6 +47,10 @@ const titleId = `${figureId}-title`;
 const descriptionId = `${figureId}-description`;
 const arrowId = `${figureId}-arrow`;
 const traceArrowId = `${figureId}-trace-arrow`;
+// Work previews communicate one authored idea; only Inspect needs the full plate.
+const preview = id.startsWith('card-') || id.startsWith('leaf-');
+const previewOnly = preview && variant === 'hero';
+const previewProps = { preview, previewOnly };
 
 const descriptions: Record<ProjectDiagram, string> = {
   'signal-path':
@@ -63,6 +67,39 @@ const descriptions: Record<ProjectDiagram, string> = {
     'Original functional execution trace connecting RV32I-subset assembly, instruction fields, program-counter updates, register state, and memory output. It does not represent cycle timing or complete ISA conformance.',
   none: 'No visual is rendered.',
 };
+
+// A preview is a deliberate excerpt, while Inspect retains the detailed original.
+const previews: Record<Exclude<ProjectDiagram, 'none'>, { alt: string; caption: string }> = {
+  'signal-path': {
+    alt: 'Illustrative candidate rays from simulated scene geometry.',
+    caption: 'A simulated propagation scene.',
+  },
+  'local-system': {
+    alt: 'Local core with parallel SQLite, ONNX and LanceDB connections; optional network outside.',
+    caption: 'Local retrieval architecture.',
+  },
+  constellation: {
+    alt: 'Fixed-seed simulated QPSK impaired samples and recovered receiver decisions.',
+    caption: 'Impaired samples → recovered decisions.',
+  },
+  'counter-ledger': {
+    alt: 'Schematic budget of four out of thirteen PMU events, 715 candidate subsets selected on training data and whole binaries held out for evaluation.',
+    caption: 'Fixed-subset evaluation, grouped by binary.',
+  },
+  'memory-grid': {
+    alt: 'Simulated 16-cell expert and bounded HBM cache schematic; predicted prefetches and demand share one copy link.',
+    caption: 'Simulated 16-cell transfer schematic.',
+  },
+  'instruction-trace': {
+    alt: 'Example RV32I-subset ADDI word with exact register fields and selected ADD and SW functional results; no cycle timing.',
+    caption: 'Functional trace; no cycle timing.',
+  },
+};
+const excerpt = preview && diagram !== 'none' ? previews[diagram] : undefined;
+const shownAlt = excerpt?.alt ?? alt;
+const shownCaption = excerpt?.caption ?? caption;
+const shownDescription = excerpt?.alt ?? descriptions[diagram];
+const inspectOriginal = preview && variant === 'card';
 
 const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
   'signal-path': '0 0 960 430',
@@ -81,7 +118,10 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
     data-diagram={diagram}
     data-project-title={projectTitle}
     data-project-credit={credit}
-    aria-label={alt}
+    aria-label={shownAlt}
+    data-original-alt={inspectOriginal ? alt : undefined}
+    data-original-caption={inspectOriginal ? caption : undefined}
+    data-original-description={inspectOriginal ? descriptions[diagram] : undefined}
     style={transitionName ? `--visual-transition-name: ${transitionName};` : undefined}
   >
     <svg
@@ -98,13 +138,14 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
               : 430
       }
       role="img"
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
+      aria-labelledby={preview ? undefined : titleId}
+      aria-label={preview ? shownAlt : undefined}
+      aria-describedby={preview ? undefined : descriptionId}
       focusable="false"
       preserveAspectRatio="xMidYMid meet"
     >
-      <title id={titleId}>{alt}</title>
-      <desc id={descriptionId}>{descriptions[diagram]}</desc>
+      {!preview && <title id={titleId}>{alt}</title>}
+      {!preview && <desc id={descriptionId}>{shownDescription}</desc>}
       <defs>
         <marker
           id={arrowId}
@@ -133,23 +174,27 @@ const viewBoxes: Record<Exclude<ProjectDiagram, 'none'>, string> = {
       </defs>
 
       {diagram === 'signal-path' && (
-        <SignalPathDiagram arrowId={arrowId} traceArrowId={traceArrowId} />
+        <SignalPathDiagram arrowId={arrowId} traceArrowId={traceArrowId} {...previewProps} />
       )}
       {diagram === 'local-system' && (
-        <LocalSystemDiagram arrowId={arrowId} traceArrowId={traceArrowId} />
+        <LocalSystemDiagram arrowId={arrowId} traceArrowId={traceArrowId} {...previewProps} />
       )}
-      {diagram === 'constellation' && <ConstellationDiagram arrowId={arrowId} />}
-      {diagram === 'counter-ledger' && <CounterLedgerDiagram arrowId={arrowId} />}
-      {diagram === 'memory-grid' && <MemoryGridDiagram traceArrowId={traceArrowId} />}
-      {diagram === 'instruction-trace' && <InstructionTraceDiagram arrowId={arrowId} />}
+      {diagram === 'constellation' && <ConstellationDiagram arrowId={arrowId} {...previewProps} />}
+      {diagram === 'counter-ledger' && <CounterLedgerDiagram arrowId={arrowId} {...previewProps} />}
+      {diagram === 'memory-grid' && (
+        <MemoryGridDiagram traceArrowId={traceArrowId} {...previewProps} />
+      )}
+      {diagram === 'instruction-trace' && (
+        <InstructionTraceDiagram arrowId={arrowId} {...previewProps} />
+      )}
     </svg>
 
     <noscript>
-      <p class="project-visual__transcript">{descriptions[diagram]}</p>
+      <p class="project-visual__transcript">{shownDescription}</p>
     </noscript>
 
     <figcaption class="project-visual__caption">
-      <span class="project-visual__caption-text">{caption}</span>
+      <span class="project-visual__caption-text">{shownCaption}</span>
       {variant === 'card' && (
         <button
           class="project-visual__inspect"

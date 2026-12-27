@@ -1,7 +1,21 @@
 export const toolkit = [
   {
     label: 'Languages',
-    items: ['Python', 'C++', 'Rust', 'TypeScript', 'JavaScript', 'Elixir', 'Java', 'SQL'],
+    items: [
+      'Verilog',
+      'Python',
+      'C++',
+      'Rust',
+      'TypeScript',
+      'JavaScript',
+      'Elixir',
+      'Java',
+      'SQL',
+    ],
+  },
+  {
+    label: 'Hardware & verification',
+    items: ['Cadence Virtuoso', 'Calibre', 'Yosys', 'Icarus Verilog', 'Vivado'],
   },
   {
     label: 'Frameworks & tools',

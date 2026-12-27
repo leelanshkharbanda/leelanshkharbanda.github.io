@@ -1,13 +1,22 @@
 ---
+import '../../styles/work-route.css';
+import '../../styles/atlas-work.css';
+import '../../styles/fieldbook-work.css';
+import '../../styles/work-edition.css';
+import '../../styles/work-preview-course-archive.css';
+import AtlasEvidencePocket from '../../components/AtlasEvidencePocket.astro';
 import { getEntry } from 'astro:content';
 import ProjectCard from '../../components/ProjectCard.astro';
-import ProjectSticker from '../../components/ProjectSticker.astro';
+import ProjectIndexRow from '../../components/ProjectIndexRow.astro';
+import WorkProofLeaf from '../../components/WorkProofLeaf.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { archiveProjects, featuredProjects } from '../../data/curation';
+import { moeEvidence } from '../../data/moe-evidence';
 import { projectTechMeta } from '../../data/project-meta';
 import { requireProjectEntries } from '../../data/projects';
 import { site } from '../../data/site';
+import { workViewPolicy } from '../../scripts/work-return';
 
 async function resolveProjects(slugs: readonly string[]) {
   const entries = await Promise.all(slugs.map((slug) => getEntry('projects', slug)));
@@ -24,83 +33,23 @@ const filterTabs = [
   { id: 'dsp', label: 'DSP / RF' },
   { id: 'systems', label: 'SYSTEMS' },
 ] as const;
+const countFor = (category: string) =>
+  allProjects.filter(
+    (project) => category === 'all' || projectTechMeta[project.id]!.category === category,
+  ).length;
 
 const description =
   'Projects by Leelansh Kharbanda. Computer architecture, CPU counters, memory simulation, and desktop apps.';
 ---
 
-<BaseLayout title="Work" description={description} viewTransitions>
-  <section class="playground-page-hero page-shell" aria-labelledby="page-title">
+<BaseLayout title="Work" description={description}>
+  <section class="playground-page-hero work-heading page-shell" aria-labelledby="page-title">
     <div>
-      <p class="play-kicker">Work · {totalCount} builds</p>
+      <p class="play-kicker">{totalCount} builds</p>
       <h1 id="page-title" data-hero-split>
         Projects
       </h1>
-      <p class="playground-page-hero__intro">
-        Personal builds, research experiments, and college coursework.
-      </p>
-    </div>
-    <div class="project-stack" data-project-deck>
-      <div class="project-stack__frame" data-deck-frame>
-        <div
-          class="project-stack__sheet project-stack__sheet--green"
-          data-deck-sheet
-          data-depth="0"
-          data-sheet-title="Hardware & systems"
-        >
-          <div class="project-stack__top">
-            <span>FEATURED</span>
-            <div class="project-stack__stickers">
-              <ProjectSticker projectId="hpc-boost" size="deck" />
-              <ProjectSticker projectId="chronos-dsp" size="deck" />
-            </div>
-          </div>
-          <strong>Hardware &amp; systems</strong>
-          <div class="project-stack__foot">
-            <span>Python · C++ · Rust</span>
-          </div>
-        </div>
-        <div
-          class="project-stack__sheet project-stack__sheet--coral"
-          data-deck-sheet
-          data-depth="1"
-          data-sheet-title="Team builds"
-        >
-          <div class="project-stack__top">
-            <span>TEAM BUILDS</span>
-            <div class="project-stack__stickers">
-              <ProjectSticker projectId="life-os" size="deck" />
-              <ProjectSticker projectId="modulation-studio" size="deck" />
-            </div>
-          </div>
-          <strong>Shared repos</strong>
-          <div class="project-stack__foot">
-            <span>C++ · Tauri · JS</span>
-          </div>
-        </div>
-        <div
-          class="project-stack__sheet project-stack__sheet--lilac"
-          data-deck-sheet
-          data-depth="2"
-          data-sheet-title="Earlier work"
-        >
-          <div class="project-stack__top">
-            <span>EARLIER WORK</span>
-            <div class="project-stack__stickers">
-              <ProjectSticker projectId="riscv-simulator" size="deck" />
-              <ProjectSticker projectId="tasveer" size="deck" />
-            </div>
-          </div>
-          <strong>RISC-V, ERP &amp; Tasveer</strong>
-          <div class="project-stack__foot">
-            <span>Python · Java · HTML</span>
-          </div>
-        </div>
-      </div>
-      <button type="button" class="project-stack__btn" data-deck-btn hidden>
-        Shuffle <span data-deck-count>01/03</span> <span aria-hidden="true">↻</span>
-      </button>
-      <p class="sr-only" data-deck-status role="status" aria-live="polite"></p>
+      <p class="playground-page-hero__intro">Hardware, systems, and research.</p>
     </div>
   </section>
 
@@ -116,7 +65,8 @@ const description =
                 data-work-filter={tab.id}
                 aria-pressed={tab.id === 'all' ? 'true' : 'false'}
               >
-                {tab.label}
+                {tab.label}{' '}
+                {tab.id !== 'all' && <span class="work-filter-btn__count">{countFor(tab.id)}</span>}
               </button>
             ))}
           </div>
@@ -128,6 +78,7 @@ const description =
             {filterTabs.map((tab) => (
               <span class="work-filter-btn" data-filter-clone={tab.id}>
                 {tab.label}
+                {tab.id !== 'all' && <span class="work-filter-btn__count">{countFor(tab.id)}</span>}
               </span>
             ))}
           </div>
@@ -135,11 +86,21 @@ const description =
       </div>
 
       <div class="work-toolbar__right">
+        <button
+          type="button"
+          class="atlas-shortlist"
+          data-pocket-toggle
+          aria-expanded="false"
+          aria-controls="project-shortlist"
+          hidden
+        >
+          Shortlist
+        </button>
         <div class="work-view-switch" role="group" aria-label="Layout mode">
-          <button type="button" class="work-view-btn" data-view-btn="cards" aria-pressed="true">
+          <button type="button" class="work-view-btn" data-view-btn="cards" aria-pressed="false">
             CARDS
           </button>
-          <button type="button" class="work-view-btn" data-view-btn="index" aria-pressed="false">
+          <button type="button" class="work-view-btn" data-view-btn="index" aria-pressed="true">
             INDEX
           </button>
         </div>
@@ -150,111 +111,168 @@ const description =
           aria-label="Quick search projects"
           title="Open command console (/ or ⌘K)"
         >
+          <span class="work-search-btn__label">Search</span>
           <kbd>/</kbd>
         </button>
       </div>
     </div>
   </div>
 
+  <AtlasEvidencePocket projects={allProjects} />
+
   <section class="work-section page-shell" aria-labelledby="featured-title">
-    <div class="work-grid" data-work-grid data-view="cards">
-      <div class="work-index-header" aria-hidden="true">
-        <span>ID</span>
-        <span>PROJECT</span>
-        <span>DOMAIN / STACK</span>
-        <span>KEY METRIC</span>
-        <span>ROUTE</span>
-      </div>
+    <div class="work-reading-desk">
+      <div class="work-grid" data-work-grid data-view="index">
+        <script is:inline define:vars={{ workViewPolicy }}>
+          // The grid's first children should be painted in the already selected
+          // view, not switched after the route's interaction module loads.
+          const grid = document.currentScript?.parentElement;
+          if (grid?.hasAttribute('data-work-grid') && location.pathname === '/work/') {
+            const candidates = [new URLSearchParams(location.search).get('view')];
+            try {
+              candidates.push(localStorage.getItem(workViewPolicy.storageKey));
+            } catch {}
+            const view =
+              candidates.find((candidate) => workViewPolicy.choices.includes(candidate)) ??
+              workViewPolicy.defaultView;
+            grid.dataset.view = view;
+            grid.dataset.workViewResolved = '';
+            for (const button of document.querySelectorAll('[data-view-btn]')) {
+              button.setAttribute('aria-pressed', String(button.dataset.viewBtn === view));
+            }
+          }
+        </script>
+        <div class="work-index-header" aria-hidden="true">
+          <span>ID</span>
+          <span>PROJECT / PURPOSE</span>
+          <span>
+            WHAT IT DOES<span class="work-index-header__tech"> / STACK</span>
+          </span>
+          <span>RESULT / STATUS</span>
+          <span>CREDIT</span>
+        </div>
 
-      <div class="work-section-heading" data-work-section-heading="featured">
-        <SectionHeading id="01" headingId="featured-title" title="Featured" />
-      </div>
+        <div class="work-section-heading" data-work-section-heading="featured">
+          <SectionHeading id="01" headingId="featured-title" title="Featured" />
+        </div>
 
-      <div class="project-list" data-featured-list>
-        {featured.map((project, index) => {
-          const meta = projectTechMeta[project.id]!;
-          const datum = `P-${String(index + 1).padStart(2, '0')}`;
-          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
-          return (
-            <div
-              class="work-item"
-              data-work-item
-              data-flip-id={project.id}
-              data-category={meta.category}
-            >
-              <div class="work-item__card">
-                <ProjectCard
-                  project={project}
-                  index={index}
-                  variant={index === 0 ? 'lead' : 'standard'}
-                  showVisual={true}
-                />
+        <div class="project-list" data-featured-list>
+          {featured.map((project, index) => {
+            const meta = projectTechMeta[project.id]!;
+            return (
+              <div
+                id={`entry-${project.id}`}
+                class:list={[
+                  'work-item',
+                  {
+                    'work-item--compact':
+                      project.data.diagram === 'none' && project.id !== 'kladde',
+                  },
+                ]}
+                data-work-item
+                data-flip-id={project.id}
+                data-leaf-active={project.id === allProjects[0]!.id ? '' : undefined}
+                data-category={meta.category}
+              >
+                <div class="work-item__card">
+                  <ProjectCard
+                    project={project}
+                    index={index}
+                    variant={index === 0 ? 'lead' : 'standard'}
+                    showVisual={true}
+                  />
+                </div>
+                <ProjectIndexRow project={project} />
+                {project.id === 'moe-memory-wall' && (
+                  <a
+                    class="work-discovery field-work-question"
+                    data-work-discovery
+                    href="/work/moe-memory-wall/#prefetch-comparison"
+                  >
+                    <span class="field-question-mark" aria-hidden="true">
+                      ↳
+                    </span>
+                    <span>
+                      <strong>{moeEvidence.question}</strong>
+                      <span>
+                        Compare the policies <span aria-hidden="true">→</span>
+                      </span>
+                    </span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  data-pocket-keep={project.id}
+                  data-pocket-title={project.data.title.split(':')[0]}
+                  aria-pressed="false"
+                  class="atlas-keep"
+                  hidden
+                >
+                  Keep
+                </button>
               </div>
-              <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
-                <span class="work-index__id">{datum}</span>
-                <span class="work-index__title work-index__title-wrap">
-                  <ProjectSticker projectId={project.id} size="mini" />
-                  <span>{shortTitle}</span>
-                </span>
-                <span class="work-index__stack">
-                  {meta.categoryLabel} · {meta.stackCell}
-                </span>
-                <span class="work-index__metric">{meta.metric}</span>
-                <span class="work-index__link">
-                  Case Study <span aria-hidden="true">→</span>
-                </span>
-              </a>
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
 
-      <div
-        class="work-section-heading work-section-heading--archive"
-        data-work-section-heading="archive"
+        <div
+          class="work-section-heading work-section-heading--archive"
+          data-work-section-heading="archive"
+        >
+          <SectionHeading id="02" headingId="archive-title" title="Earlier work" />
+        </div>
+
+        <div class="archive-grid" data-archive-list>
+          {archive.map((project, index) => {
+            const globalIndex = index + featured.length;
+            const meta = projectTechMeta[project.id]!;
+            return (
+              <div
+                id={`entry-${project.id}`}
+                class="work-item"
+                data-work-item
+                data-flip-id={project.id}
+                data-category={meta.category}
+              >
+                <div class="work-item__card">
+                  <ProjectCard
+                    project={project}
+                    index={globalIndex}
+                    variant="archive"
+                    showVisual={false}
+                  />
+                </div>
+                <ProjectIndexRow project={project} />
+                <button
+                  type="button"
+                  data-pocket-keep={project.id}
+                  data-pocket-title={project.data.title.split(':')[0]}
+                  aria-pressed="false"
+                  class="atlas-keep"
+                  hidden
+                >
+                  Keep
+                </button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <aside
+        class="work-leaf"
+        aria-label="Selected project context"
+        data-work-leaf
+        data-leaf-project={allProjects[0]!.id}
       >
-        <SectionHeading id="02" headingId="archive-title" title="Earlier work" />
-      </div>
-
-      <div class="archive-grid" data-archive-list>
-        {archive.map((project, index) => {
-          const globalIndex = index + featured.length;
-          const meta = projectTechMeta[project.id]!;
-          const datum = `P-${String(globalIndex + 1).padStart(2, '0')}`;
-          const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
-          return (
-            <div
-              class="work-item"
-              data-work-item
-              data-flip-id={project.id}
-              data-category={meta.category}
-            >
-              <div class="work-item__card">
-                <ProjectCard
-                  project={project}
-                  index={globalIndex}
-                  variant="archive"
-                  showVisual={false}
-                />
-              </div>
-              <a class="work-item__row" href={`/work/${project.id}/`} tabindex="-1">
-                <span class="work-index__id">{datum}</span>
-                <span class="work-index__title work-index__title-wrap">
-                  <ProjectSticker projectId={project.id} size="mini" />
-                  <span>{shortTitle}</span>
-                </span>
-                <span class="work-index__stack">
-                  {meta.categoryLabel} · {meta.stackCell}
-                </span>
-                <span class="work-index__metric">{meta.metric}</span>
-                <span class="work-index__link">
-                  Case Study <span aria-hidden="true">→</span>
-                </span>
-              </a>
-            </div>
-          );
-        })}
-      </div>
+        <div data-work-leaf-content>
+          <WorkProofLeaf project={allProjects[0]!} showArt />
+        </div>
+        {allProjects.map((project) => (
+          <template data-leaf-template={project.id}>
+            <WorkProofLeaf project={project} showArt={project.id === 'riscv-simulator'} />
+          </template>
+        ))}
+      </aside>
     </div>
     <p class="sr-only" data-work-status role="status" aria-live="polite"></p>
   </section>
@@ -264,20 +282,29 @@ const description =
       id="03"
       headingId="work-contact-title"
       title="GitHub"
-      intro="Everything is on GitHub."
+      intro="Public source and demos are linked from their case studies. Some coursework is shared as write-ups here instead."
     />
-    <a
-      class="button button--primary"
-      data-magnetic
-      href={site.github}
-      target="_blank"
-      rel="noreferrer noopener"
-    >
+    <a class="arrow-link" href={site.github} target="_blank" rel="noreferrer noopener">
       Open GitHub <span aria-hidden="true">↗</span>
       <span class="sr-only"> (opens in a new tab)</span>
     </a>
   </section>
-  <script>
-    import '../../scripts/project-deck';
-  </script>
 </BaseLayout>
+
+<style>
+  .work-item--compact :global(.project-card) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .work-item--compact :global(.project-card h3) {
+    max-width: 28ch;
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
+  }
+</style>
+
+<script>
+  import '../../scripts/work-index';
+  import '../../scripts/atlas-pocket';
+  import '../../scripts/home-hero';
+</script>

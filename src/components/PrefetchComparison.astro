@@ -1,0 +1,517 @@
+---
+import ProofPageMark from './ProofPageMark.astro';
+import { moeEvidence, decodeLatencyDisplay, decodeSpeedupDisplay } from '../data/moe-evidence';
+
+interface Props {
+  projectTitle: string;
+  credit: string;
+}
+const { projectTitle, credit } = Astro.props;
+
+const { conditions, tinyMoeProse, calibrated, uniform } = moeEvidence;
+const { lru, stMoe, specHybrid } = tinyMoeProse;
+const policies = [
+  {
+    ...lru,
+    caption: 'Wait for the weight',
+    note: 'If the requested expert is missing from the cache, the GPU waits for its weights to arrive. Here, that wait accounts for just over half the decode step.',
+  },
+  {
+    ...stMoe,
+    caption: 'Moving more isn’t enough',
+    note: `This prefetch policy moved ${stMoe.extraTrafficPercent.toFixed(1)}% more data than on-demand LRU and still left the GPU waiting longer. Making early transfers is only useful if they bring in the weights decode actually needs.`,
+  },
+  {
+    ...specHybrid,
+    label: 'Our spec-hybrid prefetch',
+    caption: 'Less waiting, more traffic',
+    note: `This policy cut time spent waiting for weights by ${specHybrid.waitReductionPercent.toFixed(1)}% and made the full decode step ${decodeSpeedupDisplay(specHybrid.speedup)} as fast, while moving ${specHybrid.extraTrafficPercent.toFixed(1)}% more data than on-demand LRU.`,
+  },
+] as const;
+
+const scaleMs = 25;
+const ticks = [0, 5, 10, 15, 20, 25];
+---
+
+<section
+  id="prefetch-comparison"
+  class="prefetch case-breakout"
+  aria-labelledby="prefetch-comparison-title"
+>
+  <ProofPageMark slug="moe-memory-wall" title={projectTitle} credit={credit} />
+  <header class="prefetch__intro">
+    <p class="datum-label">GROUP COURSEWORK · SIMULATION</p>
+    <h2 id="prefetch-comparison-title">{moeEvidence.question}</h2>
+    <p>
+      Expert weights have to cross the same memory link whether they’re requested now or fetched
+      early. Compare three policies on the same routing trace to see which one keeps the GPU waiting
+      the least.
+    </p>
+  </header>
+
+  <figure class="prefetch__figure" aria-labelledby="prefetch-figure-title">
+    <div class="prefetch__board">
+      <div class="prefetch__board-header">
+        <div>
+          <h3 id="prefetch-figure-title">One decode step</h3>
+          <p>{`${tinyMoeProse.workload} · batch ${conditions.batch} · simulated ${conditions.memoryGB} GB ${conditions.gpu} · cache C = ${conditions.cacheExperts}`}</p>
+        </div>
+        <div class="prefetch__legend" aria-hidden="true">
+          <span>
+            <i class="prefetch__swatch prefetch__swatch--wait"></i> Waiting for weights
+          </span>
+          <span>
+            <i class="prefetch__swatch"></i> Rest of decode step
+          </span>
+        </div>
+      </div>
+
+      <div class="prefetch__axis" aria-hidden="true">
+        <div class="prefetch__ticks">
+          {ticks.map((tick) => (
+            <span style={'--tick-position:' + (tick / scaleMs) * 100 + '%;'}>{tick}</span>
+          ))}
+        </div>
+        <span class="prefetch__axis-unit">ms per token</span>
+      </div>
+
+      <fieldset class="prefetch__policies">
+        <legend class="sr-only">Inspect a prefetch policy</legend>
+        {policies.map((policy) => (
+          <label class="prefetch__policy">
+            <input
+              id={'prefetch-policy-' + policy.id}
+              type="radio"
+              name="prefetch-policy"
+              value={policy.id}
+              checked={policy.id === 'spec-hybrid'}
+              aria-labelledby={'prefetch-policy-title-' + policy.id}
+              aria-describedby={'prefetch-policy-value-' + policy.id}
+            />
+            <span class="prefetch__policy-name" id={'prefetch-policy-title-' + policy.id}>
+              {policy.label}
+            </span>
+            <span class="prefetch__track" aria-hidden="true">
+              <span
+                class="prefetch__total"
+                style={
+                  '--total-width:' +
+                  (policy.totalMs / scaleMs) * 100 +
+                  '%;--waiting-width:' +
+                  (policy.stallMs / policy.totalMs) * 100 +
+                  '%;'
+                }
+              >
+                <span class="prefetch__waiting" />
+              </span>
+            </span>
+            <span class="prefetch__values" id={'prefetch-policy-value-' + policy.id}>
+              <span>
+                <strong>{decodeLatencyDisplay(policy.totalMs)} ms</strong> total
+              </span>
+              <span>{decodeLatencyDisplay(policy.stallMs)} ms waiting</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      <div class="prefetch__details">
+        {policies.map((policy) => (
+          <div class="prefetch__detail" data-prefetch-detail={policy.id}>
+            <h4>{policy.caption}</h4>
+            <p>{policy.note}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <figcaption class="prefetch__caption">
+      <p>
+        {`These are simulator outputs, not GPU benchmarks. The same ${calibrated.policy} policy was only ${decodeSpeedupDisplay(calibrated.speedup)} as fast on `}
+        <a href={calibrated.source}>{`synthetic ${calibrated.workload}`}</a>. On{' '}
+        <a href={uniform.source}>{uniform.workload}</a>
+        {`, the separately tested ${uniform.policyLabel} policy showed no gain.`}
+      </p>
+      <a class="arrow-link" href={tinyMoeProse.source}>
+        {tinyMoeProse.workload} results <span aria-hidden="true">↗</span>
+      </a>
+    </figcaption>
+  </figure>
+</section>
+
+<style>
+  .prefetch {
+    --board: #192743;
+    --board-muted: #b9c9e1;
+    --board-line: #60718e;
+    --board-text: #f5f7ff;
+    --waiting: #ff9b82;
+    --decode: #8ea4c7;
+    --ticks: repeating-linear-gradient(to right, var(--board-line) 0 1px, transparent 1px 20%);
+  }
+
+  .prefetch__intro {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.45rem;
+    margin-bottom: clamp(1.15rem, 2.2vw, 1.6rem);
+  }
+
+  .prefetch__intro .datum-label {
+    margin: 0;
+  }
+
+  .prefetch__intro h2 {
+    max-width: none;
+    font-size: clamp(2.05rem, 4.35vw, 3.7rem);
+    margin: 0;
+  }
+
+  .prefetch__intro > p:last-child,
+  .prefetch__caption p {
+    margin: 0;
+  }
+
+  .prefetch__intro > p:last-child {
+    max-width: 52ch;
+    color: var(--secondary);
+  }
+
+  @media (min-width: 55rem) {
+    .prefetch__intro {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: start;
+      column-gap: clamp(1.75rem, 5vw, 4.5rem);
+    }
+
+    .prefetch__intro .datum-label {
+      grid-column: 1 / -1;
+    }
+
+    .prefetch__intro > p:last-child {
+      max-width: 48ch;
+    }
+  }
+
+  .prefetch__figure {
+    margin-inline: 0;
+  }
+
+  .prefetch__board {
+    background: var(--board);
+    color: var(--board-text);
+    padding: clamp(0.875rem, 2vw, 1.5rem);
+    border: 1px solid var(--board-line);
+  }
+
+  .prefetch__board-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 0.65rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+
+  .prefetch__board-header h3 {
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    margin: 0 0 0.18rem;
+  }
+
+  .prefetch__board-header p {
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--board-muted);
+    margin: 0;
+  }
+
+  .prefetch__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    color: var(--board-muted);
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+
+  .prefetch__legend > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  .prefetch__swatch {
+    width: 0.8rem;
+    height: 0.65rem;
+    border: 1px solid var(--decode);
+    background: var(--decode);
+  }
+
+  .prefetch__waiting,
+  .prefetch__swatch--wait {
+    background: repeating-linear-gradient(-45deg, var(--waiting) 0 3px, #8f5444 3px 4px);
+  }
+
+  .prefetch__swatch--wait {
+    border-color: var(--waiting);
+  }
+
+  .prefetch__axis,
+  .prefetch__policy {
+    display: grid;
+    grid-template-columns: 1rem minmax(8rem, 0.85fr) minmax(6rem, 1.15fr) minmax(7rem, 0.6fr);
+    align-items: center;
+    gap: 0.55rem;
+    padding-inline: 0.55rem;
+    border: 1px solid transparent;
+  }
+
+  .prefetch__axis {
+    color: var(--board-muted);
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    line-height: 1.25;
+  }
+
+  .prefetch__ticks {
+    grid-column: 3;
+    position: relative;
+    min-height: 1lh;
+  }
+
+  .prefetch__ticks > span {
+    position: absolute;
+    inset-inline-start: var(--tick-position);
+    transform: translateX(-50%);
+  }
+
+  .prefetch__ticks > span:first-child {
+    transform: none;
+  }
+
+  .prefetch__ticks > span:last-child {
+    transform: translateX(-100%);
+  }
+
+  .prefetch__axis-unit {
+    grid-column: 4;
+    text-align: right;
+  }
+
+  .prefetch__policies {
+    display: grid;
+    gap: 0.15rem;
+    min-inline-size: 0;
+    border: 0;
+    padding: 0;
+    margin: 0.3rem 0 0;
+  }
+
+  .prefetch__policy {
+    min-block-size: 3.1rem;
+    border-radius: 0.2rem;
+  }
+
+  .prefetch__policy input {
+    display: none;
+    accent-color: var(--play-green);
+    inline-size: 1rem;
+    block-size: 1rem;
+    margin: 0;
+  }
+
+  .prefetch__policy-name {
+    grid-column: 2;
+    font-weight: 650;
+    line-height: 1.1;
+  }
+
+  .prefetch__track {
+    grid-column: 3;
+    display: flex;
+    align-items: stretch;
+    height: 0.875rem;
+    width: 100%;
+    background: var(--ticks);
+    border-inline-end: 1px solid var(--board-line);
+  }
+
+  .prefetch__total {
+    display: block;
+    width: var(--total-width);
+    background: var(--decode);
+  }
+
+  .prefetch__waiting {
+    display: block;
+    width: var(--waiting-width);
+    height: 100%;
+  }
+
+  .prefetch__values {
+    grid-column: 4;
+    display: grid;
+    justify-items: end;
+    line-height: 1.15;
+    white-space: nowrap;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--board-muted);
+  }
+
+  .prefetch__values strong {
+    color: var(--board-text);
+  }
+
+  .prefetch__details {
+    margin-top: 0.75rem;
+    border-top: 1px solid var(--board-line);
+    line-height: 1.35;
+    padding-top: 0.85rem;
+  }
+
+  .prefetch__details h4,
+  .prefetch__details p {
+    margin: 0;
+  }
+
+  .prefetch__details h4 {
+    font-size: 1rem;
+  }
+
+  .prefetch__details p {
+    margin-top: 0.18rem;
+    font-size: 0.95rem;
+    color: var(--board-muted);
+  }
+
+  .prefetch__detail + .prefetch__detail {
+    margin-top: 0.65rem;
+  }
+
+  .prefetch__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.35rem;
+    margin-top: 0.7rem;
+    font-size: 0.94rem;
+    line-height: 1.45;
+    color: var(--secondary);
+  }
+
+  .prefetch__caption p {
+    flex: 1 1 30rem;
+  }
+
+  @supports selector(:has(*)) {
+    .prefetch__policy {
+      cursor: pointer;
+    }
+
+    .prefetch__policy input {
+      display: block;
+    }
+
+    .prefetch__policy:has(input:checked) {
+      border-color: var(--board-line);
+      background: #263958;
+    }
+
+    .prefetch__policy:has(input:focus-visible) {
+      outline: 2px solid var(--play-green);
+      outline-offset: 1px;
+    }
+
+    .prefetch__policy input:focus-visible {
+      outline: 0;
+      box-shadow: none;
+    }
+
+    .prefetch__details {
+      display: grid;
+    }
+
+    /* Keep the largest note's footprint so switching rows never moves the source link. */
+    .prefetch__detail {
+      grid-area: 1 / 1;
+      visibility: hidden;
+      margin-top: 0;
+    }
+
+    .prefetch__detail + .prefetch__detail {
+      margin-top: 0;
+    }
+
+    .prefetch:has(#prefetch-policy-lru:checked) [data-prefetch-detail='lru'],
+    .prefetch:has(#prefetch-policy-st-moe:checked) [data-prefetch-detail='st-moe'],
+    .prefetch:has(#prefetch-policy-spec-hybrid:checked) [data-prefetch-detail='spec-hybrid'] {
+      visibility: visible;
+    }
+  }
+
+  @media (max-width: 49rem) {
+    .prefetch__axis,
+    .prefetch__policy {
+      grid-template-columns: 1rem minmax(0, 1fr) auto;
+      column-gap: 0.5rem;
+    }
+
+    .prefetch__policy {
+      min-block-size: 3.75rem;
+      row-gap: 0.3rem;
+      padding-block: 0.37rem;
+    }
+
+    .prefetch__policy-name {
+      font-size: 0.98rem;
+    }
+
+    .prefetch__track {
+      grid-column: 2 / -1;
+      grid-row: 2;
+      height: 0.65rem;
+    }
+
+    .prefetch__values {
+      grid-column: 3;
+      grid-row: 1;
+      font-size: 0.76rem;
+    }
+
+    .prefetch__ticks {
+      grid-column: 2 / -1;
+      grid-row: 2;
+    }
+
+    .prefetch__axis-unit {
+      grid-column: 2 / -1;
+      grid-row: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .prefetch__track {
+      outline: 1px solid CanvasText;
+    }
+
+    .prefetch__total {
+      background: CanvasText;
+      forced-color-adjust: none;
+    }
+
+    .prefetch__waiting {
+      background: Highlight;
+      forced-color-adjust: none;
+    }
+
+    .prefetch__policy:has(input:focus-visible) {
+      outline-color: Highlight;
+    }
+  }
+</style>
+
+<script>
+  import { initRadioFinding } from '../scripts/radio-finding';
+  initRadioFinding('policy', 'prefetch-policy');
+</script>

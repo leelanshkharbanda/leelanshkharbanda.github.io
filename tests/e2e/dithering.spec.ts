@@ -33,7 +33,7 @@ test('dither field renders and persists without covering project content', async
     (window as unknown as { __ditherCanvas?: Element | null }).__ditherCanvas =
       document.querySelector('[data-dither-field]');
   });
-  await page.locator('.desktop-nav .nav-list--base a[href="/work/"]').click();
+  await page.locator('.desktop-nav .atlas-nav-list a[href="/work/"]').click();
   await page.waitForURL('**/work/');
   expect(
     await page.evaluate(
@@ -97,17 +97,46 @@ test('runtime save-data stops the dither loop', async ({ page }) => {
   await expect(canvas).toHaveAttribute('data-motion', 'static');
 });
 
-test('dither remains visible in the wide hero layout', async ({ page }) => {
+test('dither remains visible on the exposed wide paper without leaking into the cobalt cover', async ({
+  page,
+}) => {
+  // The blue broadside is intentionally opaque. A whole-hero image average now
+  // measures the amount of cobalt, not whether the exposed paper has texture.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const width of [1101, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
+    await expect(page.locator('[data-dither-field]')).toHaveAttribute('data-ready', 'true');
     await page.evaluate(() => document.fonts.ready);
-
-    const hero = page.locator('.playground-hero');
-    const withDither = await hero.screenshot();
+    const regions = await page.evaluate(() => {
+      const rect = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+      const hero = rect('.blue-hero');
+      const copy = rect('.hero-copy');
+      const chip = rect('[data-chip-trigger]');
+      const rightStart = Math.max(chip.right + 8, hero.right - hero.width * 0.1);
+      const clip = (x: number, y: number, width: number, height: number) => ({
+        x: Math.ceil(x),
+        y: Math.ceil(y),
+        width: Math.floor(width),
+        height: Math.floor(height),
+      });
+      return {
+        // Leave the companion, copy and any lettering out of the handmade edge sample.
+        paper: clip(rightStart, hero.top + 12, hero.right - rightStart - 4, hero.height - 24),
+        cover: clip(copy.right - 42, copy.top + 12, 28, 36),
+      };
+    });
+    expect(regions.paper.width, `${width}px exposed edge`).toBeGreaterThan(24);
+    expect(regions.paper.height).toBeGreaterThan(100);
+    const withDither = await page.screenshot({ clip: regions.paper, scale: 'css' });
+    const withCover = await page.screenshot({ clip: regions.cover, scale: 'css' });
     await page.addStyleTag({ content: '.dither-field { display: none !important; }' });
-    const withoutDither = await hero.screenshot();
-
-    expect(await meanChannelDifference(withDither, withoutDither), `${width}px`).toBeGreaterThan(1);
+    const withoutDither = await page.screenshot({ clip: regions.paper, scale: 'css' });
+    const withoutCover = await page.screenshot({ clip: regions.cover, scale: 'css' });
+    expect(
+      await meanChannelDifference(withDither, withoutDither),
+      `${width}px paper`,
+    ).toBeGreaterThan(1);
+    expect(await meanChannelDifference(withCover, withoutCover), `${width}px cobalt`).toBe(0);
   }
 });

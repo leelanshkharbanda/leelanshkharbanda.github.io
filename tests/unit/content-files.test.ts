@@ -6,6 +6,9 @@ const projectDirectory = join(process.cwd(), 'src/content/projects');
 const files = readdirSync(projectDirectory).filter((file) => file.endsWith('.md'));
 const expectedTeamSizes: Record<string, number | undefined> = {
   'chronos-dsp.md': undefined,
+  'cmos-standard-cells.md': undefined,
+  'fsm-encoding.md': undefined,
+  'speaker-verification.md': undefined,
   'kladde.md': undefined,
   'life-os.md': 3,
   'modulation-studio.md': 2,
@@ -21,13 +24,19 @@ function readProject(file: string) {
 }
 
 describe('project content invariants', () => {
-  it('contains exactly the nine approved original projects', () => {
+  it('contains all approved projects and semester case studies', () => {
     expect(files.sort()).toEqual(Object.keys(expectedTeamSizes).sort());
   });
 
   it.each(files)('%s has source links and publishing metadata', (file) => {
     const content = readProject(file);
-    expect(content).toMatch(/^\s*kind:\s*'?source'?$/m);
+    if (['cmos-standard-cells.md', 'fsm-encoding.md', 'speaker-verification.md'].includes(file)) {
+      expect(content).toContain('status: coursework');
+      expect(content).toContain('evidenceNote:');
+      expect(content).toContain('links: []');
+    } else {
+      expect(content).toMatch(/^\s*kind:\s*'?source'?$/m);
+    }
     expect(content).toContain('draft: false');
     expect(content).not.toContain('breaking-byts');
   });

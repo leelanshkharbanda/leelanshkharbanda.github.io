@@ -1,0 +1,697 @@
+/* An authored project register, rather than a spreadsheet. Project names,
+ * purpose and their real results are the hierarchy; the folio is a locator. */
+@media screen {
+  /* Continue the heading’s 2.5rem folio column + .6rem gap. */
+  /* Static source diagrams use the same original ink canvas and paper
+   * caption in both Work views as in the full case. Interactive instruments
+   * keep their own navy treatment. */
+  body.fieldbook-a
+    :is(.work-grid[data-view='cards'] .project-card__stage, .work-leaf)
+    .project-visual__root {
+    background: var(--field-paper);
+  }
+  body.fieldbook-a
+    :is(.work-grid[data-view='cards'] .project-card__stage, .work-leaf)
+    .project-visual__root
+    > svg {
+    background: var(--ink);
+  }
+  body.fieldbook-a
+    :is(.work-grid[data-view='cards'] .project-card__stage, .work-leaf)
+    .project-visual__caption {
+    background: var(--field-paper);
+    color: var(--field-ink);
+    border-color: var(--field-rule);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .project-visual__caption {
+    align-items: center;
+    gap: 0.35rem 0.65rem;
+    padding: 0.4rem 0.65rem;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-card__stage
+    .project-visual__caption-text {
+    flex: 1 1 11ch;
+    min-width: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__stage .project-visual__inspect {
+    border-color: var(--field-deep);
+    color: var(--field-deep);
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-card__stage
+    .project-visual__inspect:focus-visible {
+    outline-color: var(--field-deep);
+  }
+  body.fieldbook-a .work-contact > .arrow-link {
+    margin-inline-start: 3.1rem;
+  }
+  body.fieldbook-a .work-heading.playground-page-hero h1 {
+    font-size: clamp(2.7rem, 6.2vw, 5.1rem);
+    line-height: 0.96;
+    letter-spacing: -0.06em;
+  }
+  body.fieldbook-a .work-heading.playground-page-hero > div {
+    display: grid;
+    align-items: baseline;
+  }
+  body.fieldbook-a .work-heading .play-kicker {
+    color: var(--field-deep);
+    font-weight: 650;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] {
+    border: 0;
+    border-block-start: 2px solid var(--field-blue);
+    background: transparent;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+    padding-inline: 0;
+    border-color: color-mix(in srgb, var(--field-rule) 56%, transparent);
+    transition: background-color 120ms ease;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .work-item:hover .work-item__row,
+  body.fieldbook-a .work-grid[data-view='index'] .work-item__row:focus-visible {
+    background: var(--field-faint);
+  }
+  body.fieldbook-a .work-index__title {
+    font-size: clamp(1.21rem, 2.2vw, 1.8rem);
+    letter-spacing: -0.035em;
+    font-weight: 650;
+    line-height: 1.1;
+  }
+  body.fieldbook-a .work-index__title-wrap {
+    gap: 0.6rem;
+  }
+  body.fieldbook-a .work-index__title-wrap > span,
+  body.fieldbook-a .work-index__stack,
+  body.fieldbook-a .work-index__metric,
+  body.fieldbook-a .work-index__credit {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  body.fieldbook-a .work-index__metric {
+    color: var(--field-deep);
+    font-size: 0.87rem;
+    font-weight: 550;
+    line-height: 1.35;
+  }
+  body.fieldbook-a .work-index__credit {
+    overflow-wrap: normal;
+    word-break: normal;
+    font-weight: 550;
+  }
+  body.fieldbook-a .work-index__credit > span {
+    color: var(--field-blue);
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .field-work-question {
+    background: transparent;
+    padding-block: 0.3rem 0.66rem;
+    border-color: var(--field-rule);
+  }
+  body.fieldbook-a
+    .work-grid[data-view='index']
+    .work-item:has(.field-work-question)
+    .work-item__row {
+    border-bottom: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .field-work-question:hover {
+    background: var(--field-faint);
+  }
+  @media (min-width: 901px) {
+    body.fieldbook-a .work-heading.playground-page-hero > div {
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0 2rem;
+    }
+    body.fieldbook-a .work-heading .play-kicker {
+      grid-column: 1/-1;
+    }
+    body.fieldbook-a .work-heading .playground-page-hero__intro {
+      margin: 0 0 0.35rem;
+      max-width: 34ch;
+      font-size: 1.12rem;
+    }
+    body.fieldbook-a .work-grid[data-view='index'] .work-index-header,
+    body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+      grid-template-columns: 4rem minmax(0, 1fr) minmax(0, 0.43fr) minmax(0, 0.35fr);
+      column-gap: clamp(1rem, 3vw, 2.5rem);
+      padding-inline: 0;
+    }
+    body.fieldbook-a .work-grid[data-view='index'] .work-index-header {
+      gap: clamp(1rem, 3vw, 2.5rem);
+      padding-block: 0.55rem;
+      border-color: color-mix(in srgb, var(--field-rule) 56%, transparent);
+    }
+    body.fieldbook-a .work-index-header > span:nth-child(1),
+    body.fieldbook-a .work-index-header > span:nth-child(2),
+    body.fieldbook-a .work-index-header > span:nth-child(3) {
+      visibility: hidden;
+    }
+    body.fieldbook-a .work-index-header > span:nth-child(3) {
+      display: none;
+    }
+    body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+      grid-template-areas: 'folio name result credit' 'folio brief result credit';
+      row-gap: 0.2rem;
+      padding-block: 0.9rem;
+      min-height: 4.4rem;
+    }
+    body.fieldbook-a .work-index__id {
+      grid-area: folio;
+      font-size: 0.76rem;
+      align-self: start;
+      padding-top: 0.35rem;
+    }
+    body.fieldbook-a .work-index__title {
+      grid-area: name;
+    }
+    body.fieldbook-a .work-index__stack {
+      grid-area: brief;
+      padding-inline-start: 2.38rem;
+      font-size: 0.91rem;
+      align-self: start;
+    }
+    body.fieldbook-a .work-index__metric {
+      grid-area: result;
+    }
+    body.fieldbook-a .work-index__credit {
+      grid-area: credit;
+    }
+    body.fieldbook-a .work-grid[data-view='index'] .field-work-question {
+      padding-inline-start: calc(4rem + clamp(1rem, 3vw, 2.5rem));
+    }
+  }
+  @media (max-width: 900px) {
+    body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+      padding: 0.65rem 0;
+      grid-template-columns: 2.6rem minmax(0, 1fr);
+    }
+    body.fieldbook-a .work-index__credit {
+      font-size: 0.83rem;
+    }
+    body.fieldbook-a .work-grid[data-view='index'] .field-work-question {
+      padding-inline-start: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+      transition: none;
+    }
+  }
+  html[data-motion='reduced'] .fieldbook-a .work-grid[data-view='index'] .work-item__row {
+    transition: none;
+  }
+}
+
+/* The same register opens into an exhibit. The title and folio come first,
+ * then real art, then the longer reading and source links. No empty imagery. */
+@media screen {
+  body.fieldbook-a .work-grid[data-view='cards'] .work-section-heading .section-heading {
+    border-block-start: 2px solid var(--field-blue);
+    padding-block-start: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .work-section-heading .section-heading h2 {
+    font-size: clamp(1.25rem, 2vw, 1.65rem);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card {
+    border: 0;
+    border-block-start: 1px solid color-mix(in srgb, var(--field-rule) 56%, transparent);
+    background: transparent;
+    box-shadow: none;
+    padding: 1.05rem 0 0;
+    gap: 0.7rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__head {
+    border: 0;
+    margin: 0;
+    padding: 0 0 0.45rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__head-left {
+    gap: 0.18rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__lead h3 {
+    font-size: clamp(1.65rem, 3vw, 2.8rem);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    margin: 0;
+    max-width: none;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__content {
+    padding-block: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__summary {
+    font-size: 1rem;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__spec-strip {
+    border-inline: 0;
+    background: transparent;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-card__spec-strip > div {
+    padding-inline: 0.45rem;
+    min-width: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .field-work-question {
+    background: transparent;
+    padding-inline-start: 0;
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-list .project-card__stage {
+    order: 0;
+    background: var(--field-paper);
+  }
+  body.fieldbook-a .work-grid[data-view='cards'] .project-list .project-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 1101px) {
+    body.fieldbook-a .work-grid[data-view='cards'] .project-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem clamp(1.75rem, 4vw, 4rem);
+      align-items: start;
+    }
+    /* Research pair are the main full-width specimens; the remaining actual
+     * visual pairs are compatible. Coursework with no figure has its own
+     * compact printed folio, not a fabricated placeholder beside a tall image. */
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item:is([data-category='vlsi'], .work-item--compact) {
+      grid-column: 1/-1;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card {
+      grid-template-columns: minmax(0, 0.69fr) minmax(0, 1.31fr);
+      grid-template-areas: 'lead stage' 'body stage' 'spec spec';
+      grid-template-rows: min-content 1fr auto;
+      column-gap: clamp(1.5rem, 3vw, 3rem);
+      align-content: start;
+      align-items: start;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card__lead {
+      grid-area: lead;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card__lead
+      h3 {
+      font-size: clamp(2.5rem, 4vw, 4rem);
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card__stage {
+      grid-area: stage;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card__content {
+      grid-area: body;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item[data-category='vlsi']:not(.work-item--compact)
+      .project-card__spec-strip {
+      grid-area: spec;
+    }
+    body.fieldbook-a
+      .work-grid[data-view='cards']
+      .project-list
+      > .work-item--compact
+      .project-card {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(1.75rem, 4vw, 4rem);
+    }
+  }
+}
+
+/* Optional reading leaf beside the native project index: it presents actual
+ * project context, not another picker. On small screens and Cards it disappears. */
+.work-leaf {
+  display: none;
+}
+@media screen and (min-width: 1180px) {
+  .js body.fieldbook-a .work-reading-desk:has(.work-grid[data-view='index']) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: clamp(1.6rem, 3vw, 3.5rem);
+    align-items: start;
+  }
+  .js body.fieldbook-a .work-reading-desk:has(.work-grid[data-view='index']) .work-leaf {
+    display: block;
+    border-block-start: 2px solid var(--field-blue);
+    color: var(--field-ink);
+    background: var(--field-paper);
+    padding: 1.1rem 1.25rem 1.45rem;
+    min-width: 0;
+  }
+  .js body.fieldbook-a .work-leaf__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  .js body.fieldbook-a .work-leaf__title {
+    font: 700 clamp(1.8rem, 3vw, 2.9rem)/1.04 var(--display);
+    letter-spacing: -0.045em;
+    margin: 0.5rem 0 0.35rem;
+  }
+  .js body.fieldbook-a .work-leaf__credit {
+    font: 650 0.91rem/1.2 var(--body);
+    color: var(--field-deep);
+    margin-block-end: 0.8rem;
+  }
+  .js body.fieldbook-a .work-leaf .project-visual__root {
+    border: 0;
+    border-radius: 0;
+    margin: 0 0 0.85rem;
+    padding: 0;
+    box-shadow: 0 0 0 1px var(--field-rule);
+  }
+  .js body.fieldbook-a .work-leaf .project-visual__caption {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.68rem;
+    line-height: 1.3;
+  }
+  .js body.fieldbook-a .work-leaf__app-art {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 0 0 0.85rem;
+    padding: 0.6rem 0;
+    border-block: 1px solid var(--field-rule);
+  }
+  .js body.fieldbook-a .work-leaf__app-art img {
+    width: 76px;
+    height: 76px;
+    object-fit: contain;
+  }
+  .js body.fieldbook-a .work-leaf__app-art figcaption {
+    font: 600 0.9rem/1.3 var(--body);
+  }
+  .js body.fieldbook-a .work-leaf__summary {
+    font-size: 1rem;
+    line-height: 1.42;
+    margin-block-end: 0.9rem;
+  }
+  .js body.fieldbook-a .work-leaf__evidence {
+    margin: 0;
+    border-block-start: 1px solid var(--field-rule);
+  }
+  .js body.fieldbook-a .work-leaf__evidence > div {
+    padding-block: 0.65rem;
+    border-block-end: 1px solid color-mix(in srgb, var(--field-rule) 56%, transparent);
+  }
+  .js body.fieldbook-a .work-leaf__evidence dt {
+    font: 650 0.7rem/1.3 var(--mono);
+    color: var(--field-blue);
+    letter-spacing: 0.035em;
+    text-transform: uppercase;
+  }
+  .js body.fieldbook-a .work-leaf__evidence dd {
+    font: 600 1.03rem/1.3 var(--body);
+    color: var(--field-ink);
+    margin: 0.23rem 0 0;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-grid[data-view='index'] .work-index-header,
+  .js body.fieldbook-a .work-reading-desk .work-grid[data-view='index'] .work-item__row {
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(9.5rem, 0.56fr);
+    gap: 0.16rem 0.85rem;
+  }
+  .js
+    body.fieldbook-a
+    .work-reading-desk
+    .work-grid[data-view='index']
+    .work-index-header
+    > span:last-child {
+    display: none;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-grid[data-view='index'] .work-item__row {
+    padding-inline: 0.55rem;
+    transition: none;
+    grid-template-areas: 'folio name result' 'folio brief credit';
+    align-items: start;
+  }
+  .js
+    body.fieldbook-a
+    .work-reading-desk
+    .work-grid[data-view='index']
+    .work-item[data-leaf-active]
+    .work-item__row {
+    background: var(--field-paper);
+    box-shadow: inset 3px 0 0 var(--field-blue);
+  }
+  /* A stationary pointer must not compete with keyboard-selected context. */
+  .js
+    body.fieldbook-a
+    .work-reading-desk
+    .work-grid[data-view='index']
+    .work-item:not([data-leaf-active]):hover
+    .work-item__row:not(:focus-visible) {
+    background: transparent;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-index-header > span:nth-child(4) {
+    text-align: right;
+    padding-inline-end: 0.55rem;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-index__title {
+    font-size: clamp(1.3rem, 1.65vw, 1.65rem);
+  }
+  .js body.fieldbook-a .work-reading-desk .work-index__stack {
+    padding-inline-start: 2.12rem;
+    line-height: 1.35;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-index__credit,
+  .js body.fieldbook-a .work-reading-desk .work-index__metric {
+    text-align: right;
+    line-height: 1.35;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-index__metric {
+    font-size: 0.78rem;
+    padding-block-start: 0.25rem;
+  }
+  .js body.fieldbook-a .work-reading-desk .work-grid[data-view='index'] .field-work-question {
+    padding-inline-start: 3.85rem;
+  }
+}
+@media screen and (min-width: 1180px) and (min-height: 800px) {
+  .js body.fieldbook-a .work-leaf {
+    position: sticky;
+    top: calc(var(--header-h) + 48px + 1.2rem);
+  }
+}
+
+/* Tablet register: use the available horizontal space for the real result and
+ * authorship, retaining the same reading order as the desktop leaf and phone. */
+@media screen and (min-width: 641px) and (max-width: 1179px) {
+  body.fieldbook-a .work-heading.playground-page-hero > div {
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0 1.25rem;
+  }
+  body.fieldbook-a .work-heading .play-kicker {
+    grid-column: 1/-1;
+  }
+  body.fieldbook-a .work-heading .playground-page-hero__intro {
+    margin: 0;
+    max-width: 34ch;
+    font-size: 1.05rem;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .work-index-header {
+    display: none;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .work-item__row {
+    grid-template-columns: 3.1rem minmax(0, 1fr) minmax(9.5rem, 0.58fr);
+    grid-template-areas: 'folio name result' 'folio brief credit';
+    column-gap: clamp(0.8rem, 2vw, 1.4rem);
+    row-gap: 0.25rem;
+    padding: 0.72rem 0;
+    min-height: 0;
+    align-items: start;
+  }
+  body.fieldbook-a .work-index__id {
+    grid-area: folio;
+    align-self: start;
+    padding-top: 0.28rem;
+  }
+  body.fieldbook-a .work-index__title {
+    grid-area: name;
+    font-size: clamp(1.25rem, 2.4vw, 1.6rem);
+  }
+  body.fieldbook-a .work-index__stack {
+    grid-area: brief;
+    padding-inline-start: 2.35rem;
+    line-height: 1.35;
+    font-size: 0.93rem;
+  }
+  body.fieldbook-a .work-index__metric {
+    grid-area: result;
+    align-self: start;
+    padding-block-start: 0.2rem;
+    text-align: right;
+  }
+  body.fieldbook-a .work-index__credit {
+    grid-area: credit;
+    text-align: right;
+    font-size: 0.91rem;
+  }
+  body.fieldbook-a .work-grid[data-view='index'] .field-work-question {
+    padding-inline-start: calc(3.1rem + clamp(0.8rem, 2vw, 1.4rem));
+  }
+}
+/* At content widths that can host the original research diagram legibly,
+ * lead and prose occupy one column, real evidence the other. Narrower tablet
+ * specimens stay wide rather than shrinking their technical labels. */
+@media screen and (min-width: 1000px) and (max-width: 1100px) {
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    > .work-item[data-category='vlsi']:not(.work-item--compact)
+    .project-card {
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    grid-template-areas: 'lead stage' 'body stage' 'spec spec';
+    grid-template-rows: min-content 1fr auto;
+    column-gap: 1.4rem;
+    align-items: start;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    > .work-item[data-category='vlsi']:not(.work-item--compact)
+    .project-card__lead {
+    grid-area: lead;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    > .work-item[data-category='vlsi']:not(.work-item--compact)
+    .project-card__stage {
+    grid-area: stage;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    > .work-item[data-category='vlsi']:not(.work-item--compact)
+    .project-card__content {
+    grid-area: body;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    > .work-item[data-category='vlsi']:not(.work-item--compact)
+    .project-card__spec-strip {
+    grid-area: spec;
+  }
+}
+
+/* In a full-width mid-tablet specimen, keep the original figure broad and
+ * use the opening as a short editorial spread instead of a tall intro stack. */
+@media screen and (min-width: 641px) and (max-width: 999px) {
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    grid-template-areas: 'meta meta' 'title summary' 'stage stage' 'tags actions' 'spec spec';
+    column-gap: clamp(1.1rem, 3vw, 2rem);
+    align-items: start;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__lead {
+    display: contents;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__head {
+    grid-area: meta;
+    padding: 0;
+    margin: 0;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__sticker-slot
+    .proj-sticker--card {
+    width: 44px;
+    height: 44px;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    h3 {
+    grid-area: title;
+    align-self: start;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__stage {
+    grid-area: stage;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__content {
+    display: contents;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__summary {
+    grid-area: summary;
+    align-self: start;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .tag-list {
+    grid-area: tags;
+    margin-block: 0.2rem;
+    align-self: center;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__actions {
+    grid-area: actions;
+    margin-top: 0;
+    justify-content: flex-end;
+  }
+  body.fieldbook-a
+    .work-grid[data-view='cards']
+    .project-list
+    .project-card:has(.project-card__stage)
+    .project-card__spec-strip {
+    grid-area: spec;
+  }
+}
+@media screen and (min-width: 641px) and (max-width: 1100px) {
+  body.fieldbook-a .work-grid[data-view='cards'] .project-list .project-card__spec-strip {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

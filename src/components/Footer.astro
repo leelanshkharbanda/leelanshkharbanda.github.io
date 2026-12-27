@@ -1,17 +1,25 @@
 ---
 import { site } from '../data/site';
+import BlueIdentityMark from './BlueIdentityMark.astro';
+import '../styles/closing-signature.css';
 ---
 
-<footer id="contact" class="closing-instrument" aria-label="Contact and site controls">
-  <div class="closing-instrument__stage">
-    <canvas class="signal-canvas" data-signal-canvas aria-hidden="true"></canvas>
+<footer
+  id="contact"
+  class="closing-instrument closing-signature"
 
+  aria-label="Contact and site controls"
+>
+  <div class="closing-instrument__stage">
     <div class="page-shell closing-instrument__shell">
       <div class="closing-instrument__grid">
         <div class="closing-contact">
-          <p class="closing-contact__kicker">03 / CONTACT</p>
+          <p class="closing-contact__kicker">THANKS FOR LOOKING · CONTACT</p>
+          <h2 class="closing-signature__headline">
+            Say hi<span aria-hidden="true">.</span>
+          </h2>
           <p class="closing-contact__availability">
-            Open to hardware, architecture, and systems collaborations and summer internships.
+            If you work on hardware, computer architecture, or systems, I’d like to hear about it.
           </p>
           <a class="closing-contact__email" href={`mailto:${site.email}?subject=Portfolio`}>
             {site.email}
@@ -20,6 +28,7 @@ import { site } from '../data/site';
             <button
               class="copy-email"
               type="button"
+              hidden
               data-copy-email={site.email}
               data-copy-state="idle"
               aria-label="Copy email"
@@ -29,7 +38,6 @@ import { site } from '../data/site';
               </span>
               <span class="copy-email__roll" aria-hidden="true">
                 <span class="copy-email__face copy-email__face--default">Copy email</span>
-                <span class="copy-email__face copy-email__face--hover">{site.email}</span>
                 <span class="copy-email__face copy-email__face--copied">COPIED TO CLIPBOARD</span>
                 <span class="copy-email__face copy-email__face--error">
                   COPY FAILED — CLICK MAILTO
@@ -47,7 +55,6 @@ import { site } from '../data/site';
             target="_blank"
             rel="noreferrer noopener"
           >
-            <span class="closing-matrix__eyebrow">CODE</span>
             <span class="closing-matrix__label">
               GitHub <span aria-hidden="true">↗</span>
               <span class="sr-only"> (opens in a new tab)</span>
@@ -59,23 +66,31 @@ import { site } from '../data/site';
             target="_blank"
             rel="noreferrer noopener"
           >
-            <span class="closing-matrix__eyebrow">NETWORK</span>
             <span class="closing-matrix__label">
               LinkedIn <span aria-hidden="true">↗</span>
               <span class="sr-only"> (opens in a new tab)</span>
             </span>
           </a>
           <a class="closing-matrix__cell" href="/resume/">
-            <span class="closing-matrix__eyebrow">DOCUMENT</span>
             <span class="closing-matrix__label">
-              Résumé <span aria-hidden="true">↗</span>
+              Résumé <span aria-hidden="true">→</span>
             </span>
           </a>
           <a class="closing-matrix__cell" href="/about/">
-            <span class="closing-matrix__eyebrow">CAMPUS</span>
-            <span class="closing-matrix__label">IIIT Delhi</span>
+            <span class="closing-matrix__label">
+              About me <span aria-hidden="true">→</span>
+            </span>
           </a>
         </nav>
+
+        <div class="closing-signature__cover" aria-hidden="true">
+          <div class="closing-signature__plate">
+            <BlueIdentityMark />
+          </div>
+          <p class="closing-signature__folio">
+            Field book <span>·</span> Endnote
+          </p>
+        </div>
 
         <div class="closing-rail">
           <p class="closing-rail__id">
@@ -91,12 +106,20 @@ import { site } from '../data/site';
           </p>
 
           <div class="closing-rail__controls">
-            <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">
+            <button
+              class="motion-toggle"
+              type="button"
+              data-motion-toggle
+              aria-pressed="false"
+              hidden
+            >
               <span class="motion-toggle__led" aria-hidden="true"></span>
               <span class="motion-toggle__label">Reduce motion</span>
             </button>
             <a class="return-top" href="#main-content" data-return-top>
-              ↑ 0x0000
+              <span>
+                <span aria-hidden="true">↑</span> Back to top
+              </span>
             </a>
           </div>
         </div>

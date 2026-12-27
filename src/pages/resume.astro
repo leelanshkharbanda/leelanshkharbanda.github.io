@@ -1,123 +1,223 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { resumeProjects } from '../data/curation';
-import { requireProjectEntries } from '../data/projects';
-import { roleLabels, site, statusLabels } from '../data/site';
-import { toolkit } from '../data/toolkit';
+import { getProjectDatum, resumeProjects } from '../data/curation';
+import { resumeProjectDetails, type ResumeProof } from '../data/resume-evidence';
+import { site } from '../data/site';
+import '../styles/resume-evidence.css';
+import '../styles/atlas-person.css';
+import '../styles/fieldbook-reader.css';
 
-const entries = await Promise.all(resumeProjects.map((slug) => getEntry('projects', slug)));
-const projects = requireProjectEntries(resumeProjects, entries);
-const description = 'Résumé for Leelansh Kharbanda, B.Tech ECE student at IIIT Delhi.';
+const description =
+  'Leelansh Kharbanda’s engineering résumé: hardware–software co-design, RTL, FPGA, and computer architecture.';
+const pdfName = 'Leelansh-Kharbanda-Resume.pdf';
+type ResumeRow = { id: string; title: string; scope: string; summary: string; proof?: ResumeProof };
+const projects: ResumeRow[] = await Promise.all(
+  resumeProjects.map(async (id) => {
+    const project = await getEntry('projects', id);
+    const detail = resumeProjectDetails[id];
+    if (!project || !detail) throw new Error(`Résumé evidence is missing for ${id}`);
+    return { id, title: project.data.title, ...detail };
+  }),
+);
+const fft = {
+  id: 'fft-ifft',
+  title: 'FPGA / ARM FFT and IFFT',
+  scope: 'Hardware–software co-design',
+  summary:
+    'Implemented an 8-point FFT/IFFT on FPGA and ARM. Profiled the data path using Vivado, AXI-DMA, and an on-chip logic analyzer.',
+};
+const verificationIndex = projects.findIndex((project) => project.id === 'speaker-verification');
+const rows = [...projects];
+rows.splice(verificationIndex < 0 ? rows.length : verificationIndex, 0, fft);
 ---
 
 <BaseLayout title="Résumé" description={description}>
-  <div class="resume-page page-shell">
-    <div class="resume-actions">
-      <a class="back-link" href="/">
-        <span class="back-link__arrow" aria-hidden="true">
-          ←
-        </span>{' '}
-        Home
-      </a>
-      <button class="button button--secondary print-button" type="button" hidden>
-        Print / Save as PDF
-      </button>
-    </div>
-
-    <header class="resume-header">
-      <div>
-        <p class="eyebrow">Résumé</p>
-        <h1>{site.name}</h1>
-        <p class="resume-header__positioning">{site.positioning}</p>
-        <p>{site.education}</p>
-      </div>
-      <address>
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-        <a href={site.github} target="_blank" rel="noreferrer noopener">
-          GitHub ↗
-        </a>
-        <a href={site.linkedin} target="_blank" rel="noreferrer noopener">
-          LinkedIn ↗
-        </a>
-      </address>
-    </header>
-
-    <section class="resume-section" aria-labelledby="resume-profile-title">
-      <h2 id="resume-profile-title">Profile</h2>
-      <p>
-        B.Tech ECE undergrad at IIIT Delhi focused on computer architecture, CPU performance
-        counters, memory simulation, and local-first software.
-      </p>
-    </section>
-
-    <section class="resume-section" aria-labelledby="resume-education-title">
-      <h2 id="resume-education-title">Education</h2>
-      <div class="resume-entry">
-        <div>
-          <h3>Indraprastha Institute of Information Technology, Delhi</h3>
-          <p>B.Tech · Electronics and Communication Engineering</p>
-        </div>
-        <p>2024–present</p>
-      </div>
-    </section>
-
-    <section class="resume-section" aria-labelledby="resume-projects-title">
-      <h2 id="resume-projects-title">Selected projects</h2>
-      {projects.map((project) => {
-        const credit = project.data.creditLabel
-          ? project.data.creditLabel
-          : project.data.teamSize
-            ? `${roleLabels[project.data.role]} · ${project.data.teamSize} people`
-            : roleLabels[project.data.role];
-        const shortTitle = project.data.title.split(':')[0];
-
-        return (
-          <article class="resume-project">
-            <div class="resume-project__heading">
-              <h3>{shortTitle}</h3>
-              <p>{statusLabels[project.data.status]}</p>
-            </div>
-            <p class="resume-project__role">{credit}</p>
-            <p>{project.data.summary}</p>
-            <p class="resume-project__stack">{project.data.stack.join(' · ')}</p>
-            <a href={`/work/${project.id}/`}>Read more →</a>
-          </article>
-        );
-      })}
-    </section>
-
-    <section class="resume-section" aria-labelledby="resume-toolkit-title">
-      <h2 id="resume-toolkit-title">Skills</h2>
-      <div class="resume-toolkit">
-        {toolkit.map((group) => (
+  <div class="resume-page resume-evidence atlas-resume page-shell">
+    <div class="atlas-resume__layout">
+      <article class="resume-artifact" aria-labelledby="resume-name">
+        <header class="resume-header">
           <div>
-            <h3>{group.label}</h3>
-            <p>{group.items.join(' · ')}</p>
+            <div class="field-resume-top">
+              <p class="eyebrow">Résumé</p>
+              <a
+                class="button field-pdf-action"
+                data-resume-web
+                href={`/${pdfName}`}
+                download={pdfName}
+              >
+                Download PDF <span aria-hidden="true">↓</span>
+              </a>
+            </div>
+            <h1 id="resume-name">{site.name}</h1>
+            <p class="resume-header__positioning">
+              Hardware–software co-design · RTL and FPGA · Computer architecture
+            </p>
           </div>
-        ))}
-      </div>
-    </section>
+          <address>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+            <div class="resume-profile-links">
+              <a href={site.github}>GitHub</a>
+              <a href={site.linkedin}>LinkedIn</a>
+            </div>
+          </address>
+        </header>
 
-    <section class="resume-section" aria-labelledby="resume-leadership-title">
-      <h2 id="resume-leadership-title">Leadership</h2>
-      <div class="resume-entry">
-        <div>
-          <h3>Tasveer, the Media Society of IIIT Delhi</h3>
-          <p>
-            Event lead and coordinator for campus events, coverage, and the society’s static archive
-            site (THE ROLL and THE CREW).
-          </p>
+        <nav class="atlas-resume__index" aria-label="Jump to résumé section" data-resume-web>
+          <a href="#resume-education-title">Education</a>
+          <a href="#resume-research-title">Research</a>
+          <a href="#resume-projects-title">Projects</a>
+          <a href="#resume-toolkit-title">Skills</a>
+          <a href="#resume-leadership-title">Leadership</a>
+        </nav>
+        <div class="reader-resume-body">
+          <section class="resume-section" aria-labelledby="resume-education-title">
+            <h2 id="resume-education-title" tabindex="-1">
+              Education
+            </h2>
+            <div class="resume-entry">
+              <div>
+                <h3>IIIT Delhi</h3>
+                <p>B.Tech in Electronics and Communication Engineering</p>
+              </div>
+              <p>2024–present</p>
+            </div>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-research-title">
+            <h2 id="resume-research-title" tabindex="-1">
+              Research
+            </h2>
+            <div
+              class="resume-research"
+              id="resume-project-hpc-boost"
+              data-project-datum={getProjectDatum('hpc-boost')}
+            >
+              <div class="resume-project__heading">
+                <h3>
+                  <a
+                    href="/work/hpc-boost/?from=resume"
+                    data-resume-print-href="/work/hpc-boost/"
+                    data-resume-title
+                  >
+                    HPC-Boost
+                  </a>
+                </h3>
+                <p class="resume-scope">Research with Dr. Sujay Deb</p>
+              </div>
+              <p>
+                Co-authored a paper on selecting CPU performance counters for compact runtime
+                malware detection.{' '}
+                <a href="https://isesconf.github.io/iSES_2026_Website/program-schedule.html">
+                  Accepted at iSES 2026.
+                </a>
+              </p>
+            </div>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-projects-title">
+            <h2 id="resume-projects-title" tabindex="-1">
+              Selected engineering projects
+            </h2>
+            {rows.map((row) => (
+              <div
+                class="resume-project"
+                id={`resume-project-${row.id}`}
+                data-project-datum={row.proof ? getProjectDatum(row.id) : undefined}
+              >
+                <div class="resume-project__heading">
+                  <h3>
+                    {row.id === fft.id ? (
+                      row.title
+                    ) : (
+                      <a
+                        href={`/work/${row.id}/?from=resume`}
+                        data-resume-print-href={`/work/${row.id}/`}
+                        data-resume-title
+                      >
+                        {row.title}
+                      </a>
+                    )}
+                  </h3>
+                  <p class="resume-scope">{row.scope}</p>
+                  {row.proof && (
+                    <a
+                      href={`/work/${row.id}/?from=resume#${row.proof.anchor}`}
+                      class="resume-proof-cue"
+                      data-resume-web
+                      data-resume-proof
+                      aria-label={`${getProjectDatum(row.id)} ${row.proof.cue}: ${row.proof.question}`}
+                    >
+                      <span class="field-folio">{getProjectDatum(row.id)}</span> {row.proof.cue}
+                      <span aria-hidden="true">↘</span>
+                    </a>
+                  )}
+                </div>
+                <p>{row.summary}</p>
+                {row.proof && (
+                  <div
+                    class="resume-proof-panel"
+                    data-resume-web
+                    data-resume-proof-panel
+                    hidden
+                    id={`resume-proof-${row.id}`}
+                  >
+                    <h4>{row.proof.question}</h4>
+                    <div class="resume-proof-comparison">
+                      {row.proof.comparison.map(({ value, label }) => (
+                        <div>
+                          <strong>{value}</strong>
+                          <span>{label}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p class="resume-proof-limit">{row.proof.limit}</p>
+                    <div class="resume-proof-foot">
+                      <a
+                        href={`/work/${row.id}/?from=resume#${row.proof.anchor}`}
+                        data-resume-full-evidence
+                      >
+                        Full evidence →
+                      </a>
+                      <button type="button" class="resume-proof-close" data-resume-proof-close>
+                        Close
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ))}
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-toolkit-title">
+            <h2 id="resume-toolkit-title" tabindex="-1">
+              Technical skills
+            </h2>
+            <div class="resume-toolkit">
+              <div>
+                <h3>RTL &amp; tools</h3>
+                <p>SystemVerilog, Verilog, Vivado, Virtuoso, Calibre, Yosys, Icarus Verilog</p>
+              </div>
+              <div>
+                <h3>Software &amp; modeling</h3>
+                <p>C/C++, Python, Rust, gem5, Linux, Git, PyTorch</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="resume-section" aria-labelledby="resume-leadership-title">
+            <h2 id="resume-leadership-title" tabindex="-1">
+              Leadership
+            </h2>
+            <p>Media Society coordinator at IIIT Delhi (Tasveer); previously event lead.</p>
+          </section>
         </div>
-      </div>
-    </section>
+      </article>
+    </div>
   </div>
 </BaseLayout>
 
 <script>
-  const printButton = document.querySelector<HTMLButtonElement>('.print-button');
-  if (printButton) {
-    printButton.hidden = false;
-    printButton.addEventListener('click', () => window.print());
-  }
+  import { initResumeEvidence } from '../scripts/resume-evidence';
+  initResumeEvidence();
 </script>

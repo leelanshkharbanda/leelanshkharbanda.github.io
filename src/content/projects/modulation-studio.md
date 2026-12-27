@@ -30,11 +30,11 @@ results:
     evidenceClass: 'artifact'
     method: 'Static HTML/JS app deployed to GitHub Pages.'
     source: 'https://leelanshkharbanda.github.io/Modulation-Studio/'
-  - claim: 'Vitest test suite'
+  - claim: 'Vitest test job (Nov 25, 2026)'
     value: '66 tests passing across 6 test files'
     evidenceClass: 'artifact'
-    method: 'Vitest suite in GitHub Actions.'
-    source: 'https://github.com/leelanshkharbanda/Modulation-Studio/actions/runs/45619690872'
+    method: 'The historical CI test job passed, including lint and test coverage; the separate Pages deployment job in that workflow failed.'
+    source: 'https://github.com/leelanshkharbanda/Modulation-Studio/actions/runs/45619690872/job/139224212090'
   - claim: 'Browser signal chain'
     value: 'AM/FM/PM, ASK/FSK/BPSK/QPSK/16-QAM, AWGN/fading, FFT, constellations, and BER/SER'
     evidenceClass: 'simulation'
@@ -59,4 +59,4 @@ Modulation Studio is an interactive DSP playground my teammate and I built to ru
 
 ## Running locally
 
-Install with Bun and run `bun run dev`, or `bun run test` for the Vitest suite. Live version is up at [leelanshkharbanda.github.io/Modulation-Studio](https://leelanshkharbanda.github.io/Modulation-Studio/).
+Install with Bun and run `bun run dev`, or `bun run test` for the Vitest suite. The [live Modulation Studio](https://leelanshkharbanda.github.io/Modulation-Studio/) app is accessible separately. The linked November 25 CI test job passed all 66 tests; the Pages deployment job in that same workflow failed.

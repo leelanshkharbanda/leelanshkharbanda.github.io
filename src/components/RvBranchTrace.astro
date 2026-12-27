@@ -1,0 +1,325 @@
+---
+import ProofPageMark from './ProofPageMark.astro';
+import {
+  branchTraces,
+  branchProgram,
+  formatPc,
+  traceStateAt,
+  traceSource,
+} from '../data/rv-branch-trace';
+
+interface Props {
+  projectTitle: string;
+  credit: string;
+}
+const { projectTitle, credit } = Astro.props;
+---
+
+<section class="rv-branch case-breakout" id="riscv-branch-trace" aria-labelledby="rv-branch-title">
+  <ProofPageMark slug="riscv-simulator" title={projectTitle} credit={credit} />
+  <header class="rv-branch__header">
+    <p class="datum-label">RV32I · Recorded functional trace</p>
+    <h2 id="rv-branch-title">One bit, two paths</h2>
+    <p>Change the first immediate. The same branch either skips or executes one addition.</p>
+  </header>
+
+  <fieldset class="rv-switch">
+    <legend>Input register x5</legend>
+    {branchTraces.map((trace) => (
+      <label>
+        <input type="radio" name="rv-input" value={trace.input} checked={trace.input === 0} />
+        <span>
+          {trace.input} · {trace.input === 0 ? 'taken' : 'fall through'}
+        </span>
+        <span class="sr-only">
+          After branch next PC {formatPc(trace.seq[1].nextPC)}, final x7 {trace.seq.at(-1)!.x7}
+        </span>
+      </label>
+    ))}
+  </fieldset>
+
+  <div class="rv-output">
+    {branchTraces.map((trace) => (
+      <div class:list={['rv-result', 'rv-case-' + trace.input]} data-rv-result={trace.input}>
+        <small>{trace.input === 0 ? 'Branch taken' : 'Branch not taken'}</small>
+        <strong>
+          PC {formatPc(4)} → {formatPc(trace.seq[1].nextPC)}
+        </strong>
+        <span>
+          Final x6 = {trace.seq.at(-1)!.x6} · x7 = {trace.seq.at(-1)!.x7}
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <table class="rv-table">
+    <caption class="sr-only">
+      Recorded instruction states for both input values; the selected input is shown when available.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col">PC</th>
+        <th scope="col">Assembly</th>
+        {branchTraces.map((trace) => (
+          <th scope="col" class:list={['rv-case-cell', 'rv-case-' + trace.input]}>
+            x5 = {trace.input}
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {branchProgram.map((instruction, index) => (
+        <tr
+          class:list={[
+            { 'rv-branch-row': instruction.pc === 4, 'rv-conditional-row': instruction.pc === 8 },
+          ]}
+          data-rv-pc={instruction.pc}
+        >
+          <th scope="row">{formatPc(instruction.pc)}</th>
+          <td>
+            {index === 0 ? (
+              <code>
+                addi x5,x0,<span class="rv-input-value rv-case-0">0</span>
+                <span class="rv-input-value rv-case-1">1</span>
+              </code>
+            ) : (
+              <code>{instruction.asm}</code>
+            )}
+          </td>
+          {branchTraces.map((trace) => {
+            const state = traceStateAt(trace, instruction.pc);
+            return (
+              <td
+                class:list={['rv-case-cell', 'rv-case-' + trace.input]}
+                data-rv-state={trace.input}
+              >
+                {!state ? (
+                  <span class="rv-skipped">Skipped</span>
+                ) : instruction.pc === 0 ? (
+                  <span>x5 = {state.x5}</span>
+                ) : instruction.pc === 4 ? (
+                  <span>→ {formatPc(state.nextPC)}</span>
+                ) : instruction.pc === 8 ? (
+                  <strong>x6 = {state.x6}</strong>
+                ) : instruction.pc === 12 ? (
+                  <strong>x7 = {state.x7}</strong>
+                ) : (
+                  <span>Stop marker</span>
+                )}
+              </td>
+            );
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="rv-counterfactual">
+    Both recorded endings: <strong>x5=0 → x7=1</strong> · <strong>x5=1 → x7=8</strong>.
+  </p>
+  <p class="rv-source">
+    Only the first encoded word changes: <code>0x{branchTraces[0].words[0]}</code> →
+    <code>0x{branchTraces[1].words[0]}</code>. The final self-branch is the CLI's stop marker.
+    Replay of functional traces, not cycle timing or a live CPU. Reproduced with{' '}
+    <a href={traceSource} target="_blank" rel="noopener noreferrer">
+      the public assembler/simulator revision <code>292f7250</code> ↗
+    </a>
+    .
+  </p>
+</section>
+
+<style>
+  .rv-branch {
+    min-width: 0;
+    border-top: 2px solid var(--ink);
+    background: var(--paper);
+  }
+  .rv-branch__header {
+    padding-top: 1.1rem;
+    margin-bottom: 0.7rem;
+  }
+  .rv-branch__header h2 {
+    margin: 0.35rem 0;
+    font: 650 clamp(1.9rem, 4vw, 3rem)/1.05 var(--display);
+    letter-spacing: -0.035em;
+  }
+  .rv-branch__header p:last-child {
+    margin: 0.35rem 0;
+    color: var(--secondary);
+  }
+  .rv-switch {
+    display: none;
+    border: 0;
+    padding: 0;
+    margin: 0 0 0.8rem;
+    gap: 0.5rem;
+  }
+  .rv-switch legend {
+    font: 650 0.76rem/1.4 var(--mono);
+    margin-bottom: 0.35rem;
+  }
+  .rv-switch label {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: 17rem;
+    align-items: center;
+    gap: 0.45rem;
+    border: 1px solid var(--ink);
+    border-radius: 0.25rem;
+    padding: 0.48rem 0.65rem;
+    min-height: 44px;
+    font: 650 0.8rem/1.2 var(--mono);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .rv-switch input {
+    flex: none;
+    accent-color: var(--ink);
+    margin: 0;
+  }
+  .rv-switch label:has(input:checked) {
+    background: var(--play-green);
+  }
+  .rv-switch label:has(input:focus-visible) {
+    outline: 3px solid var(--signal);
+    outline-offset: 2px;
+  }
+  .rv-output {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--rule);
+    background: var(--rule);
+  }
+  .rv-result {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.22rem;
+    padding: 0.75rem;
+    background: var(--ink);
+    color: var(--paper);
+    overflow-wrap: anywhere;
+  }
+  .rv-result small {
+    font: 650 0.7rem/1.3 var(--mono);
+    color: var(--play-green);
+  }
+  .rv-result strong {
+    font: 650 clamp(1.05rem, 3vw, 1.8rem)/1.15 var(--mono);
+  }
+  .rv-result span {
+    font: 0.84rem/1.3 var(--mono);
+  }
+  .rv-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin: 0.85rem 0 0.6rem;
+    font: 0.78rem/1.35 var(--mono);
+  }
+  .rv-table th,
+  .rv-table td {
+    min-width: 0;
+    padding: 0.48rem 0.4rem;
+    vertical-align: top;
+    border-bottom: 1px solid var(--rule);
+    overflow-wrap: anywhere;
+  }
+  .rv-table th:first-child {
+    width: 18%;
+  }
+  .rv-table th:nth-child(2) {
+    width: 42%;
+  }
+  .rv-table thead {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .rv-table code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
+  .rv-branch-row {
+    background: color-mix(in srgb, var(--play-green) 35%, var(--paper));
+  }
+  .rv-input-value.rv-case-0::after {
+    content: ' | ';
+    color: var(--secondary);
+  }
+  .rv-skipped {
+    color: var(--secondary);
+    text-decoration: line-through;
+  }
+  .rv-counterfactual {
+    margin: 0.65rem 0 0.25rem;
+    font-size: 0.9rem;
+  }
+  .rv-source {
+    color: var(--secondary);
+    font-size: 0.85rem;
+    margin: 0;
+  }
+  .rv-source a {
+    color: var(--ink);
+  }
+  @supports selector(:has(input:checked)) {
+    .rv-switch {
+      display: flex;
+    }
+    .rv-output {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rv-table th:nth-child(2) {
+      width: 48%;
+    }
+    .rv-input-value.rv-case-0::after {
+      content: none;
+    }
+    .rv-branch:has(input[value='0']:checked) .rv-case-1,
+    .rv-branch:has(input[value='1']:checked) .rv-case-0 {
+      display: none;
+    }
+  }
+  @media (min-width: 900px) {
+    .rv-branch__header p:last-child,
+    .rv-counterfactual,
+    .rv-source {
+      max-width: 72ch;
+    }
+    .rv-table {
+      font-size: 0.95rem;
+    }
+    .rv-table th,
+    .rv-table td {
+      padding: 0.7rem;
+    }
+  }
+  @media print {
+    .rv-switch {
+      display: none !important;
+    }
+    .rv-output {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .rv-branch .rv-result {
+      display: flex !important;
+    }
+    .rv-branch .rv-case-cell {
+      display: table-cell !important;
+    }
+    .rv-branch .rv-input-value {
+      display: inline !important;
+    }
+    .rv-input-value.rv-case-0::after {
+      content: ' | ' !important;
+    }
+  }
+</style>
+
+<script>
+  import { initRadioFinding } from '../scripts/radio-finding';
+  initRadioFinding('branch', 'rv-input');
+</script>

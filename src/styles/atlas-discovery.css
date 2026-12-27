@@ -1,0 +1,272 @@
+/* The Home chapter is one ruled folio: the same inset, three reading rails,
+   and related section spacing across selected work, lab notes and release. */
+#selected-work {
+  --selected-inset: clamp(0.9rem, 1.65vw, 1.55rem);
+  --selected-gap: clamp(1.4rem, 2.65vw, 2.7rem);
+  padding-block: 0 2rem;
+  background: var(--field-paper);
+  color: var(--field-ink);
+}
+.atlas-discovery {
+  margin: 0;
+}
+.atlas-discovery__bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  padding-block: 0 0.65rem;
+  border-bottom: 1px solid var(--field-blue);
+}
+.atlas-discovery__bar h2 {
+  margin: 0;
+  font: 700 clamp(1.85rem, 3.3vw, 3rem)/1.05 var(--display);
+  letter-spacing: -0.04em;
+}
+.atlas-discovery__bar a,
+.atlas-discovery__actions a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--field-blue);
+  font: 650 0.88rem/1.3 var(--body);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.atlas-discovery__bar a {
+  white-space: nowrap;
+}
+.atlas-discovery a:is(:hover, :focus-visible) {
+  color: var(--field-deep);
+}
+.atlas-discovery a:focus-visible {
+  outline: 3px solid var(--field-blue);
+  outline-offset: 3px;
+}
+.atlas-discovery__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 1px solid var(--field-rule);
+  background: #fbf8f0;
+}
+.atlas-discovery__cell {
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  gap: 0.55rem;
+  padding: 1.15rem var(--selected-inset) 0.65rem;
+  color: var(--field-ink);
+  min-width: 0;
+}
+.atlas-discovery__cell + .atlas-discovery__cell {
+  border-inline-start: 1px solid var(--field-rule);
+}
+.atlas-discovery__cell:focus-within {
+  background: var(--field-faint);
+}
+.atlas-discovery__stamp {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.atlas-discovery__tag {
+  font: 600 0.83rem/1.25 var(--body);
+}
+.atlas-discovery__subject {
+  min-width: 0;
+}
+.atlas-discovery__cell h3 {
+  margin: 0;
+  font: 700 clamp(1.08rem, 2vw, 1.55rem)/1.12 var(--display);
+  letter-spacing: -0.035em;
+}
+.atlas-specimen-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  color: var(--field-blue);
+  text-decoration: none;
+}
+.atlas-specimen-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.atlas-discovery__descriptor {
+  font: 500 0.92rem/1.25 var(--body);
+  color: var(--secondary);
+  margin: 0;
+}
+.atlas-discovery__metric {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  color: var(--field-deep);
+}
+.atlas-discovery__metric strong {
+  font: 650 clamp(1.12rem, 1.9vw, 1.55rem)/1.05 var(--mono);
+  letter-spacing: -0.045em;
+}
+.atlas-discovery__metric span {
+  font: 550 0.84rem/1.3 var(--body);
+}
+.atlas-discovery__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.85rem;
+  align-items: center;
+}
+#selected-work .evidence-sheet {
+  margin-block: var(--selected-gap);
+}
+#selected-work .sheet-header {
+  border: 0;
+  border-top: 1px solid var(--field-blue);
+  padding: 0.8rem 0 0.65rem;
+  margin: 0;
+}
+#selected-work .sheet-header h3 {
+  color: var(--field-ink);
+  font: 700 clamp(1.65rem, 3vw, 2.7rem)/1.05 var(--display);
+  letter-spacing: -0.045em;
+}
+#selected-work .sheet-edition {
+  color: var(--field-deep);
+}
+#selected-work .sheet-specimens {
+  gap: 0;
+  border-bottom: 1px solid var(--field-rule);
+}
+#selected-work .specimen {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--field-blue);
+  box-shadow: none;
+  padding: 1rem var(--selected-inset);
+  color: var(--field-ink);
+}
+#selected-work .sheet-leaf + .sheet-leaf .specimen {
+  border-inline-start: 1px solid var(--field-rule);
+}
+#selected-work .specimen:focus-visible {
+  outline-color: var(--field-blue);
+}
+#selected-work .specimen:hover {
+  transform: none;
+  box-shadow: none;
+}
+#selected-work .specimen:is(:hover, :focus-visible) .specimen-title {
+  color: var(--field-deep);
+}
+#selected-work .specimen-meta small {
+  color: var(--field-blue);
+}
+#selected-work .release-note {
+  margin-block: var(--selected-gap) 0;
+  padding: 1rem var(--selected-inset);
+  background: #fbf8f0;
+}
+@media (min-width: 900px) {
+  #selected-work .release-note__body {
+    flex: 1;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.15rem 1.35rem;
+  }
+  #selected-work .release-note__source {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 761px) and (max-width: 960px) {
+  .atlas-discovery__actions {
+    gap: 0 0.45rem;
+  }
+  #selected-work .specimen-copy {
+    min-block-size: 7rem;
+  }
+  .atlas-discovery__metric {
+    min-block-size: 2.7rem;
+  }
+}
+@media (max-width: 760px) {
+  #selected-work .sheet-leaf .specimen,
+  #selected-work .sheet-leaf + .sheet-leaf .specimen {
+    padding: 0.8rem var(--selected-inset);
+    border-inline: 0;
+    border-top: 1px solid var(--field-rule);
+  }
+  #selected-work .sheet-leaf:first-child .specimen {
+    border-top-color: var(--field-blue);
+  }
+  #selected-work .specimen-title {
+    font-size: 1.12rem;
+  }
+  #selected-work .specimen-question {
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+  #selected-work .specimen-copy {
+    min-block-size: 0;
+  }
+}
+@media (min-width: 360px) and (max-width: 760px) {
+  #selected-work .specimen {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  #selected-work {
+    --selected-inset: 0.65rem;
+    --selected-gap: 1.35rem;
+  }
+  .atlas-discovery__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atlas-discovery__cell {
+    padding: 0.8rem var(--selected-inset) 0.45rem;
+    gap: 0.4rem;
+  }
+  .atlas-discovery__cell + .atlas-discovery__cell {
+    border-inline-start: 0;
+    border-top: 1px solid var(--field-rule);
+  }
+  .atlas-discovery__stamp .proj-sticker--mini {
+    display: none;
+  }
+}
+
+/* Narrow reading sheets use a two-lane phone row rather than three tall
+   stacked cards; the desktop retains the aligned three-column folio. */
+@media (min-width: 761px) and (max-width: 960px) {
+  #selected-work {
+    --selected-inset: 0.55rem;
+  }
+}
+@media (min-width: 360px) and (max-width: 760px) {
+  .atlas-discovery__cell {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas: 'stamp stamp' 'subject metric' 'actions actions';
+    row-gap: 0.2rem;
+    column-gap: 0.7rem;
+  }
+  .atlas-discovery__stamp {
+    grid-area: stamp;
+  }
+  .atlas-discovery__subject {
+    grid-area: subject;
+  }
+  .atlas-discovery__metric {
+    grid-area: metric;
+    align-self: start;
+    padding-block-start: 0.65rem;
+  }
+  .atlas-discovery__actions {
+    grid-area: actions;
+  }
+  .atlas-discovery__descriptor {
+    font-size: 0.84rem;
+  }
+}

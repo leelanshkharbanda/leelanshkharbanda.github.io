@@ -1,10 +1,13 @@
-import { gsap } from 'gsap';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 
 registerRouteLifecycle((signal) => {
   const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
   const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const cursor = document.querySelector<HTMLElement>('.playground-cursor');
+  // Project reading and signal inspection use the native pointer. Keep the
+  // playful follower on the cover and other pages, including route revisits.
+  const isCaseStudy = document.querySelector('.case-study') !== null;
+  const cursor = isCaseStudy ? null : document.querySelector<HTMLElement>('.playground-cursor');
+  const tracksPointer = cursor !== null || document.querySelector('[data-project-card]') !== null;
   const magnets = [...document.querySelectorAll<HTMLElement>('[data-magnetic]')];
 
   let lastX = -1;
@@ -13,26 +16,14 @@ registerRouteLifecycle((signal) => {
 
   const motionAllowed = () => fineHover.matches && !isMotionReduced();
 
-  const magnetSetters = magnets.map((magnet) => {
-    const proxy = { x: 0, y: 0 };
-    const setX = gsap.quickTo(proxy, 'x', {
-      duration: 0.35,
-      ease: 'power3.out',
-      onUpdate: () => magnet.style.setProperty('--magnet-x', `${proxy.x.toFixed(2)}px`),
+  let resetMagnets: () => void = () => {};
+  let magnetsRequested = false;
+  const connectMagnets = () => {
+    if (magnetsRequested || !magnets.length || !motionAllowed()) return;
+    magnetsRequested = true;
+    void import('./magnetic-controls').then(({ attachMagnets }) => {
+      if (!signal.aborted) resetMagnets = attachMagnets(magnets, signal, motionAllowed);
     });
-    const setY = gsap.quickTo(proxy, 'y', {
-      duration: 0.35,
-      ease: 'power3.out',
-      onUpdate: () => magnet.style.setProperty('--magnet-y', `${proxy.y.toFixed(2)}px`),
-    });
-    return { magnet, setX, setY };
-  });
-
-  const resetMagnets = () => {
-    for (const item of magnetSetters) {
-      item.setX(0);
-      item.setY(0);
-    }
   };
 
   const clearHoveredCard = () => {
@@ -62,51 +53,32 @@ registerRouteLifecycle((signal) => {
   const syncMotion = () => {
     const allowed = motionAllowed();
     document.documentElement.classList.toggle('has-playground-motion', allowed);
-    if (!allowed) {
+    if (allowed) connectMagnets();
+    else {
       resetMagnets();
       clearHoveredCard();
       cursor?.classList.remove('is-visible', 'is-active', 'is-pressed');
     }
   };
 
-  for (const item of magnetSetters) {
-    const { magnet, setX, setY } = item;
-    magnet.addEventListener(
+  if (tracksPointer) {
+    document.addEventListener(
       'pointermove',
       (event) => {
+        lastX = event.clientX;
+        lastY = event.clientY;
         if (!motionAllowed()) return;
-        const bounds = magnet.getBoundingClientRect();
-        const rawX = (event.clientX - bounds.left - bounds.width / 2) * 0.16;
-        const rawY = (event.clientY - bounds.top - bounds.height / 2) * 0.16;
-        setX(Math.max(-9, Math.min(9, rawX)));
-        setY(Math.max(-7, Math.min(7, rawY)));
+        if (cursor) {
+          cursor.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
+          cursor.classList.add('is-visible');
+        }
+        syncPointerTarget();
       },
       { passive: true, signal },
     );
-    const resetItem = () => {
-      setX(0);
-      setY(0);
-    };
-    magnet.addEventListener('pointerleave', resetItem, { signal });
-    magnet.addEventListener('blur', resetItem, { signal });
+
+    window.addEventListener('scroll', syncPointerTarget, { passive: true, signal });
   }
-
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      lastX = event.clientX;
-      lastY = event.clientY;
-      if (!motionAllowed()) return;
-      if (cursor) {
-        cursor.style.transform = `translate3d(${lastX}px, ${lastY}px, 0)`;
-        cursor.classList.add('is-visible');
-      }
-      syncPointerTarget();
-    },
-    { passive: true, signal },
-  );
-
-  window.addEventListener('scroll', syncPointerTarget, { passive: true, signal });
 
   if (cursor) {
     document.addEventListener('pointerdown', () => cursor.classList.add('is-pressed'), {

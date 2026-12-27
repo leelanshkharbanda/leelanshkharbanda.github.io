@@ -1,0 +1,316 @@
+/* Home's cobalt broadside introduces a person. The free desk companion sits
+ * on the open paper, while a real lab measurement is the next reading fold. */
+.blue-atlas .blue-hero {
+  position: relative;
+  isolation: isolate;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1.05fr) minmax(21rem, 0.95fr);
+  grid-template-areas: 'copy chip' 'proof chip';
+  column-gap: clamp(1.4rem, 3.8vw, 3.75rem);
+  row-gap: 0.65rem;
+  align-items: stretch;
+  padding-block: clamp(1.8rem, 3vw, 3rem) 2.5rem;
+  border-bottom: 0;
+}
+.blue-atlas .blue-hero::before {
+  /* Still paper under words. The dither remains a faint handmade edge. */
+  background: linear-gradient(
+    90deg,
+    var(--blue-paper) 0%,
+    var(--blue-paper) 58%,
+    rgb(251 249 239 / 75%) 82%,
+    rgb(251 249 239 / 12%) 100%
+  );
+}
+.blue-hero .hero-copy {
+  grid-area: copy;
+  align-self: stretch;
+  isolation: isolate;
+  color: var(--blue-paper);
+  padding: clamp(1.2rem, 2vw, 1.65rem) clamp(1.1rem, 2.2vw, 1.8rem) 1.4rem;
+  min-width: 0;
+}
+.blue-hero .hero-copy::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--blue-cobalt);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 26px), calc(100% - 26px) 100%, 0 100%);
+}
+.blue-hero .hero-copy::after {
+  content: '';
+  position: absolute;
+  width: 2.3rem;
+  height: 5px;
+  right: 1.1rem;
+  bottom: -2px;
+  background: var(--blue-acid);
+  transform: rotate(-2deg);
+  pointer-events: none;
+}
+.blue-atlas .blue-hero .play-kicker {
+  color: var(--blue-acid);
+  margin-bottom: 0.7rem;
+  letter-spacing: 0.1em;
+}
+.blue-atlas .blue-hero h1 {
+  color: var(--blue-paper);
+  margin-bottom: 1rem;
+  font-size: clamp(3.8rem, 6.35vw, 6.3rem);
+  line-height: 0.91;
+  letter-spacing: -0.06em;
+}
+.blue-atlas .blue-hero .hero-eyebrow-line {
+  color: var(--blue-paper);
+  font-size: 0.42em;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.blue-hero .hero-swoop__lime {
+  stroke: var(--blue-acid);
+}
+.blue-atlas .blue-hero .hero-intro {
+  color: #f0f2ff;
+  max-width: 53ch;
+  font-size: clamp(1.06rem, 1.4vw, 1.24rem);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+.blue-hero .hero-intro a {
+  color: var(--blue-acid);
+  text-decoration-thickness: 1.5px;
+}
+.blue-atlas .blue-hero .hero-actions {
+  margin-top: 0.35rem;
+}
+.blue-atlas .blue-hero .hero-actions .button {
+  border: 1.5px solid transparent;
+  border-radius: 0.75rem;
+  box-shadow: none;
+  transform: translate(var(--magnet-x, 0px), var(--magnet-y, 0px));
+  font-weight: 700;
+}
+.blue-atlas .blue-hero .hero-actions .button--primary {
+  background: var(--blue-acid);
+  border-color: var(--blue-acid);
+  color: var(--blue-deep);
+  box-shadow: 3px 3px 0 var(--blue-deep);
+  transform: translate(
+    calc(var(--magnet-x, 0px) + var(--button-press, 0px)),
+    calc(var(--magnet-y, 0px) + var(--button-press, 0px))
+  );
+}
+.blue-atlas .blue-hero .hero-actions .button--primary:is(:hover, :focus-visible) {
+  background: #eaff9c;
+  color: var(--blue-deep);
+  box-shadow: 2px 2px 0 var(--blue-deep);
+}
+.blue-atlas .blue-hero .hero-actions .button--primary .arrow-slot {
+  color: var(--blue-deep);
+}
+.blue-atlas .blue-hero .hero-actions .button--secondary {
+  background: transparent;
+  color: var(--blue-paper);
+  border-color: var(--blue-paper);
+  /* Keyboard focus/blur paints immediately. Magnetic travel still eases out. */
+  transition-property: transform, box-shadow;
+}
+@media (hover: hover) and (pointer: fine) {
+  .blue-atlas .blue-hero .hero-actions .button--secondary:hover:not(:focus-visible) {
+    transition-property: transform, box-shadow, background-color;
+  }
+}
+.blue-atlas .blue-hero .hero-actions .button--secondary:is(:hover, :focus-visible) {
+  background: #3453ce;
+  color: var(--blue-paper);
+  border-color: var(--blue-paper);
+}
+.blue-atlas .blue-hero .hero-actions .button:active {
+  box-shadow: 1px 1px 0 var(--blue-deep);
+  transition-duration: 70ms;
+}
+.blue-atlas .blue-hero .hero-actions .button--primary:active {
+  /* The down-state shadow must snap to the pressed depth. Retarget the
+     transform at 70ms; the ordinary transition still eases on release. */
+  transition-property: transform, background-color, color;
+}
+.blue-atlas .blue-hero .hero-copy :is(a, button):focus-visible {
+  outline: 3px solid var(--blue-acid);
+  outline-offset: 4px;
+}
+
+/* The original desk chip remains an unboxed physical object. A single ruled
+ * bottom edge establishes where the two parts of the broadside belong. */
+.blue-chip-bench {
+  grid-area: chip;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  align-self: center;
+  min-width: 0;
+  min-height: 342px;
+  margin-block: 0.1rem 0.2rem;
+  padding: 1.25rem 0.8rem 0.5rem;
+}
+.blue-chip-bench::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--blue-rule) 75%, transparent);
+  z-index: -1;
+}
+.blue-chip-bench .chip-stage {
+  min-width: 0;
+  width: 100%;
+  padding: 1rem 0 0.6rem;
+}
+.blue-atlas .blue-chip-bench .hero-bridge {
+  display: block;
+  position: absolute;
+  top: 0.5rem;
+  left: 0.95rem;
+  right: auto;
+  width: clamp(7.5rem, 10vw, 9.5rem);
+  transform: rotate(-7deg);
+  z-index: 3;
+}
+.blue-chip-bench .hero-bridge :is(g, path) {
+  stroke: var(--blue-cobalt);
+}
+.blue-chip-bench .hero-bridge svg {
+  filter: none;
+}
+
+.blue-hero-proof {
+  grid-area: proof;
+  min-width: 0;
+  width: 100%;
+  justify-self: start;
+  position: relative;
+  z-index: 2;
+}
+.blue-atlas .blue-hero-proof .hero-bench-note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  max-width: none;
+  margin: 0;
+  padding: 0.85rem 0.95rem;
+  background: var(--blue-paper);
+  border-block: 1px solid var(--blue-rule);
+  border-left: 4px solid var(--blue-cobalt);
+}
+.blue-atlas .blue-hero-proof .hero-bench-note__hint {
+  color: var(--blue-cobalt);
+}
+.blue-atlas .blue-hero-proof .hero-bench-note__subject strong {
+  color: var(--blue-ink);
+  font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+}
+.blue-atlas .blue-hero-proof .hero-bench-note__result {
+  color: var(--blue-deep);
+  font-size: 1.1rem;
+}
+.blue-atlas .blue-hero-proof .hero-bench-note__arrow {
+  color: var(--blue-deep);
+}
+.blue-atlas .blue-hero-proof .hero-bench-note:is(:hover, :focus-visible) {
+  background: var(--blue-soft);
+}
+
+@media (max-width: 1100px) and (min-width: 961px) {
+  .blue-atlas .blue-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(19rem, 0.9fr);
+    column-gap: 1.2rem;
+  }
+  .blue-chip-bench {
+    min-height: 320px;
+  }
+  .blue-atlas .blue-chip-bench .chip-companion {
+    --chip-w: min(100%, 330px);
+    --chip-h: 240px;
+    min-height: 290px;
+  }
+}
+@media (max-width: 960px) {
+  .blue-atlas .blue-hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'copy' 'proof' 'chip';
+    row-gap: 0.8rem;
+    padding-block: 1.45rem 1rem;
+  }
+  .blue-chip-bench {
+    justify-self: center;
+    width: min(100%, 37rem);
+    min-height: 330px;
+  }
+}
+@media (max-width: 640px) {
+  .blue-atlas .blue-hero {
+    padding-block: 1.05rem 0.65rem;
+    row-gap: 0.65rem;
+  }
+  .blue-hero .hero-copy {
+    padding: 0.85rem 0.72rem 0.9rem;
+  }
+  .blue-hero .hero-copy::before {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
+  }
+  .blue-atlas .blue-hero h1 {
+    font-size: clamp(3.35rem, 12.6vw, 4.6rem);
+    margin-bottom: 0.55rem;
+  }
+  .blue-atlas .blue-hero .play-kicker {
+    margin-bottom: 0.5rem;
+  }
+  .blue-atlas .blue-hero .hero-intro {
+    font-size: 1.03rem;
+    line-height: 1.45;
+    margin-bottom: 0.65rem;
+  }
+  .blue-atlas .blue-hero .hero-actions {
+    gap: 0.65rem;
+  }
+  .blue-atlas .blue-hero .hero-actions .button {
+    min-height: 44px;
+  }
+  .blue-atlas .blue-hero-proof .hero-bench-note {
+    padding: 0.7rem 0.65rem;
+    gap: 0.6rem;
+  }
+  .blue-atlas .blue-hero-proof .hero-bench-note__subject strong {
+    font-size: 1.05rem;
+  }
+  .blue-atlas .blue-hero-proof .hero-bench-note__result {
+    font-size: 0.94rem;
+  }
+  .blue-chip-bench {
+    padding: 0.25rem 0.15rem 0.35rem;
+    min-height: 250px;
+  }
+  .blue-chip-bench .chip-stage {
+    padding: 0.35rem 0 0.35rem;
+  }
+  .blue-atlas .blue-chip-bench .hero-bridge {
+    display: none;
+  }
+  .blue-atlas .blue-chip-bench .chip-companion {
+    --chip-w: min(100%, 260px);
+    --chip-h: 190px;
+    min-height: 228px;
+    padding: 0.65rem 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .blue-atlas .blue-hero .hero-actions .button {
+    transition: none;
+    transform: none !important;
+  }
+}
+html[data-motion='reduced'] .blue-atlas .blue-hero .hero-actions .button {
+  transition: none;
+  transform: none !important;
+}

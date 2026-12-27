@@ -1,0 +1,330 @@
+---
+interface Props {
+  projectId: 'tasveer' | 'university-erp';
+  variant?: 'card' | 'hero' | 'leaf';
+}
+
+const { projectId, variant = 'hero' } = Astro.props;
+const tasveer = projectId === 'tasveer';
+const compact = variant !== 'hero';
+const events = [
+  'Annual Fest ’26',
+  'Maadhyam',
+  'Convocation',
+  'ESYA Tech Fest',
+  'Sports Meet',
+  'Campus Quiet',
+];
+const description = tasveer
+  ? 'Editorial structure of the Tasveer archive: six named event essays under The Roll, and photography, editing, writing and development attribution under The Crew. This is an original diagram, not a website screenshot or a collection of photographs.'
+  : 'Architecture schematic of the Java Swing coursework ERP. Admin, instructor and student roles; AuthService and users_auth in auth_db; role state from AccessControlService and role-specific services with ERP records in erp_db. Admin user creation touches both schemas. It is not a screenshot or an audited security boundary.';
+const caption = tasveer
+  ? 'Original editorial map of The Roll’s six event essays and The Crew’s attribution, not a site screenshot.'
+  : 'Architecture schematic from the Java source and MySQL setup, not a screenshot. Admin provisioning uses both schemas.';
+---
+
+<figure
+  data-archive-exhibit={projectId}
+  data-archive-variant={variant}
+  class:list={['archive-exhibit', { 'archive-exhibit--hero': variant === 'hero' }]}
+>
+  {compact ? (
+    tasveer ? (
+      <>
+        {/* Actual public menu screenshot, captured 2026-12-27 at 1000x840.
+            Crop only the two public navigation rows; photo/video requests blocked. */}
+        <img
+          src="/tasveer-menu-preview.webp"
+          width="520"
+          height="185"
+          loading="lazy"
+          decoding="async"
+          alt="Actual Tasveer public navigation menu showing The Roll and The Crew."
+          data-preview-source="https://leelanshkharbanda.github.io/tasveer/"
+          data-preview-date="2026-12-27"
+        />
+        <figcaption>Live site · public menu crop (Dec 2026)</figcaption>
+      </>
+    ) : (
+      <>
+        <div class="archive-erp-mount" role="img" aria-label={description}>
+          <p class="archive-erp-roles">Admin · Instructor · Student</p>
+          <div class="archive-erp-schemas">
+            <div>
+              <strong>auth_db</strong>
+              <span>AuthService</span>
+            </div>
+            <div>
+              <strong>erp_db</strong>
+              <span>Role-specific services</span>
+            </div>
+          </div>
+          <p>Admin provisioning uses both schemas.</p>
+        </div>
+        <figcaption>Source architecture · not a screenshot</figcaption>
+      </>
+    )
+  ) : (
+    <svg
+      viewBox={`0 0 720 ${compact ? 350 : 440}`}
+      role="img"
+      aria-label={description}
+      focusable="false"
+      width="720"
+      height={compact ? 350 : 440}
+      font-family="Source Sans 3, system-ui, sans-serif"
+    >
+      {tasveer && (
+        <g>
+          <rect width="720" height={compact ? 350 : 440} fill="#252729" />
+          <g fill="#8d8780" opacity=".3">
+            <path d="M20 22h680v1H20zM20 32h90v1H20zM610 32h90v1h-90z" />
+          </g>
+          <g transform={`translate(30 ${compact ? 25 : 42}) rotate(-3 150 140)`}>
+            <rect
+              x="5"
+              y="8"
+              width="320"
+              height={compact ? 275 : 330}
+              fill="#0c0c0d"
+              opacity=".7"
+            />
+            <rect width="320" height={compact ? 275 : 330} fill="#f0e9d9" stroke="#aca599" />
+            <rect x="11" y="11" width="298" height={compact ? 253 : 308} fill="#202122" />
+            <text
+              x="27"
+              y="43"
+              font-size="15"
+              font-weight="650"
+              letter-spacing="3.2"
+              fill="#d1c5aa"
+            >
+              IIIT DELHI · MEDIA SOCIETY
+            </text>
+            <text
+              x="25"
+              y="119"
+              textLength="267"
+              lengthAdjust="spacingAndGlyphs"
+              font-size="63"
+              font-weight="950"
+              fill="#f8f0df"
+            >
+              TASVEER
+            </text>
+            <path d="M27 133H293" stroke="#faebcf" stroke-width="2" />
+            <text x="26" y="171" font-size="25" font-weight="700" fill="#f7eedd">
+              THE ROLL
+            </text>
+            <text x="26" y="198" font-size="18" fill="#d1c5aa">
+              Six event essays
+            </text>
+            <text x="26" y="229" font-size="25" font-weight="700" fill="#f7eedd">
+              THE CREW
+            </text>
+            <text x="26" y="251" font-size="20" fill="#d1c5aa">
+              Contributors &amp; credits
+            </text>
+            {!compact && <path d="M27 286h266M27 297h151" stroke="#776e63" stroke-width="2" />}
+          </g>
+          <g transform={`translate(357 ${compact ? 38 : 44}) rotate(2 152 150)`}>
+            <rect
+              x="5"
+              y="9"
+              width="319"
+              height={compact ? 270 : 350}
+              fill="#090909"
+              opacity=".65"
+            />
+            <rect width="319" height={compact ? 270 : 350} fill="#f5efdf" stroke="#b8ae99" />
+            <path d={`M4 ${compact ? 266 : 346}H315`} stroke="#bfb29e" stroke-width="2" />
+            <rect x="17" y="17" width="285" height="8" fill="#2444c4" />
+            <text x="17" y="53" font-size="20" font-weight="850" fill="#252729">
+              ROLL INDEX
+            </text>
+            {events.map((event, i) => (
+              <g transform={`translate(17 ${70 + i * (compact ? 28 : 33)})`}>
+                <path d="M0 24h285" stroke="#c6bdac" stroke-width="1" />
+                <text y="19" font-size={compact ? 16 : 17} font-weight="750" fill="#2444c4">
+                  {String(i + 1).padStart(2, '0')}
+                </text>
+                <text x="36" y="19" font-size="24" font-weight="720" fill="#252729">
+                  {event}
+                </text>
+              </g>
+            ))}
+            {!compact && (
+              <g>
+                <text
+                  x="17"
+                  y="288"
+                  font-size="16"
+                  font-weight="800"
+                  letter-spacing="1"
+                  fill="#2444c4"
+                >
+                  CREW / ATTRIBUTION
+                </text>
+                <text x="17" y="314" font-size="20" font-weight="650" fill="#252729">
+                  Photography · Editing
+                </text>
+                <text x="17" y="335" font-size="20" font-weight="650" fill="#252729">
+                  Writing · Development
+                </text>
+              </g>
+            )}
+          </g>
+          <text
+            x="23"
+            y={compact ? 333 : 422}
+            font-size="14"
+            font-weight="700"
+            letter-spacing="2"
+            fill="#e6dcca"
+          >
+            EDITORIAL STRUCTURE / ORIGINAL ILLUSTRATION
+          </text>
+        </g>
+      )}
+      {!tasveer && (
+        <g>
+          <rect width="720" height={compact ? 350 : 440} fill="#ded8c8" />
+          <path d="M28 23H692V58H28Z" fill="#2444c4" />
+          <text x="42" y="47" font-size="20" letter-spacing="1" font-weight="750" fill="#fff">
+            UNIVERSITY ERP / ARCHITECTURE MAP
+          </text>
+          <g transform="translate(36 75)">
+            {['Admin', 'Instructor', 'Student'].map((role, i) => (
+              <g transform={`translate(${i * 220} 0) rotate(${i - 1} 100 40)`}>
+                <rect x="3" y="5" width="205" height="65" fill="#b4ad98" />
+                <rect width="205" height="65" fill="#f7f2e5" stroke="#7a786d" />
+                <rect width="7" height="65" fill="#2444c4" />
+                <text
+                  x="19"
+                  y="29"
+                  font-size="16"
+                  font-weight="700"
+                  letter-spacing="1.5"
+                  fill="#2444c4"
+                >
+                  ROLE
+                </text>
+                <text x="19" y="53" font-size="25" font-weight="750" fill="#202a47">
+                  {role}
+                </text>
+              </g>
+            ))}
+          </g>
+          <text
+            x="360"
+            y="165"
+            text-anchor="middle"
+            font-size="18"
+            font-weight="700"
+            fill="#202a47"
+          >
+            Session role / AccessControlService
+          </text>
+          <g transform="translate(34 178)">
+            <path
+              d={`M6 18h94l19-18h186v${compact ? 134 : 204}H6Z`}
+              fill="#ada58f"
+              transform="translate(7 7)"
+            />
+            <path
+              d={`M6 18h94l19-18h186v${compact ? 134 : 204}H6Z`}
+              fill="#f5efdc"
+              stroke="#8a8373"
+            />
+            <path
+              d={`M8 ${compact ? 131 : 201}H303`}
+              fill="none"
+              stroke="#ccc1aa"
+              stroke-width="2"
+            />
+            <text x="18" y="51" font-size="25" font-weight="780" fill="#2444c4">
+              AuthService
+            </text>
+            <path d="M18 63H286" stroke="#b6ad99" />
+            <text x="18" y="91" font-size="29" font-weight="850" fill="#202a47">
+              auth_db
+            </text>
+            <text x="18" y="117" font-size="20" fill="#202a47">
+              users_auth
+            </text>
+            {!compact && (
+              <text x="18" y="169" font-size="18" font-weight="650" fill="#2444c4">
+                LOGIN / AUTH RECORDS
+              </text>
+            )}
+          </g>
+          <g transform="translate(375 178)">
+            <path
+              d={`M6 18h94l19-18h186v${compact ? 134 : 204}H6Z`}
+              fill="#ada58f"
+              transform="translate(7 7)"
+            />
+            <path
+              d={`M6 18h94l19-18h186v${compact ? 134 : 204}H6Z`}
+              fill="#f5efdc"
+              stroke="#8a8373"
+            />
+            <path
+              d={`M8 ${compact ? 131 : 201}H303`}
+              fill="none"
+              stroke="#ccc1aa"
+              stroke-width="2"
+            />
+            <text x="18" y="51" font-size="23" font-weight="780" fill="#2444c4">
+              Role-specific services
+            </text>
+            <path d="M18 63H286" stroke="#b6ad99" />
+            <text x="18" y="91" font-size="29" font-weight="850" fill="#202a47">
+              erp_db
+            </text>
+            <text x="18" y="117" font-size="20" fill="#202a47">
+              courses · enrollments
+            </text>
+            {!compact && (
+              <g font-size="19" fill="#202a47">
+                <text x="18" y="144">
+                  students · instructors
+                </text>
+                <text x="18" y="169">
+                  sections · grades
+                </text>
+              </g>
+            )}
+          </g>
+          <text
+            x="34"
+            y={compact ? 335 : 418}
+            font-size="16"
+            font-weight="700"
+            letter-spacing=".4"
+            fill="#202a47"
+          >
+            ADMIN USER CREATION USES BOTH SCHEMAS · JAVA 17 / MYSQL 8
+          </text>
+        </g>
+      )}
+    </svg>
+  )}
+  {variant === 'hero' && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style is:global>
+  .archive-exhibit {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+  .archive-exhibit--hero {
+    max-width: 48rem;
+    margin: 1.2rem auto 1.8rem;
+  }
+  .archive-exhibit > svg {
+    width: 100%;
+    height: auto;
+  }
+</style>

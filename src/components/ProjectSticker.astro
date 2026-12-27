@@ -8,6 +8,9 @@ interface Props {
 const { projectId, size = 'card', class: className = '' } = Astro.props;
 const dims = size === 'mini' ? 28 : size === 'deck' ? 56 : 78;
 const knownId = [
+  'cmos-standard-cells',
+  'fsm-encoding',
+  'speaker-verification',
   'hpc-boost',
   'life-os',
   'chronos-dsp',
@@ -35,6 +38,47 @@ const knownId = [
     aria-hidden="true"
     class="proj-sticker__svg"
   >
+    {knownId === 'cmos-standard-cells' && (
+      <g stroke="#1d1e19" stroke-width="2" stroke-linejoin="round" transform="rotate(-8 44 44)">
+        <rect x="10" y="11" width="68" height="66" rx="9" fill="#fbf8f0" />
+        <rect x="18" y="20" width="52" height="48" rx="3" fill="#dfff68" />
+        <path d="M20 29h48m-48 31h48" stroke-width="5" />
+        <path d="M26 38h22v12H33v8m12-19h15V30" fill="none" stroke="#116b60" stroke-width="5" />
+        <path d="M39 29v31m13-31v31" stroke="#ad472b" stroke-width="4" />
+        <g fill="#fbf8f0">
+          <rect x="23" y="35" width="6" height="6" />
+          <rect x="57" y="35" width="6" height="6" />
+          <rect x="29" y="54" width="6" height="6" />
+        </g>
+      </g>
+    )}
+    {knownId === 'fsm-encoding' && (
+      <g stroke="#1d1e19" stroke-width="2" stroke-linejoin="round" transform="rotate(6 44 44)">
+        <rect x="9" y="14" width="70" height="60" rx="9" fill="#fbf8f0" />
+        <rect x="16" y="21" width="56" height="45" rx="3" fill="#d9c9ff" />
+        <path
+          d="M22 35h8l5-7 8 12 6-5h17m-44 17h10V44h11v8h11V44h12"
+          fill="none"
+          stroke-width="3"
+        />
+        <circle cx="24" cy="60" r="2" fill="#ff8567" />
+        <path d="M30 60h16" stroke-linecap="round" />
+      </g>
+    )}
+    {knownId === 'speaker-verification' && (
+      <g stroke="#1d1e19" stroke-width="2" stroke-linejoin="round" transform="rotate(-5 44 44)">
+        <rect x="8" y="18" width="72" height="53" rx="10" fill="#fbf8f0" />
+        <rect x="15" y="25" width="58" height="33" rx="4" fill="#f5b8ce" />
+        <path
+          d="M20 42h5l3-6 4 11 5-17 5 23 5-18 4 11 3-6 4 3h10"
+          fill="none"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <circle cx="64" cy="64" r="2" fill="#1d1e19" />
+        <path d="M20 64h15" stroke-linecap="round" />
+      </g>
+    )}
     {knownId === 'hpc-boost' && (
       <g class="stk-chip">
         {/* Die-cut vinyl backing */}

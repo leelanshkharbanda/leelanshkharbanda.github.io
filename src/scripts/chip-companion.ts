@@ -82,6 +82,7 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
   let greetTimer = 0;
   let lastTapAt = 0;
   let rapidTaps = 0;
+  let heldPointer: number | null = null;
   let moodIndex = Math.max(0, MOODS.indexOf((chip.dataset.mood as Mood) ?? 'curious'));
   let restPose = MOOD_META[MOODS[moodIndex]!];
 
@@ -113,6 +114,7 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     blinkTimer = 0;
     burstTimer = 0;
     greetTimer = 0;
+    heldPointer = null;
     stage?.classList.remove('is-bursting', 'is-delighted');
     rx.value = rx.target = restPose.rx;
     ry.value = ry.target = restPose.ry;
@@ -123,6 +125,9 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     eyeScale.value = eyeScale.target = 1;
     lightX.value = lightX.target = 28;
     lightY.value = lightY.target = 22;
+    for (const spring of [rx, ry, rz, eyeX, eyeY, press, eyeScale, lightX, lightY]) {
+      spring.velocity = 0;
+    }
     apply();
   };
 
@@ -168,11 +173,10 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
 
   const triggerBurst = (delighted = false) => {
     if (!stage || isMotionReduced()) return;
-    stage.classList.remove('is-bursting', 'is-delighted');
-    // Force reflow so rapid mood clicks replay the one-shot burst crisply
-    void stage.offsetWidth;
+    // Each new mood selects a different burst. No forced layout or restart of
+    // the physical spring is needed when another expression is chosen.
     stage.classList.add('is-bursting');
-    if (delighted) stage.classList.add('is-delighted');
+    stage.classList.toggle('is-delighted', delighted);
     window.clearTimeout(burstTimer);
     burstTimer = window.setTimeout(() => {
       stage.classList.remove('is-bursting', 'is-delighted');
@@ -189,7 +193,29 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     if (statusEl) statusEl.textContent = `Microchip companion expression: ${mood}.`;
   };
 
-  const react = () => {
+  const stopGreeting = () => {
+    window.clearTimeout(greetTimer);
+    greetTimer = 0;
+  };
+
+  const pressDown = (event: PointerEvent) => {
+    if (!event.isPrimary || event.button !== 0 || isMotionReduced()) return;
+    stopGreeting();
+    heldPointer = event.pointerId;
+    press.target = 7;
+    press.velocity = clamp(press.velocity + 62, -120, 150);
+    wake();
+  };
+
+  const releasePress = (event?: PointerEvent) => {
+    if (heldPointer === null || (event && event.pointerId !== heldPointer)) return;
+    heldPointer = null;
+    press.target = 0;
+    wake();
+  };
+
+  const react = (event: MouseEvent) => {
+    stopGreeting();
     const now = performance.now();
     rapidTaps = now - lastTapAt < 650 ? rapidTaps + 1 : 1;
     lastTapAt = now;
@@ -199,18 +225,21 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     moodIndex = (moodIndex + 1) % MOODS.length;
     const nextMood = MOODS[moodIndex]!;
     setMood(nextMood);
-    if (isMotionReduced()) return;
+    if (isMotionReduced() || event.detail === 0) {
+      resetInstant();
+      return;
+    }
 
-    // Physical socket press + mood-specific hop, head cock, blink & hand-drawn burst
+    // Retain the current position and momentum when the held socket releases.
+    // Fast repeated taps retarget the same spring, never teleport the chip.
     rx.target = restPose.rx;
     ry.target = restPose.ry;
     rz.target = restPose.rz;
-    press.value = delighted ? restPose.hop - 8 : 7;
-    press.velocity = delighted ? -190 : 120;
+    heldPointer = null;
     press.target = 0;
+    const lift = 108 + Math.max(0, -restPose.hop) * 3 + (delighted ? 24 : 0);
+    press.velocity = clamp(press.velocity - lift, -230, 150);
     rz.velocity += delighted ? 140 : nextMood === 'wink' ? 90 : nextMood === 'spark' ? -95 : 55;
-    eyeScale.value = 1;
-    eyeScale.velocity = 0;
     eyeScale.target = 0.14;
     window.clearTimeout(blinkTimer);
     blinkTimer = window.setTimeout(() => {
@@ -226,9 +255,9 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     // Brief one-shot hello tilt & blink as it meets you; settles well before idle checks
     greetTimer = window.setTimeout(() => {
       if (signal?.aborted || isMotionReduced()) return;
-      rz.value = REST_RZ - 5;
-      rx.value = REST_RX - 4;
-      eyeScale.value = 0.18;
+      rz.velocity -= 58;
+      rx.velocity -= 42;
+      eyeScale.target = 0.18;
       blinkTimer = window.setTimeout(() => {
         if (signal?.aborted || isMotionReduced()) return;
         eyeScale.target = 1;
@@ -258,6 +287,7 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
   };
 
   const onPointerLeave = () => {
+    releasePress();
     if (isMotionReduced()) return;
     rx.target = restPose.rx;
     ry.target = restPose.ry;
@@ -282,6 +312,10 @@ export function mountChipCompanion(chip: HTMLElement, signal?: AbortSignal): voi
     if (isMotionReduced()) resetInstant();
   };
 
+  trigger.addEventListener('pointerdown', pressDown, { signal });
+  window.addEventListener('pointerup', releasePress, { passive: true, signal });
+  window.addEventListener('pointercancel', releasePress, { passive: true, signal });
+  window.addEventListener('blur', () => releasePress(), { signal });
   trigger.addEventListener('click', react, { signal });
   trigger.addEventListener('focus', onFocus, { signal });
   trigger.addEventListener('blur', onPointerLeave, { signal });

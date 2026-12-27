@@ -1,0 +1,253 @@
+/* One publication masthead: the saturated cover, then calm reading paper.
+   Keep the same index geometry across a page turn. */
+html:has(.atlas-header) {
+  --header-h: 72px;
+  scroll-padding-top: calc(var(--header-h) + 16px);
+}
+.atlas-header.site-header {
+  --nav-ground: var(--blue-paper);
+  --nav-ink: var(--blue-ink);
+  --nav-accent: var(--blue-cobalt);
+  --nav-rule: var(--blue-rule);
+  background: var(--nav-ground);
+  color: var(--nav-ink);
+  border: 0;
+  box-shadow: inset 0 -1px var(--nav-rule);
+}
+.atlas-header[data-cover='true'] {
+  --nav-ground: var(--blue-cobalt);
+  --nav-ink: var(--blue-paper);
+  --nav-accent: var(--blue-acid);
+  --nav-rule: rgb(251 249 239 / 38%);
+}
+.atlas-header .site-header__inner {
+  min-height: 72px;
+  flex-wrap: wrap;
+  gap: clamp(1rem, 3vw, 3rem);
+  padding-block: 8px;
+}
+.atlas-header .atlas-identity {
+  color: var(--nav-ink);
+  gap: 0.7rem;
+  min-width: 0;
+  flex-shrink: 0;
+}
+.atlas-header .blue-identity-mark {
+  box-sizing: content-box;
+  padding: 0.38rem 0.48rem;
+  background: var(--blue-cobalt);
+  --blue-mark-size: 45px;
+  --blue-mark-ink: var(--blue-paper);
+}
+.atlas-header .identity-link__name {
+  color: inherit;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.atlas-header .identity-link__name small {
+  color: inherit;
+  font-family: var(--body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-top: 0.2rem;
+}
+.atlas-header .atlas-header__nav {
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.atlas-header .atlas-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  gap: clamp(0.85rem, 1.9vw, 1.8rem);
+}
+.atlas-header .atlas-nav-list a,
+.atlas-header .atlas-mobile-direct a,
+.atlas-header .atlas-mobile-menu summary {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 0.25rem;
+  padding: 0.38rem 0.12rem;
+  color: var(--nav-ink);
+  font: 650 1rem/1.15 var(--body);
+  letter-spacing: 0;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+.atlas-header .atlas-nav-list a::after,
+.atlas-header .atlas-mobile-direct a::after,
+.atlas-header .atlas-mobile-menu summary::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0.12rem;
+  inset-block-end: 4px;
+  height: 2px;
+  background: var(--nav-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.atlas-header :is(.atlas-nav-list, .atlas-mobile-direct) a[aria-current='page']::after,
+.atlas-header .atlas-mobile-menu[open] summary::after,
+.atlas-header .atlas-mobile-menu summary:active::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .atlas-header :is(.atlas-nav-list, .atlas-mobile-direct) a:hover,
+  .atlas-header .atlas-mobile-menu summary:hover {
+    color: var(--nav-accent);
+  }
+}
+.atlas-header :is(a, summary):focus-visible {
+  color: var(--nav-accent);
+}
+.atlas-header :is(a, button, summary):focus-visible {
+  outline: 3px solid var(--nav-accent);
+  outline-offset: 3px;
+}
+.atlas-header .nav-count {
+  color: inherit;
+  font: 500 0.63rem/1 var(--mono);
+  align-self: center;
+  transform: translateY(-0.3em);
+}
+.atlas-header .atlas-command {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--nav-ink);
+  background: transparent;
+  border: 0;
+  border-inline-start: 1px solid var(--nav-rule);
+  border-radius: 0;
+  box-shadow: none;
+  padding-inline: 1rem 0.2rem;
+  margin-inline-start: 0.55rem;
+  min-height: 44px;
+  min-width: 44px;
+  font: 650 1rem/1.15 var(--body);
+}
+.atlas-header .atlas-command kbd {
+  color: inherit;
+  font: 500 0.7rem/1 var(--mono);
+}
+.atlas-header .atlas-command:is(:hover, :focus-visible) {
+  color: var(--nav-accent);
+}
+.atlas-header .atlas-command:active {
+  transform: none;
+}
+.atlas-header .atlas-mobile-direct {
+  display: none;
+}
+/* The complete direct index fits on tablets; compact only when needed. */
+@media (max-width: 47.5em) {
+  html:has(.atlas-header) {
+    --header-h: 64px;
+    scroll-padding-top: calc(var(--header-h) + 12px);
+  }
+  .atlas-header .site-header__inner {
+    min-height: 64px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding-inline: clamp(0.6rem, 3vw, 1.25rem);
+  }
+  /* Keep the linked name available to assistive tech on the compact masthead. */
+  .atlas-header .identity-link__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .atlas-header .atlas-header__nav {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: clamp(0.45rem, 3vw, 0.95rem);
+    flex-wrap: wrap;
+  }
+  .atlas-header .atlas-mobile-direct {
+    display: flex;
+    align-items: center;
+    gap: clamp(0.45rem, 3vw, 0.95rem);
+    flex-wrap: wrap;
+  }
+  .atlas-header .atlas-mobile-direct a,
+  .atlas-header .atlas-mobile-menu summary {
+    min-width: 44px;
+    white-space: nowrap;
+  }
+  .atlas-header .atlas-desktop-nav,
+  .atlas-header .atlas-command {
+    display: none;
+  }
+  .atlas-header .atlas-mobile-menu {
+    display: block;
+  }
+  .atlas-header .atlas-mobile-menu summary {
+    transform: none;
+    transition: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion='reduced']) .atlas-header .atlas-mobile-menu summary:active {
+      transform: translateY(1px);
+    }
+  }
+  .atlas-header .atlas-mobile-menu summary::marker {
+    content: '';
+  }
+  .atlas-header .atlas-mobile-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .atlas-header .atlas-mobile-menu nav {
+    border: 1px solid var(--blue-rule);
+    border-top: 3px solid var(--blue-cobalt);
+    border-radius: 0;
+    box-shadow: 0 12px 28px rgb(24 40 68 / 14%);
+    background: var(--blue-paper);
+    color: var(--blue-ink);
+  }
+  .atlas-header .atlas-mobile-menu a,
+  .atlas-header .atlas-menu-search {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding-inline: 1rem;
+    color: var(--blue-ink);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font: 650 1rem/1.2 var(--body);
+    text-align: left;
+  }
+  html:not(.js) .atlas-header .atlas-menu-search {
+    display: none;
+  }
+  .atlas-header .atlas-mobile-menu a:is(:hover, :focus-visible, [aria-current='page']),
+  .atlas-header .atlas-menu-search:is(:hover, :focus-visible) {
+    background: var(--blue-soft);
+    color: var(--blue-cobalt);
+    outline-color: var(--blue-cobalt);
+  }
+  html:not(.js) .atlas-header:has(.mobile-nav[open]) {
+    position: relative;
+  }
+}

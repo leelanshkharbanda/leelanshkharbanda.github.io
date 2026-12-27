@@ -1,301 +1,160 @@
-/* Bespoke sketchbook visual for Kladde (scoped; zero edits to global or deck CSS). */
+/* A compact release artifact: authentic complete launcher and companion artwork. */
 .kladde-visual {
   position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  align-items: center;
+  gap: clamp(0.85rem, 3cqi, 1.65rem);
+  width: 100%;
   margin: 0;
-  border: 2px solid var(--ink);
-  border-radius: 0.65rem;
-  background: #fbf8f0;
-  color: var(--ink);
+  padding: clamp(0.85rem, 3cqi, 1.45rem);
+  border: 1px solid var(--field-rule, #a3b0cb);
+  background: var(--field-paper, #fbf9ef);
+  color: var(--field-ink, #182844);
   overflow: hidden;
   view-transition-name: none;
+  container-type: inline-size;
 }
-
 .project-card:hover .kladde-visual,
 .project-card:focus-within .kladde-visual,
 .case-body > .kladde-visual {
   view-transition-name: var(--visual-transition-name, none);
 }
-
 .kladde-visual--hero {
-  box-shadow: 7px 7px 0 var(--ink);
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
   margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
 }
-
-.kladde-visual__canvas {
-  position: relative;
-  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1rem, 2.5vw, 1.8rem) 1.25rem;
-  background:
-    radial-gradient(circle at 16% 18%, rgb(255 152 114 / 16%), transparent 46%),
-    radial-gradient(circle at 86% 84%, rgb(223 255 104 / 18%), transparent 44%),
-    radial-gradient(#d7cfc0 0.8px, transparent 0.8px), #f6efe1;
-  background-size:
-    auto,
-    auto,
-    18px 18px,
-    auto;
-}
-
-.kladde-visual__tape {
-  position: absolute;
-  top: 0.4rem;
-  left: 50%;
-  z-index: 4;
-  width: 78px;
-  height: 20px;
-  border: 1.5px solid rgb(29 30 25 / 32%);
-  border-radius: 2px;
-  background: rgb(255 220 99 / 84%);
-  transform: translateX(-50%) rotate(-3deg);
-  pointer-events: none;
-}
-
-.kladde-visual__ribbon {
-  position: absolute;
-  top: 0;
-  right: 2.1rem;
-  z-index: 2;
-  width: 14px;
-  height: 36px;
-  background: #e06b34;
-  border: 1.5px solid var(--ink);
-  border-top: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
-  transform-origin: top center;
-  transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
-  pointer-events: none;
-}
-
-.kladde-visual:is(:hover, :focus-within) .kladde-visual__ribbon {
-  transform: rotate(-8deg) translateY(3px);
-}
-
-.kladde-visual__spread {
+.kladde-visual__objects {
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(96px, 0.42fr) minmax(0, 1fr);
-  max-width: 520px;
-  margin-inline: auto;
-  border: 2.25px solid var(--ink);
-  border-radius: 0.55rem 0.85rem 0.85rem 0.55rem;
-  background: #fbf8f0;
-  box-shadow: 6px 6px 0 var(--ink);
-  overflow: hidden;
-  transform: rotate(-1.2deg);
-  transition:
-    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.45),
-    box-shadow 240ms ease;
-}
-
-.kladde-visual--hero .kladde-visual__spread {
-  max-width: 640px;
-}
-
-.kladde-visual:is(:hover, :focus-within) .kladde-visual__spread {
-  transform: rotate(0deg) translate(-2px, -3px);
-  box-shadow: 8px 9px 0 var(--ink);
-}
-
-.kladde-visual__cover {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(0.65rem, 2cqi, 1.35rem);
   align-items: center;
-  justify-content: center;
-  gap: 0.65rem;
-  padding: 1.15rem 0.75rem;
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 15px, rgb(29 30 25 / 16%) 15px 17px),
-    linear-gradient(160deg, #ef834c 0%, #dc652f 100%);
-  border-right: 2.25px solid var(--ink);
+  justify-items: center;
+  max-width: 380px;
+  width: 100%;
+  margin-inline: auto;
 }
-
-.kladde-visual__icon {
-  display: block;
-  width: 72px;
-  height: 72px;
-  border-radius: 16px;
-  border: 2px solid var(--ink);
-  background: #fbf8f0;
-  box-shadow: 3px 3px 0 var(--ink);
-  transform: rotate(-4deg);
-  transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
-}
-
-.kladde-visual:is(:hover, :focus-within) .kladde-visual__icon {
-  transform: rotate(2deg) scale(1.04);
-}
-
-.kladde-visual__cover-label {
-  padding: 0.12rem 0.48rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  background: #fbf8f0;
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.kladde-visual__lock {
-  position: absolute;
-  top: 0.55rem;
-  left: 0.55rem;
+.kladde-visual__object {
+  min-width: 0;
+  width: 100%;
   display: grid;
   place-items: center;
+  padding: clamp(0.4rem, 1.4cqi, 0.8rem);
+  background: #fffdf7;
+  border: 1px solid #d3c9b3;
+  box-shadow: 0 8px 14px -11px rgb(63 52 37 / 34%);
 }
-
-.kladde-visual__page {
-  position: relative;
-  display: grid;
-  min-height: 158px;
-  padding: 0.9rem 0.9rem 0.9rem 1.85rem;
-  background: #fffdf6;
-}
-
-.kladde-visual__margin {
-  position: absolute;
-  top: 0.85rem;
-  bottom: 0.85rem;
-  left: 0.55rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  pointer-events: none;
-}
-
-.kladde-visual__dot {
-  width: 9px;
-  height: 9px;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: #f6efe1;
-}
-
-.kladde-visual__sheet {
-  grid-area: 1 / 1;
-  display: grid;
-  align-items: center;
-  opacity: 0;
-  transform: translateX(10px) rotate(1deg);
-  transition:
-    opacity 240ms ease,
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.kladde-visual[data-mode='written'] .kladde-visual__sheet--written,
-.kladde-visual[data-mode='voice'] .kladde-visual__sheet--voice {
-  opacity: 1;
-  transform: none;
-}
-
-.kladde-visual__sketch {
+.kladde-visual__icon,
+.kladde-visual__companion {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
 }
-
-.kladde-visual__tabs {
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1rem;
+.kladde-visual__icon {
+  max-width: 192px;
 }
-
-.kladde-visual__tab {
-  min-height: 2rem;
-  padding: 0.25rem 0.78rem;
-  border: 1.75px solid var(--ink);
-  border-radius: 999px;
-  background: #fbf8f0;
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  box-shadow: 2px 2px 0 var(--ink);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    transform 150ms ease,
-    box-shadow 150ms ease;
+.kladde-visual__companion {
+  max-width: 144px;
 }
-
-.kladde-visual__tab[aria-pressed='true'] {
-  background: var(--play-green);
-}
-
-.kladde-visual__tab:hover,
-.kladde-visual__tab:focus-visible {
-  background: var(--play-yellow);
-  transform: translate(-1px, -1px);
-  box-shadow: 3px 3px 0 var(--ink);
-}
-
 .kladde-visual__caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  min-width: 0;
+  display: grid;
+  gap: 0.45rem;
+  align-content: center;
+  justify-items: start;
+  padding-inline-start: clamp(0.65rem, 2.3cqi, 1.45rem);
+  border-inline-start: 1px solid var(--field-rule, #a3b0cb);
+}
+.kladde-visual--hero .kladde-visual__caption {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem 1rem;
+}
+.kladde-visual__eyebrow {
+  color: var(--field-blue, #2444c4);
+  font: 650 clamp(0.62rem, 1.4cqi, 0.75rem)/1.35 var(--mono);
+  letter-spacing: 0.03em;
+}
+.kladde-visual__name {
+  font: 710 clamp(1.25rem, 3.25cqi, 2rem)/1.05 var(--display);
+  letter-spacing: -0.035em;
+}
+.kladde-visual__release {
+  color: #4d5b6d;
+  font: 600 clamp(0.73rem, 1.5cqi, 0.86rem)/1.4 var(--mono);
+}
+.kladde-visual__link {
+  min-height: 44px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.75rem 1rem;
-  border-top: 1.75px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  line-height: 1.45;
+  gap: 0.55rem;
+  color: var(--field-blue, #2444c4);
+  font: 650 0.94rem/1.35 var(--body);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
 }
-
-.kladde-visual__stamp {
-  color: var(--play-green);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.kladde-visual__link:is(:hover, :focus-visible) {
+  color: var(--field-deep, #16309e);
 }
-
-/* Kladde die-cut sticker hover animation (scoped here, zero deck CSS edits) */
+.kladde-visual--hero .kladde-visual__link {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  align-self: center;
+}
+@media (max-width: 760px) {
+  .kladde-visual--hero {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  }
+}
+@container (max-width:520px) {
+  .kladde-visual__objects {
+    max-width: 270px;
+  }
+  .kladde-visual__caption,
+  .kladde-visual--hero .kladde-visual__caption {
+    border-inline-start: 0;
+    border-top: 1px solid var(--field-rule, #a3b0cb);
+    padding: 0.75rem 0 0;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.3rem;
+  }
+  .kladde-visual--hero .kladde-visual__link {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+@container (max-width:380px) {
+  .kladde-visual__object {
+    padding: 0.35rem;
+  }
+  .kladde-visual__name {
+    font-size: 1.24rem;
+  }
+}
+/* The reading leaf uses the same two complete assets at compact native size. */
+.work-leaf__app-art--kladde .work-leaf__app-pair {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
 .project-card:is(:hover, :focus-within, .is-hovered) .stk-kladde-ribbon {
   transform: translateY(3px) rotate(-6deg);
 }
-
 .stk-kladde-ribbon {
   transition: transform 280ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
   transform-origin: center top;
 }
-
-@media (max-width: 520px) {
-  .kladde-visual__spread {
-    grid-template-columns: 88px minmax(0, 1fr);
-    transform: none;
-  }
-
-  .kladde-visual__icon {
-    width: 58px;
-    height: 58px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .kladde-visual__spread,
-  .kladde-visual__icon,
-  .kladde-visual__ribbon,
-  .kladde-visual__sheet,
-  .kladde-visual__tab,
   .stk-kladde-ribbon {
     transition: none !important;
     transform: none !important;
   }
 }
-
-html[data-motion='reduced']
-  :is(
-    .kladde-visual__spread,
-    .kladde-visual__icon,
-    .kladde-visual__ribbon,
-    .kladde-visual__sheet,
-    .kladde-visual__tab,
-    .stk-kladde-ribbon
-  ) {
+html[data-motion='reduced'] .stk-kladde-ribbon {
   transition: none !important;
   transform: none !important;
 }

@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+interface Props {
+  links: CollectionEntry<'projects'>['data']['links'];
+  showLedger: boolean;
+  inlineArrow?: boolean;
+}
+const { links, showLedger, inlineArrow = false } = Astro.props;
+const arrowSpace = inlineArrow ? ' ' : ' ';
+---
+
+{(showLedger || links.length > 0) && (
+  <div class="case-links">
+    {showLedger && (
+      <a class="arrow-link" href="#ledger-title">
+        Results &amp; sources{arrowSpace}
+        <span aria-hidden="true">↓</span>
+      </a>
+    )}
+    {links.map((link) => (
+      <a class="arrow-link" href={link.url} target="_blank" rel="noreferrer noopener">
+        {link.label}
+        {arrowSpace}
+        <span aria-hidden="true">↗</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    ))}
+  </div>
+)}

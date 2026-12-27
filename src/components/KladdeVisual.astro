@@ -5,233 +5,53 @@ interface Props {
   variant?: 'card' | 'hero';
   caption?: string;
 }
+const { variant = 'card', caption = 'Launcher artwork + companion' } = Astro.props;
 
-const {
-  variant = 'card',
-  caption = 'Local-first encrypted pocket journal — written notes and offline voice sketches.',
-} = Astro.props;
+// Complete owner-approved Pocket Press original, losslessly resized to 512px.
+// The public 128px launcher artwork remains unchanged. Bop is the separate
+// byte-identical public plush_bop.webp companion, not part of the launcher.
 ---
 
 <figure
   class={`kladde-visual kladde-visual--${variant}`}
   data-kladde-visual
-  data-mode="written"
+  data-kladde-art="paired"
   style="--visual-transition-name: project-kladde;"
 >
-  <div class="kladde-visual__canvas">
-    <span class="kladde-visual__tape" aria-hidden="true"></span>
-    <span class="kladde-visual__ribbon" aria-hidden="true"></span>
-
-    <div class="kladde-visual__spread">
-      <div class="kladde-visual__cover">
-        <img
-          src="/kladde.png"
-          alt="Kladde orange book icon"
-          width="76"
-          height="76"
-          class="kladde-visual__icon"
-          loading={variant === 'hero' ? 'eager' : 'lazy'}
-        />
-        <span class="kladde-visual__cover-label">v0.1.0</span>
-        <span class="kladde-visual__lock" aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none">
-            <rect
-              x="5"
-              y="10"
-              width="14"
-              height="10"
-              rx="2.5"
-              fill="#fbf8f0"
-              stroke="#1d1e19"
-              stroke-width="2"
-            />
-            <path
-              d="M8.5 10 V7.5 A3.5 3.5 0 0 1 15.5 7.5 V10"
-              stroke="#1d1e19"
-              stroke-width="2"
-              stroke-linecap="round"
-            />
-            <circle cx="12" cy="15" r="1.6" fill="#1d1e19" />
-          </svg>
-        </span>
-      </div>
-
-      <div class="kladde-visual__page">
-        <div class="kladde-visual__margin" aria-hidden="true">
-          <span class="kladde-visual__dot"></span>
-          <span class="kladde-visual__dot"></span>
-          <span class="kladde-visual__dot"></span>
-          <span class="kladde-visual__dot"></span>
-          <span class="kladde-visual__dot"></span>
-        </div>
-
-        <div class="kladde-visual__sheet kladde-visual__sheet--written" aria-hidden="true">
-          <svg viewBox="0 0 210 132" fill="none" class="kladde-visual__sketch">
-            <path
-              d="M12 20 H198 M12 46 H198 M12 72 H198 M12 98 H198 M12 122 H198"
-              stroke="#1d1e19"
-              stroke-width="1"
-              opacity="0.14"
-            />
-            <rect x="12" y="9" width="44" height="8" rx="4" fill="#ffdc63" opacity="0.88" />
-            <path
-              d="M14 34 C 34 29, 54 39, 76 33 C 96 28, 120 38, 146 32 C 160 29, 174 34, 186 33"
-              stroke="#1d1e19"
-              stroke-width="2.6"
-              stroke-linecap="round"
-            />
-            <path
-              d="M14 60 C 42 56, 70 65, 102 58 C 128 53, 152 63, 174 59"
-              stroke="#1d1e19"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              opacity="0.82"
-            />
-            <path
-              d="M14 86 C 36 82, 58 90, 84 85 C 102 81, 118 87, 132 84"
-              stroke="#1d1e19"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              opacity="0.7"
-            />
-            <circle cx="174" cy="96" r="16" fill="#ff8567" stroke="#1d1e19" stroke-width="2.2" />
-            <circle cx="169" cy="93" r="2" fill="#1d1e19" />
-            <circle cx="179" cy="93" r="2" fill="#1d1e19" />
-            <path
-              d="M168 100 Q174 106 180 100"
-              stroke="#1d1e19"
-              stroke-width="2.2"
-              stroke-linecap="round"
-            />
-            <rect
-              x="12"
-              y="108"
-              width="34"
-              height="10"
-              rx="5"
-              fill="#dfff68"
-              stroke="#1d1e19"
-              stroke-width="1.6"
-            />
-            <rect
-              x="54"
-              y="108"
-              width="42"
-              height="10"
-              rx="5"
-              fill="#d9c9ff"
-              stroke="#1d1e19"
-              stroke-width="1.6"
-            />
-          </svg>
-        </div>
-
-        <div class="kladde-visual__sheet kladde-visual__sheet--voice" aria-hidden="true">
-          <svg viewBox="0 0 210 132" fill="none" class="kladde-visual__sketch">
-            <rect
-              x="16"
-              y="26"
-              width="24"
-              height="40"
-              rx="12"
-              fill="#ff8567"
-              stroke="#1d1e19"
-              stroke-width="2.4"
-            />
-            <path
-              d="M10 52 C10 68, 46 68, 46 52 M28 66 V82 M18 82 H38"
-              stroke="#1d1e19"
-              stroke-width="2.4"
-              stroke-linecap="round"
-            />
-            <g class="kladde-visual__bars" stroke="#1d1e19" stroke-width="5" stroke-linecap="round">
-              <line x1="66" y1="42" x2="66" y2="62" />
-              <line x1="82" y1="26" x2="82" y2="78" stroke="#e06b34" />
-              <line x1="98" y1="36" x2="98" y2="68" />
-              <line x1="114" y1="18" x2="114" y2="86" stroke="#e06b34" />
-              <line x1="130" y1="32" x2="130" y2="72" />
-              <line x1="146" y1="22" x2="146" y2="82" />
-              <line x1="162" y1="38" x2="162" y2="66" stroke="#e06b34" />
-              <line x1="178" y1="44" x2="178" y2="60" />
-              <line x1="194" y1="48" x2="194" y2="56" />
-            </g>
-            <path
-              d="M16 102 H144 M16 116 H108"
-              stroke="#1d1e19"
-              stroke-width="2.2"
-              stroke-linecap="round"
-              stroke-dasharray="2 6"
-              opacity="0.65"
-            />
-          </svg>
-        </div>
-      </div>
+  <div class="kladde-visual__objects">
+    <div class="kladde-visual__object">
+      <img
+        class="kladde-visual__icon"
+        src="/kladde-pocket-press.webp"
+        alt="Original Kladde Pocket Press artwork: amber notebook with ivory pages, purple bookmark, two dark eyes and complete violet background"
+        width="512"
+        height="512"
+        loading={variant === 'hero' ? 'eager' : 'lazy'}
+        decoding="async"
+      />
     </div>
-
-    <div class="kladde-visual__tabs" data-kladde-tabs hidden>
-      <button
-        type="button"
-        class="kladde-visual__tab"
-        data-kladde-toggle="written"
-        aria-pressed="true"
-      >
-        Written
-      </button>
-      <button
-        type="button"
-        class="kladde-visual__tab"
-        data-kladde-toggle="voice"
-        aria-pressed="false"
-      >
-        Voice
-      </button>
-    </div>
-    <p class="sr-only" data-kladde-status role="status" aria-live="polite">
-      Showing written entry sketch.
-    </p>
+    <img
+      class="kladde-visual__companion"
+      src="/kladde-bop.webp"
+      alt="Bop, Kladde’s actual cobalt plush companion with two cream eyes and a black beret"
+      width="320"
+      height="320"
+      loading={variant === 'hero' ? 'eager' : 'lazy'}
+      decoding="async"
+    />
   </div>
-
   <figcaption class="kladde-visual__caption">
-    <span>{caption}</span>
-    <span class="kladde-visual__stamp">on-device · no cloud</span>
+    <span class="kladde-visual__eyebrow">{caption}</span>
+    <strong class="kladde-visual__name">Pocket Press + Bop</strong>
+    <span class="kladde-visual__release">Android 17 · v0.1.0</span>
+    <a
+      class="kladde-visual__link"
+      href="https://github.com/leelanshkharbanda/kladde/releases"
+      target="_blank"
+      rel="noreferrer noopener"
+    >
+      Release artifacts <span aria-hidden="true">↗</span>
+      <span class="sr-only"> (opens in a new tab)</span>
+    </a>
   </figcaption>
 </figure>
-
-<script>
-  import { registerRouteLifecycle } from '../scripts/motion-lifecycle';
-
-  registerRouteLifecycle((signal) => {
-    const visuals = document.querySelectorAll<HTMLElement>('[data-kladde-visual]');
-    for (const root of visuals) {
-      const tabsWrap = root.querySelector<HTMLElement>('[data-kladde-tabs]');
-      const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-kladde-toggle]')];
-      const status = root.querySelector<HTMLElement>('[data-kladde-status]');
-      if (!tabsWrap || buttons.length === 0) continue;
-      tabsWrap.hidden = false;
-
-      const setMode = (mode: 'written' | 'voice') => {
-        root.dataset.mode = mode;
-        for (const btn of buttons) {
-          btn.setAttribute('aria-pressed', btn.dataset.kladdeToggle === mode ? 'true' : 'false');
-        }
-        if (status) {
-          status.textContent =
-            mode === 'voice'
-              ? 'Showing offline voice note sketch.'
-              : 'Showing written entry sketch.';
-        }
-      };
-
-      for (const btn of buttons) {
-        btn.addEventListener(
-          'click',
-          () => {
-            const next = btn.dataset.kladdeToggle === 'voice' ? 'voice' : 'written';
-            setMode(next);
-          },
-          { signal },
-        );
-      }
-    }
-  });
-</script>

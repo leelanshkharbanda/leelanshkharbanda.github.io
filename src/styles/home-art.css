@@ -1,0 +1,765 @@
+/* The Press cover and paper reading chapters, scoped to Home. */
+@media screen {
+  .fieldbook-a.blue-atlas .home-art {
+    isolation: isolate;
+    grid-template-areas: 'copy chip' 'proof proof';
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    row-gap: 0;
+    column-gap: clamp(2rem, 4vw, 4rem);
+    padding: 0 var(--page-padding) 1.2rem;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-copy {
+    position: relative;
+    display: grid;
+    container-type: inline-size;
+    align-content: center;
+    gap: 0;
+    padding: clamp(2.25rem, 4vw, 3.5rem) 0 clamp(2rem, 5vw, 4rem);
+    min-width: 0;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-copy::before,
+  .fieldbook-a.blue-atlas .home-art .hero-copy::after {
+    display: none;
+  }
+  .fieldbook-a.blue-atlas .home-art .play-kicker {
+    font-size: 0.73rem;
+    letter-spacing: 0.09em;
+    margin-bottom: clamp(1rem, 1.8vw, 1.65rem);
+    line-height: 1.3;
+  }
+  .fieldbook-a.blue-atlas .home-art .play-kicker::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 0;
+    border: 0;
+    background: var(--field-acid);
+  }
+  .fieldbook-a.blue-atlas .home-art h1 {
+    max-width: none;
+    /* Name scale follows the real copy column once the page shell saturates.
+       The viewport clamp keeps the intended scale at ordinary widths. */
+    font-size: min(clamp(4.4rem, 8.65vw, 9rem), 24cqi);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.071em;
+    margin: 0 0 clamp(1.55rem, 2.9vw, 2.65rem);
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-eyebrow-line {
+    font-size: 0.31em;
+    font-weight: 550;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-highlight {
+    font-size: inherit;
+    inline-size: max-content;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    letter-spacing: -0.077em;
+    padding-bottom: 0.035em;
+    margin: 0.035em 0 0;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-swoop {
+    height: 0.17em;
+    bottom: -0.085em;
+    left: -0.022em;
+    width: calc(100% + 0.035em);
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-intro {
+    font: 450 clamp(1.07rem, 1.46vw, 1.3rem)/1.49 var(--body);
+    max-width: 42ch;
+    margin: 0 0 1.25rem;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-actions {
+    margin: 0;
+    gap: 0.77rem;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-actions .button {
+    font-family: var(--body);
+    font-size: 0.99rem;
+    font-weight: 700;
+    letter-spacing: 0;
+    min-height: 48px;
+    padding-inline: 1.16rem;
+    border-radius: 2px;
+  }
+
+  /* Only one focal object. Soft cast shadow instead of a second cartoon card. */
+  .fieldbook-a.blue-atlas .home-art .blue-chip-bench {
+    position: relative;
+    display: grid;
+    min-height: 0;
+    margin: 0;
+    width: 100%;
+    justify-self: stretch;
+    align-self: stretch;
+    align-items: center;
+    padding: 2.6rem 0 3.1rem;
+    isolation: isolate;
+  }
+  .home-art .blue-chip-bench .chip-stage {
+    --stage-rim: color-mix(in srgb, var(--plinth-bg) 35%, #162d7a);
+    padding: 1rem 0.15rem 0.3rem;
+  }
+  .fieldbook-a.blue-atlas .home-art .blue-chip-bench .hero-bridge {
+    position: absolute;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    width: auto;
+    max-width: 13rem;
+    left: 9%;
+    top: 2rem;
+    z-index: 4;
+    transform: rotate(-6deg);
+    font: 650 italic clamp(0.9rem, 1.3vw, 1.2rem)/1.15 var(--display);
+  }
+  .home-art .blue-chip-bench .hero-bridge span {
+    white-space: nowrap;
+  }
+  .fieldbook-a.blue-atlas .home-art .blue-chip-bench .hero-bridge svg {
+    width: clamp(2.1rem, 4vw, 4.4rem);
+    filter: none;
+  }
+  .home-art .blue-chip-bench:not(:has([data-chip-trigger]:not([hidden]))) .hero-bridge {
+    visibility: hidden;
+  }
+
+  /* Full-bleed paper at the fold: the case note is the first reading line. */
+  .fieldbook-a.blue-atlas .home-art .blue-hero-proof {
+    position: relative;
+    isolation: isolate;
+    border-top: 0;
+    border-bottom: 1px solid var(--field-rule);
+    background: transparent;
+    z-index: 2;
+  }
+  .home-art .blue-hero-proof::before {
+    position: absolute;
+    content: '';
+    left: 50%;
+    width: 100vw;
+    top: 0;
+    bottom: -1.2rem;
+    transform: translateX(-50%);
+    z-index: -1;
+    background: var(--field-paper);
+    pointer-events: none;
+  }
+  .fieldbook-a.blue-atlas .home-art .blue-hero-proof .hero-bench-note {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, 0.4fr);
+    padding: clamp(0.85rem, 1.65vw, 1.2rem) 0;
+    border: 0;
+    margin: 0;
+    background: transparent;
+  }
+
+  /* PRESS: printed blue cover, one huge name and a luminous object.
+     Blue closes at a single clean page edge; paper reading follows. */
+  .fieldbook-a.blue-atlas .home-art::before {
+    background:
+      radial-gradient(ellipse 38% 62% at 77% 43%, #4c64d1 0%, transparent 90%),
+      linear-gradient(104deg, var(--field-blue) 0%, var(--field-blue) 44%, #1b36aa 100%);
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-copy {
+    color: var(--field-paper);
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-copy h1,
+  .fieldbook-a.blue-atlas .home-art .hero-eyebrow-line {
+    color: var(--field-paper);
+  }
+  .fieldbook-a.blue-atlas .home-art .blue-chip-bench::before {
+    content: '';
+    display: block;
+    position: absolute;
+    inset: 0 -6% 5%;
+    background: radial-gradient(
+      ellipse 55% 60% at 63% 52%,
+      rgb(141 172 255 / 38%),
+      transparent 75%
+    );
+    z-index: -1;
+    border: 0;
+    pointer-events: none;
+  }
+  .fieldbook-a.blue-atlas .home-art .blue-chip-bench::after {
+    content: '';
+    position: absolute;
+    inset: 4% 0 0;
+    z-index: -1;
+    background: radial-gradient(circle, rgb(237 240 255 / 22%) 0.62px, transparent 0.9px) 0 0 / 5px
+      5px;
+    mask-image: radial-gradient(ellipse at 80% 22%, black 3%, transparent 77%);
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .fieldbook-a.blue-atlas .home-art .hero-bridge,
+  .fieldbook-a.blue-atlas .home-art .hero-bridge :is(path, g) {
+    color: #edf0ff;
+    stroke: #edf0ff;
+  }
+  /* Ceramic face, slate socket and a proportional luminous display. The
+     original physical character exposes the same real native touch target. */
+  .fieldbook-a.blue-atlas .home-art .chip-plinth {
+    border: 1px solid rgb(215 224 255 / 51%);
+    border-radius: 1.45rem;
+    background:
+      repeating-linear-gradient(110deg, rgb(233 240 255 / 2.5%) 0 1px, transparent 1px 3px),
+      linear-gradient(146deg, var(--stage-rim), #263b83 48%, #142965 100%);
+    box-shadow:
+      0 24px 36px -8px rgb(10 20 62 / 50%),
+      inset 0 1px 1px rgb(250 250 255 / 42%),
+      inset 0 -2px 1px rgb(8 18 55 / 72%);
+  }
+  .home-art .chip-companion {
+    --face-bg: linear-gradient(135deg, #fcf8eb 0%, #e9e2d2 42%, #c8c1ac 100%);
+    --face-hi: rgb(255 255 255 / 95%);
+    --face-lo: rgb(69 63 51 / 44%);
+    --face-side-hi: rgb(255 252 242 / 85%);
+    --face-side-lo: rgb(91 82 65 / 37%);
+    --slab-color: #787970;
+    --slab-base-color: #454b48;
+    --bezel-bg: linear-gradient(135deg, #4a5047 0%, #212a23 46%, #111815 100%);
+    --stencil-color: #353c34;
+    --sheen-color: rgb(255 254 243 / 64%);
+    perspective: 1350px;
+  }
+  .home-art :is(.chip-face, .chip-slab__slice) {
+    border-radius: 19px;
+    border-width: 1.5px;
+    border-color: #28322c;
+  }
+  .home-art .chip-sheen {
+    background:
+      radial-gradient(
+        290px circle at var(--light-x) var(--light-y),
+        var(--sheen-color),
+        transparent 67%
+      ),
+      repeating-linear-gradient(120deg, rgb(36 44 38 / 2%) 0 0.5px, transparent 0.6px 2px);
+  }
+  .home-art .chip-shadow {
+    background: radial-gradient(
+      ellipse at center,
+      rgb(6 15 42 / 57%) 0%,
+      rgb(9 19 48 / 32%) 45%,
+      transparent 78%
+    );
+    filter: blur(19px);
+    height: 245px;
+  }
+  .home-art .chip-pin {
+    border-color: #4b3614;
+    border-width: 1.25px;
+  }
+  .home-art .chip-face {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .home-art .chip-bezel {
+    min-height: 0;
+    border-width: 1.5px;
+    border-radius: 16px;
+  }
+  .home-art .chip-screen {
+    min-height: 0;
+    border-radius: 12px;
+    background: radial-gradient(ellipse at 47% 43%, #2b3227, #141b16 82%);
+  }
+  .home-art .chip-matrix {
+    max-height: 100%;
+    width: min(100%, 420px);
+  }
+  .home-art .chip-caption__mood::before {
+    border-radius: 1px;
+    transform: rotate(-2deg);
+  }
+  @media (min-width: 1101px) {
+    .fieldbook-a.blue-atlas .home-art {
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      column-gap: clamp(2rem, 4.4vw, 4.5rem);
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-copy {
+      padding-block: clamp(2.2rem, 3.8vw, 3.2rem) clamp(1.8rem, 4vw, 3rem);
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench {
+      padding-block: 2rem 2.5rem;
+    }
+    .fieldbook-a.blue-atlas .home-art h1 {
+      margin-bottom: 1.9rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-intro {
+      max-width: 45ch;
+    }
+    .fieldbook-a.blue-atlas .home-art .chip-companion {
+      --chip-w: min(100%, 500px);
+      --chip-h: 345px;
+      width: min(100%, 596px);
+      min-height: 420px;
+      padding: 2rem 2.5rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .chip-plinth {
+      width: min(80%, 490px);
+      height: 322px;
+      transform: translate(-54%, -48%) rotate(6.8deg);
+    }
+    .home-art .chip-shadow {
+      width: min(87%, 470px);
+    }
+    .home-art .chip-face {
+      padding: 1.1rem 1.3rem;
+    }
+  }
+
+  .fieldbook-a.blue-atlas .home-art + .field-selected {
+    border-top: 0;
+    padding-block-start: 0.65rem;
+  }
+
+  /* Full-width signal plate; the diagram and existing controls share one frame. */
+  .fieldbook-a.blue-atlas .sketch-band {
+    padding-block: clamp(1.65rem, 3.4vw, 3rem);
+    background: var(--field-paper);
+    border-block: 1px solid var(--field-rule);
+  }
+  .fieldbook-a.blue-atlas .sketch-band::before {
+    background: var(--field-paper);
+  }
+  .fieldbook-a.blue-atlas .sketch-band__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1.25rem, 2.3vw, 2rem);
+    align-items: start;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__copy {
+    color: var(--field-ink);
+    border-top: 1px solid var(--field-blue);
+    padding-top: 0.85rem;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__eyebrow,
+  .fieldbook-a.blue-atlas .sketch-band__next a {
+    color: var(--field-blue);
+  }
+  .fieldbook-a.blue-atlas .sketch-band__copy h2 {
+    margin: 0;
+    color: var(--field-ink);
+    font: 700 clamp(2rem, 4.2vw, 3.8rem)/1.04 var(--display);
+    letter-spacing: -0.045em;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__copy p:not(.sketch-band__eyebrow) {
+    margin: 0;
+    max-width: 48ch;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__copy .sketch-band__next {
+    margin: 0.9rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--field-rule);
+    color: var(--field-ink);
+    font-size: 1rem;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__copy > .arrow-link {
+    width: fit-content;
+  }
+  .fieldbook-a.blue-atlas .sketch-band__toy {
+    width: 100%;
+    max-width: none;
+    justify-self: stretch;
+  }
+  .fieldbook-a.blue-atlas .sketch-band .hero-toy-wrap {
+    padding: 0;
+    width: 100%;
+  }
+  .fieldbook-a.blue-atlas .sketch-band .hero-toy-wrap::before {
+    content: none;
+  }
+  .fieldbook-a.blue-atlas .sketch-band .toy-sticker {
+    position: static;
+    display: block;
+    max-width: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    padding: 0.2rem 0 0.55rem;
+    margin: 0;
+    background: transparent;
+    color: var(--field-blue);
+    font: 650 0.74rem/1.3 var(--mono);
+    text-transform: uppercase;
+    text-align: left;
+    letter-spacing: 0.045em;
+  }
+  /* A plain static sketch remains comfortably sized when JavaScript is disabled. */
+  html:not(.js) .fieldbook-a.blue-atlas .sketch-band__toy {
+    max-width: 720px;
+  }
+  .fieldbook-a.blue-atlas .sketch-band .signal-toy {
+    --dark-secondary: #b9c9e1;
+    --dark-trace: #acc0dd;
+    --paper: #f5f7ff;
+    background: #192743;
+    border: 1px solid #60718e;
+    border-radius: 0;
+    box-shadow: none;
+    color: var(--paper);
+    transform: none;
+  }
+  .sketch-band
+    .signal-toy
+    :is(
+      .signal-toy__topline,
+      .signal-toy__presets,
+      .signal-toy__scope,
+      .signal-toy__readouts,
+      .signal-toy__action-bar
+    ) {
+    border-color: #60718e;
+  }
+  .fieldbook-a.blue-atlas .sketch-band .signal-toy .signal-toy__topline {
+    padding: 0.85rem 1rem;
+    letter-spacing: 0.05em;
+  }
+  .sketch-band .signal-toy :is(.signal-toy__presets, .signal-toy__action-bar) {
+    background: #263958;
+  }
+  .sketch-band .signal-toy :is(.signal-toy__chamber, .signal-toy__scope) {
+    background: #192743;
+  }
+  .sketch-band .signal-toy :is(.signal-toy__preset-btn, .signal-toy__action-bar button) {
+    border-radius: 2px;
+    min-height: 44px;
+  }
+  .sketch-band .signal-toy .signal-toy__preset-btn {
+    border-color: #60718e;
+  }
+  @media (min-width: 761px) {
+    .fieldbook-a.blue-atlas .sketch-band__copy {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 0.45rem clamp(1.6rem, 4vw, 4rem);
+      align-items: start;
+    }
+    .sketch-band__eyebrow {
+      grid-column: 1;
+      grid-row: 1;
+      margin: 0;
+    }
+    .fieldbook-a.blue-atlas .sketch-band__copy h2 {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .fieldbook-a.blue-atlas .sketch-band__copy p:not(.sketch-band__eyebrow, .sketch-band__next) {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      max-width: 52ch;
+    }
+    .fieldbook-a.blue-atlas .sketch-band__copy > .arrow-link {
+      grid-column: 1;
+      grid-row: 3;
+    }
+    .fieldbook-a.blue-atlas .sketch-band__copy .sketch-band__next {
+      grid-column: 2;
+      grid-row: 3;
+      max-width: 45ch;
+      margin: 0;
+      padding-top: 0.5rem;
+    }
+    .fieldbook-a.blue-atlas .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      grid-template-rows: auto auto auto 1fr auto auto;
+    }
+    .sketch-band
+      .signal-toy:has(.signal-toy__controls:not([hidden]))
+      :is(.signal-toy__topline, .signal-toy__presets, .signal-toy__action-bar) {
+      grid-column: 1/-1;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__topline {
+      grid-row: 1;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__presets {
+      grid-row: 2;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__chamber {
+      grid-column: 1;
+      grid-row: 3 / span 2;
+      align-self: stretch;
+      display: grid;
+      align-content: center;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__fdtd {
+      inset: 50% 0 auto;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16/9;
+      transform: translateY(-50%);
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__scope {
+      grid-column: 1;
+      grid-row: 5;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__readouts {
+      grid-column: 2;
+      grid-row: 3;
+      align-content: start;
+      border-top: 0;
+      border-left: 1px solid #60718e;
+      padding: clamp(0.85rem, 1.8vw, 1.5rem);
+      gap: 0.65rem 1rem;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__controls {
+      grid-column: 2;
+      grid-row: 4 / span 2;
+      border-left: 1px solid #60718e;
+      padding: 0 clamp(0.85rem, 1.8vw, 1.5rem) 0.8rem;
+      align-content: stretch;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__axis-controls {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__axis-group {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: center;
+      border-top: 1px solid #60718e;
+      padding: 0.85rem 0;
+      gap: 0.4rem 1rem;
+    }
+    .sketch-band
+      .signal-toy:has(.signal-toy__controls:not([hidden]))
+      :is(.signal-toy__axis-title, .signal-toy__controls label, .signal-toy__readouts p span) {
+      font-size: 0.7rem;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__readouts strong {
+      font-size: 1.08rem;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__readout-note {
+      font-size: 0.83rem;
+    }
+    .sketch-band .signal-toy:has(.signal-toy__controls:not([hidden])) .signal-toy__action-bar {
+      grid-row: 6;
+    }
+  }
+  .fieldbook-a.blue-atlas .sketch-band .signal-toy__presets:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.65rem), 1fr));
+    gap: 0.45rem;
+  }
+  .sketch-band .signal-toy__preset-btn {
+    font-size: 0.67rem;
+    line-height: 1.3;
+    white-space: normal;
+  }
+  @media (min-width: 761px) {
+    .fieldbook-a.blue-atlas .sketch-band .signal-toy__presets:not([hidden]) {
+      grid-template-columns: repeat(3, minmax(0, 12rem));
+    }
+  }
+  @media (max-width: 760px) {
+    .fieldbook-a.blue-atlas .sketch-band__copy {
+      display: grid;
+      gap: 0.75rem;
+    }
+    .fieldbook-a.blue-atlas .sketch-band__copy .sketch-band__next {
+      margin: 0;
+      padding-top: 0.75rem;
+    }
+    .sketch-band__eyebrow {
+      margin: 0;
+    }
+    .sketch-band .signal-toy__actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.65rem), 1fr));
+      width: 100%;
+      gap: 0.35rem;
+    }
+    .fieldbook-a.blue-atlas .sketch-band .signal-toy__action-bar button {
+      min-width: 0;
+      white-space: normal;
+      padding: 0.55rem 0.25rem;
+    }
+    .sketch-band .signal-toy__action-bar {
+      gap: 0.55rem;
+      padding: 0.65rem 0.85rem;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1050px) {
+    .sketch-band .signal-toy :is(.signal-toy__svg-label, .signal-toy__handle-label) {
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .fieldbook-a.blue-atlas .home-art {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: 'copy' 'chip' 'proof';
+      gap: 0;
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-copy {
+      padding: 1.65rem 0 0.9rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .play-kicker {
+      margin-bottom: 0.9rem;
+    }
+    .fieldbook-a.blue-atlas .home-art h1 {
+      font-size: min(clamp(3.65rem, 14vw, 7.25rem), 24cqi);
+      margin-bottom: 1.25rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-eyebrow-line {
+      font-size: 0.38em;
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-intro {
+      margin-bottom: 1rem;
+      max-width: 50ch;
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench {
+      width: min(100%, 41rem);
+      justify-self: center;
+      padding: 1.05rem 0 0.6rem;
+      margin: 0 0 0.2rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench .hero-bridge {
+      top: 0.1rem;
+      left: 0.65rem;
+      font-size: 0.9rem;
+      transform: rotate(-5deg);
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench .hero-bridge svg {
+      width: 2.4rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .chip-stage {
+      padding-block: 0.75rem 0.15rem;
+    }
+    .home-art .chip-shadow {
+      height: 170px;
+    }
+    .home-art .chip-matrix {
+      width: 95%;
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-hero-proof .hero-bench-note {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.6rem;
+      padding: 0.8rem 0;
+    }
+  }
+  /* A tablet landscape/window has room for a cover spread. Keep the name,
+     quick links and familiar character in one view instead of a tall stacked
+     opening with half the object below the first fold. */
+  @media (min-width: 761px) and (max-width: 960px) {
+    .fieldbook-a.blue-atlas .home-art {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas: 'copy chip' 'proof proof';
+      column-gap: clamp(1.3rem, 3vw, 2rem);
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-copy {
+      padding-block: clamp(1.75rem, 3.3vw, 2.5rem);
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench {
+      width: 100%;
+      padding-block: 2.5rem 1.5rem;
+      margin: 0;
+    }
+    .fieldbook-a.blue-atlas .home-art .chip-companion {
+      --chip-w: min(100%, 330px);
+      --chip-h: clamp(200px, 25vw, 240px);
+      width: min(100%, 390px);
+      min-height: clamp(258px, 30vw, 300px);
+      padding: 1.2rem 1.55rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .chip-plinth {
+      width: min(86%, 315px);
+      height: clamp(180px, 23vw, 225px);
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench .hero-bridge {
+      top: clamp(1.25rem, 2.75vw, 1.8rem);
+      left: 0.35rem;
+    }
+    .home-art .chip-matrix {
+      width: 95%;
+    }
+  }
+  @media (max-width: 375px) {
+    .fieldbook-a.blue-atlas .home-art h1 {
+      font-size: min(clamp(3.25rem, 14vw, 5rem), 24cqi);
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-actions .button {
+      font-size: 0.87rem;
+      padding-inline: 0.75rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-hero-proof .hero-bench-note {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 760px) {
+    .fieldbook-a.blue-atlas .home-art .hero-copy {
+      padding: 1.45rem 0 0.45rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .play-kicker {
+      margin-bottom: 0.7rem;
+    }
+    .fieldbook-a.blue-atlas .home-art h1 {
+      font-size: min(5.9rem, 23cqi);
+      margin-bottom: 0.9rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .hero-intro {
+      margin-bottom: 0.9rem;
+    }
+    .fieldbook-a.blue-atlas .home-art .blue-chip-bench {
+      padding-block: 1.55rem 1.25rem;
+    }
+  }
+
+  /* The About close reads like a compact author index, not a second blank chapter. */
+  .fieldbook-a .about-preview__inner {
+    padding-block: clamp(1.65rem, 3vw, 2.7rem);
+  }
+  .fieldbook-a .about-preview__body {
+    gap: clamp(1.25rem, 3vw, 2rem);
+    align-items: start;
+  }
+  .fieldbook-a .about-preview__body > div > p {
+    max-width: 43ch;
+  }
+  @media (min-width: 761px) {
+    .fieldbook-a .about-preview__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+    .fieldbook-a .about-preview__inner .section-heading {
+      grid-column: 1/-1;
+      margin-bottom: clamp(0.7rem, 1.2vw, 1rem);
+    }
+    .fieldbook-a .about-preview__body {
+      display: contents;
+    }
+    .fieldbook-a .about-preview__body > div {
+      grid-column: 1;
+      grid-row: 2;
+      padding-left: 3.1rem;
+    }
+    .fieldbook-a .about-preview .theme-list {
+      grid-column: 2;
+      grid-row: 2;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 1.25rem;
+      align-self: start;
+    }
+    .fieldbook-a .about-preview .theme-list li {
+      align-items: baseline;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1050px) {
+    .fieldbook-a .about-preview .theme-list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 760px) {
+    .fieldbook-a .about-preview__inner .section-heading {
+      margin-bottom: 1rem;
+    }
+  }
+}

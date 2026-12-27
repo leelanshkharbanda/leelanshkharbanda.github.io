@@ -1,0 +1,80 @@
+---
+import '../styles/atlas-discovery.css';
+import type { CollectionEntry } from 'astro:content';
+import { getProjectDatum, projectOrder } from '../data/curation';
+import { projectTechMeta } from '../data/project-meta';
+import { roleLabels } from '../data/site';
+import ProjectSticker from './ProjectSticker.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+}
+const { projects } = Astro.props;
+const proof = {
+  'hpc-boost': { anchor: '#ledger-title', label: 'Results & sources' },
+  'moe-memory-wall': { anchor: '#prefetch-comparison', label: 'Compare policies' },
+  'chronos-dsp': { anchor: '#trace-title', label: 'Signal path' },
+} as const;
+const proofFor = (id: string) => proof[id as keyof typeof proof];
+---
+
+<nav class="atlas-discovery" aria-label="Explore projects">
+  <div class="atlas-discovery__bar">
+    <h2 id="work-title">Selected work</h2>
+    <a href="/work/" aria-label={`All projects (${projectOrder.length})`}>
+      All projects ({projectOrder.length}) <span aria-hidden="true">→</span>
+    </a>
+  </div>
+  <div class="atlas-discovery__grid">
+    {projects.map((project) => {
+      const meta = projectTechMeta[project.id]!;
+      const origin = `atlas-entry-${project.id}`;
+      const casePath = `/work/${project.id}/?from=home&at=${origin}`;
+      const evidence = proofFor(project.id);
+      const earlierStudy = project.id === 'hpc-boost';
+      const [metricValue, ...metricContext] = meta.metric.split(earlierStudy ? ' · ' : ' ');
+      const metricScope = earlierStudy
+        ? 'Earlier held-out · ' + metricContext.join(' · ').replaceAll(' ', '\u00a0')
+        : metricContext.join(' ');
+      return (
+        <article class="atlas-discovery__cell" data-atlas-specimen={project.id}>
+          <div class="atlas-discovery__stamp">
+            <span class="atlas-discovery__tag">
+              <span class="field-folio" data-specimen-datum>
+                {getProjectDatum(project.id)}
+              </span>{' '}
+              / {project.data.creditLabel?.split(' · ')[0] ?? roleLabels[project.data.role]}
+            </span>
+            <ProjectSticker projectId={project.id} size="mini" />
+          </div>
+          <div class="atlas-discovery__subject">
+            <h3>
+              <a id={origin} class="atlas-specimen-title" href={casePath}>
+                {project.data.title.split(':')[0]} <span aria-hidden="true">→</span>
+              </a>
+            </h3>
+            <p class="atlas-discovery__descriptor">{meta.indexDescriptor}</p>
+          </div>
+          <div class="atlas-discovery__metric">
+            <strong>{metricValue}</strong>
+            <span>{metricScope}</span>
+          </div>
+          <div class="atlas-discovery__actions">
+            {evidence && (
+              <a href={casePath + evidence.anchor}>
+                {evidence.label} <span aria-hidden="true">→</span>
+              </a>
+            )}
+            <a
+              href={`/work/?category=${meta.category}&view=index&at=${project.id}#entry-${project.id}`}
+              data-specimen-index
+              aria-label={`In index: ${project.data.title.split(':')[0]}`}
+            >
+              In index <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</nav>

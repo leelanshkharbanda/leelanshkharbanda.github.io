@@ -45,11 +45,6 @@
   stroke: var(--dark-trace);
 }
 
-.project-visual__counter-ledger .counter-ledger__negative-title {
-  font-size: 17px !important;
-  letter-spacing: 0.02em;
-}
-
 .project-visual__counter-ledger .counter-ledger__compact-train {
   fill: #222620;
   stroke: var(--dark-secondary);
@@ -63,30 +58,23 @@
   stroke-width: 1.5;
 }
 
-.project-visual__counter-ledger .counter-ledger__compact-split {
-  fill: none;
-  stroke: var(--rule);
-  stroke-dasharray: 3 5;
-  stroke-width: 1;
-}
-
 .project-visual__counter-ledger .counter-ledger__compact-lane {
   fill: var(--dark-signal) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .project-visual__counter-ledger .counter-ledger__compact-evaluate-label {
   fill: var(--dark-trace) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .project-visual__counter-ledger .counter-ledger__compact-primary {
   fill: var(--paper) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 650;
 }
 
@@ -96,14 +84,14 @@
 
 .project-visual__counter-ledger .counter-ledger__compact-negative-label {
   fill: var(--dark-signal) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
 
 .project-visual__counter-ledger .counter-ledger__compact-negative-title {
   fill: var(--paper) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
 }
 
@@ -131,7 +119,7 @@
   }
 }
 
-@container project-visual (max-width: 420px) {
+@container project-visual (max-width: 500px) {
   .project-visual__counter-ledger [data-layout='full'] {
     display: none;
   }

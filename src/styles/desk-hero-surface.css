@@ -1,0 +1,48 @@
+/* Full-bleed left-anchored paper wash with subtle sticker-palette atmospheric
+ * dyed edges, reaching the left viewport edge with zero seam or hard band. */
+
+.playground-hero::before,
+.about-hero::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 0;
+  width: 100vw;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(
+      ellipse 44% 66% at calc(4% + var(--wash-x, 0%) * 1.15) calc(8% + var(--wash-y, 0%) * 0.85),
+      rgb(223 255 104 / 21%) 0%,
+      rgb(223 255 104 / 6%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 46% 60% at calc(10% + var(--wash-x, 0%) * 0.9) calc(96% + var(--wash-y, 0%) * 1.1),
+      rgb(255 152 114 / 15%) 0%,
+      rgb(255 152 114 / 4%) 48%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 38% 54% at calc(38% - var(--wash-x, 0%) * 0.65) calc(12% - var(--wash-y, 0%) * 0.6),
+      rgb(217 201 255 / 15%) 0%,
+      rgb(217 201 255 / 4%) 48%,
+      transparent 76%
+    ),
+    radial-gradient(
+      ellipse 56% 118% at 16% 52%,
+      rgb(246 242 231 / 99%) 0%,
+      rgb(246 242 231 / 96%) 46%,
+      rgb(246 242 231 / 72%) 68%,
+      rgb(246 242 231 / 0%) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgb(246 242 231 / 98%) 0%,
+      rgb(246 242 231 / 94%) 26%,
+      rgb(246 242 231 / 62%) 46%,
+      rgb(246 242 231 / 0%) 68%
+    );
+  pointer-events: none;
+}

@@ -29,133 +29,6 @@
   filter: drop-shadow(1.5px 1.5px 0 var(--ink));
 }
 
-/* Home ledger: solid ink bar with sticker-matched color pips + physical card-file ticket slips */
-.home-ledger {
-  position: relative;
-  z-index: 6;
-  background: var(--ink);
-  padding-inline: 0;
-  box-shadow: 4px 4px 0 color-mix(in srgb, var(--play-green) 75%, var(--ink));
-}
-.home-ledger__cell {
-  position: relative;
-}
-.home-ledger__pip {
-  width: 0.62rem;
-  height: 0.62rem;
-  flex-shrink: 0;
-  border: 1.5px solid var(--paper);
-  border-radius: 50%;
-  background: var(--pip-color, var(--play-green));
-  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.6);
-}
-.home-ledger__cell:is(:hover, :focus-visible) .home-ledger__pip {
-  border-color: var(--ink);
-  transform: scale(1.35) rotate(12deg);
-}
-.home-ledger__slip {
-  position: absolute;
-  left: 0.75rem;
-  right: 0.75rem;
-  bottom: calc(100% + 9px);
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.6rem 0.75rem 0.65rem;
-  border: 2px solid var(--ink);
-  border-top: 7px solid var(--pip-color, var(--play-green));
-  border-radius: 0.7rem 0.7rem 0.3rem 0.3rem;
-  background: #fbf8f0;
-  box-shadow: 5px 5px 0 var(--ink);
-  color: var(--ink);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transform-origin: 50% 100%;
-  transform: translateY(14px) rotate(calc(var(--slip-rot, 0deg) * 1.4)) scale(0.95);
-  transition:
-    opacity 150ms ease,
-    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.38),
-    visibility 0s linear 180ms;
-}
-.home-ledger__slip::after {
-  position: absolute;
-  left: 1.35rem;
-  bottom: -7px;
-  width: 11px;
-  height: 11px;
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
-  background: #fbf8f0;
-  transform: rotate(45deg);
-  content: '';
-}
-.home-ledger__slip-sticker {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  transform: rotate(-6deg);
-}
-.home-ledger__slip-sticker .proj-sticker--deck {
-  width: 48px;
-  height: 48px;
-}
-.home-ledger__slip-body {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-.home-ledger__slip-meta {
-  font-family: var(--mono);
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--secondary);
-}
-.home-ledger__slip-hook {
-  font-family: var(--display);
-  font-size: 0.9rem;
-  font-weight: 650;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-}
-.home-ledger__cell:is(:hover, :focus-visible) .home-ledger__slip {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) rotate(var(--slip-rot, 0deg)) scale(1);
-  transition:
-    opacity 150ms ease,
-    transform 300ms cubic-bezier(0.175, 0.885, 0.12, 1.38),
-    visibility 0s linear 0s;
-}
-@media (max-width: 960px) {
-  .home-ledger__slip {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-ledger__slip {
-    transition: none !important;
-    transform: rotate(var(--slip-rot, 0deg)) !important;
-  }
-  .home-ledger__pip {
-    transition: none !important;
-    transform: none !important;
-  }
-}
-html[data-motion='reduced'] .home-ledger__slip {
-  transition: none !important;
-  transform: rotate(var(--slip-rot, 0deg)) !important;
-}
-html[data-motion='reduced'] .home-ledger__pip {
-  transition: none !important;
-  transform: none !important;
-}
-
 /* Subtle lime marker swipe under section headings echoing the hero */
 .work-section .section-heading h2 {
   position: relative;
@@ -186,7 +59,6 @@ html[data-motion='reduced'] .home-ledger__pip {
   background: var(--paper);
   box-shadow: 6px 6px 0 var(--ink);
 }
-.project-grid .project-card--lead,
 .project-list .project-card {
   padding-left: calc(clamp(1.25rem, 2.5vw, 2.2rem) + 14px);
 }
@@ -327,7 +199,7 @@ html[data-motion='reduced'] .home-ledger__pip {
   }
 }
 
-/* Archive cards: wrap spec values naturally (no ellipses clipping) & align bottoms */
+/* Archive cards: wrap spec values and align bottoms without overriding Index/filter hiding. */
 .project-card--archive .project-card__spec-strip {
   margin-top: 1rem;
 }
@@ -341,11 +213,11 @@ html[data-motion='reduced'] .home-ledger__pip {
 .archive-grid {
   align-items: stretch;
 }
-.archive-grid > .work-item {
+.work-grid[data-view='cards'] .archive-grid > .work-item:not(.is-hidden) {
   display: flex;
   flex-direction: column;
 }
-.archive-grid .work-item__card {
+.work-grid[data-view='cards'] .archive-grid .work-item__card {
   display: flex;
   flex: 1;
 }
@@ -479,59 +351,6 @@ html[data-motion='reduced'] .home-ledger__pip {
   min-width: 0;
 }
 
-/* Work opening: full-bleed dyed warm-paper wash matching Home & About heroes */
-.playground-page-hero:has([data-project-deck]) {
-  position: relative;
-}
-.playground-page-hero:has([data-project-deck]) > * {
-  position: relative;
-  z-index: 1;
-}
-.playground-page-hero:has([data-project-deck])::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  z-index: 0;
-  width: 100vw;
-  transform: translateX(-50%);
-  background:
-    radial-gradient(
-      ellipse 44% 66% at calc(4% + var(--wash-x, 0%) * 1.15) calc(8% + var(--wash-y, 0%) * 0.85),
-      rgb(223 255 104 / 21%) 0%,
-      rgb(223 255 104 / 6%) 48%,
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 46% 60% at calc(10% + var(--wash-x, 0%) * 0.9) calc(96% + var(--wash-y, 0%) * 1.1),
-      rgb(255 152 114 / 15%) 0%,
-      rgb(255 152 114 / 4%) 48%,
-      transparent 78%
-    ),
-    radial-gradient(
-      ellipse 38% 54% at calc(38% - var(--wash-x, 0%) * 0.65) calc(12% - var(--wash-y, 0%) * 0.6),
-      rgb(217 201 255 / 15%) 0%,
-      rgb(217 201 255 / 4%) 48%,
-      transparent 76%
-    ),
-    radial-gradient(
-      ellipse 56% 118% at 16% 52%,
-      rgb(246 242 231 / 99%) 0%,
-      rgb(246 242 231 / 96%) 46%,
-      rgb(246 242 231 / 72%) 68%,
-      rgb(246 242 231 / 0%) 100%
-    ),
-    linear-gradient(
-      90deg,
-      rgb(246 242 231 / 98%) 0%,
-      rgb(246 242 231 / 94%) 26%,
-      rgb(246 242 231 / 62%) 46%,
-      rgb(246 242 231 / 0%) 68%
-    );
-  pointer-events: none;
-}
-
 /* Below-the-fold Channel Sketchpad: seamless left-anchored paper fade so teal dots clear copy */
 .sketch-band {
   position: relative;
@@ -571,149 +390,11 @@ html[data-motion='reduced'] .home-ledger__pip {
   z-index: 1;
 }
 
-/* Playable /work/ .project-stack deck (progressive enhancement: static until JS mounts button) */
-.project-stack {
-  --deck-rx: 0deg;
-  --deck-ry: 0deg;
-  position: relative;
-  min-height: 21.5rem;
-  perspective: 900px;
-}
-.project-stack__frame {
-  position: absolute;
-  inset: 0;
-  transform: rotateX(var(--deck-rx)) rotateY(var(--deck-ry));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  transform-style: preserve-3d;
-}
-.project-stack.is-ready .project-stack__frame {
-  cursor: pointer;
-}
-.project-stack__sheet {
-  position: absolute;
-  inset: 1.15rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  border: 2px solid var(--ink);
-  border-radius: 1.05rem;
-  padding: 1.35rem 1.5rem;
-  box-shadow: 6px 6px 0 var(--ink);
-  color: var(--ink);
-  transition:
-    transform 360ms cubic-bezier(0.175, 0.885, 0.12, 1.35),
-    box-shadow 260ms ease;
-}
-.project-stack__sheet--green {
-  background: var(--play-green);
-}
-.project-stack__sheet--coral {
-  background: var(--play-coral);
-}
-.project-stack__sheet--lilac {
-  background: var(--play-lilac);
-}
-.project-stack__sheet[data-depth='0'] {
-  z-index: 3;
-  transform: rotate(-1.5deg);
-}
-.project-stack__sheet[data-depth='1'] {
-  z-index: 2;
-  transform: rotate(5deg) translate(0.75rem, -0.35rem);
-}
-.project-stack__sheet[data-depth='2'] {
-  z-index: 1;
-  transform: rotate(-6.5deg) translate(-0.65rem, 0.55rem);
-}
-.project-stack.is-ready:hover .project-stack__sheet[data-depth='0'] {
-  transform: rotate(-2.5deg) translate(-2px, -4px);
-  box-shadow: 8px 9px 0 var(--ink);
-}
-.project-stack__sheet.is-peeling {
-  transform: translate(46%, -15%) rotate(13deg) scale(0.95);
-  box-shadow: 12px 14px 0 rgb(29 30 25 / 32%);
-  transition:
-    transform 230ms cubic-bezier(0.55, 0.055, 0.675, 0.19),
-    box-shadow 230ms ease;
-}
-.project-stack__sheet.is-settling {
-  transform: rotate(0) translate(0, -4px) scale(1.015);
-}
-.project-stack__top,
-.project-stack__foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-.project-stack__foot {
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  text-transform: uppercase;
-}
-.project-stack__stickers {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  margin-left: auto;
-}
-.project-stack__stickers .proj-sticker:first-child {
-  transform: rotate(-8deg);
-}
-.project-stack__stickers .proj-sticker:last-child {
-  transform: rotate(7deg) translateY(3px);
-}
-.project-stack__btn {
-  position: absolute;
-  right: 2.3rem;
-  bottom: 2.1rem;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.36rem 0.75rem;
-  border: 2px solid var(--ink);
-  border-radius: 999px;
-  background: var(--paper);
-  box-shadow: 3px 3px 0 var(--ink);
-  color: var(--ink);
-  font-family: var(--mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    transform 180ms cubic-bezier(0.175, 0.885, 0.12, 1.55),
-    box-shadow 180ms ease;
-}
-.project-stack__btn[hidden] {
-  display: none;
-}
-.project-stack__btn:hover,
-.project-stack__btn:focus-visible {
-  background: var(--play-yellow);
-  transform: translate(-1px, -2px);
-  box-shadow: 4px 5px 0 var(--ink);
-}
-.project-stack__btn:focus-visible {
-  outline: 3px solid var(--ink);
-  outline-offset: 3px;
-}
-@media (max-width: 720px) {
-  .project-stack__btn {
-    right: 0.75rem;
-    bottom: 0.75rem;
-  }
-}
-
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .proj-sticker,
   .project-card__sticker-slot,
   .project-card h3::after,
-  .project-stack__sheet,
-  .project-stack__frame,
-  .project-stack__btn,
   :is(
     .stk-note,
     .stk-dish-head,
@@ -737,9 +418,6 @@ html[data-motion='reduced']
     .proj-sticker,
     .project-card__sticker-slot,
     .project-card h3::after,
-    .project-stack__sheet,
-    .project-stack__frame,
-    .project-stack__btn,
     .stk-note,
     .stk-dish-head,
     .stk-knob,

@@ -1,9 +1,11 @@
 ---
 import { getEntry } from 'astro:content';
-import { archiveProjects, featuredProjects } from '../data/curation';
+import { archiveProjects, featuredProjects, getProjectDatum } from '../data/curation';
 import { projectTechMeta } from '../data/project-meta';
 import { requireProjectEntries } from '../data/projects';
-import { site } from '../data/site';
+import { roleLabels, site, statusLabels } from '../data/site';
+import { fftResumeEvidence, projectSearchConcepts } from '../data/project-search';
+import type { SearchKind } from '../lib/command-search';
 
 const allSlugs = [...featuredProjects, ...archiveProjects];
 const entries = await Promise.all(allSlugs.map((slug) => getEntry('projects', slug)));
@@ -15,24 +17,60 @@ const countByCategory = (cat: string) =>
     projects.filter((project) => projectTechMeta[project.id]?.category === cat).length,
   ).padStart(2, '0');
 
-const commandRows = [
-  ...projects.map((project, index) => {
+interface CommandRow {
+  id: string;
+  action: 'navigate' | 'filter' | 'copy-email' | 'toggle-motion' | 'send-pulse';
+  kind: SearchKind;
+  target: string;
+  badge: string;
+  label: string;
+  hint: string;
+  primary?: string;
+  keywords: string;
+}
+
+const commandRows: CommandRow[] = [
+  ...projects.map((project) => {
     const shortTitle = project.data.title.split(':')[0] ?? project.data.title;
     const meta = projectTechMeta[project.id];
     return {
       id: `open-${project.id}`,
       action: 'navigate' as const,
+      kind: 'project' as const,
       target: `/work/${project.id}/`,
-      badge: `P-${String(index + 1).padStart(2, '0')}`,
+      badge: getProjectDatum(project.id),
       label: `open ${shortTitle}`,
       hint: meta?.categoryLabel ?? 'PROJECT',
-      keywords:
-        `${shortTitle} ${project.id} ${project.data.stack.join(' ')} ${meta?.category ?? ''}`.toLowerCase(),
+      primary: project.data.title,
+      keywords: [
+        project.id,
+        roleLabels[project.data.role],
+        project.data.creditLabel,
+        statusLabels[project.data.status],
+        ...project.data.stack,
+        meta?.categoryLabel,
+        meta?.target,
+        projectSearchConcepts[project.id],
+      ]
+        .filter(Boolean)
+        .join(' '),
     };
   }),
   {
+    id: fftResumeEvidence.id,
+    action: 'navigate',
+    kind: 'evidence',
+    target: fftResumeEvidence.target,
+    badge: 'RÉSUMÉ',
+    label: `open ${fftResumeEvidence.title}`,
+    primary: fftResumeEvidence.title,
+    hint: 'Résumé row',
+    keywords: fftResumeEvidence.keywords,
+  },
+  {
     id: 'filter-all',
     action: 'filter' as const,
+    kind: 'filter',
     target: 'all',
     badge: 'FILTER',
     label: 'filter all projects',
@@ -42,33 +80,37 @@ const commandRows = [
   {
     id: 'filter-vlsi',
     action: 'filter' as const,
+    kind: 'filter',
     target: 'vlsi',
     badge: 'FILTER',
     label: 'filter vlsi / arch',
     hint: countByCategory('vlsi'),
-    keywords: 'filter vlsi arch architecture riscv moe hpc pmu',
+    keywords: 'filter vlsi arch architecture',
   },
   {
     id: 'filter-dsp',
     action: 'filter' as const,
+    kind: 'filter',
     target: 'dsp',
     badge: 'FILTER',
     label: 'filter dsp / rf',
     hint: countByCategory('dsp'),
-    keywords: 'filter dsp rf signal chronos modulation qpsk',
+    keywords: 'filter dsp rf signal processing',
   },
   {
     id: 'filter-systems',
     action: 'filter' as const,
+    kind: 'filter',
     target: 'systems',
     badge: 'FILTER',
     label: 'filter systems',
     hint: countByCategory('systems'),
-    keywords: 'filter systems kladde life-os erp tasveer tauri android journal',
+    keywords: 'filter systems',
   },
   {
     id: 'copy-email',
     action: 'copy-email' as const,
+    kind: 'action',
     target: site.email,
     badge: 'ACTION',
     label: 'copy email',
@@ -78,6 +120,8 @@ const commandRows = [
   {
     id: 'open-resume',
     action: 'navigate' as const,
+    kind: 'route',
+    primary: 'Résumé',
     target: '/resume/',
     badge: 'ROUTE',
     label: 'open resume',
@@ -87,6 +131,7 @@ const commandRows = [
   {
     id: 'toggle-motion',
     action: 'toggle-motion' as const,
+    kind: 'action',
     target: 'motion',
     badge: 'PREF',
     label: 'toggle motion',
@@ -96,6 +141,7 @@ const commandRows = [
   {
     id: 'send-pulse',
     action: 'send-pulse' as const,
+    kind: 'action',
     target: 'pulse',
     badge: 'SIGNAL',
     label: 'send pulse',
@@ -115,8 +161,7 @@ const commandRows = [
 >
   <div class="cmd-console__header">
     <label id="cmd-console-label" class="cmd-console__prompt" for="cmd-console-input">
-      <span>0xCMD</span>
-      <span aria-hidden="true">&gt;</span>
+      Find
     </label>
     <input
       id="cmd-console-input"
@@ -124,7 +169,8 @@ const commandRows = [
       type="search"
       autocomplete="off"
       spellcheck="false"
-      placeholder="Type a command or project (open, filter, copy email, pulse)…"
+      aria-label="Search projects and commands"
+      placeholder="Project, technique, or command…"
       data-cmd-input
     />
     <button
@@ -133,11 +179,11 @@ const commandRows = [
       data-cmd-close
       aria-label="Close command console"
     >
-      ESC
+      Close
     </button>
   </div>
 
-  <ul class="cmd-console__list" aria-label="Commands" data-cmd-list>
+  <ul class="cmd-console__list" aria-label="Search results" data-cmd-list>
     {commandRows.map((row, idx) => (
       <li class="cmd-console__item">
         <button
@@ -149,7 +195,9 @@ const commandRows = [
           data-cmd-id={row.id}
           data-cmd-action={row.action}
           data-cmd-target={row.target}
-          data-cmd-keywords={row.keywords}
+          data-cmd-kind={row.kind}
+          data-cmd-primary={row.primary ?? row.label}
+          data-cmd-keywords={`${row.label} ${row.keywords}`}
         >
           <span class="cmd-console__badge">{row.badge}</span>
           <span class="cmd-console__title">{row.label}</span>
@@ -157,10 +205,62 @@ const commandRows = [
         </button>
       </li>
     ))}
+    <li class="cmd-console__empty" data-cmd-empty hidden>
+      No matches. Try a project, a technique such as Verilog or FFT, or a command.
+    </li>
   </ul>
+  <span class="sr-only" role="status" aria-live="polite" data-cmd-announcement></span>
 
   <div class="cmd-console__footer">
     <span>↑↓ navigate · ↵ execute · esc close</span>
     <span class="cmd-console__status" data-cmd-status role="status" aria-live="polite"></span>
   </div>
 </dialog>
+
+<style>
+  .cmd-console__empty {
+    padding: 0.85rem 0.75rem;
+    color: #53637a;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  :global(html:not(.js) [data-open-cmd]) {
+    display: none;
+  }
+
+  /* The input stays anchored as the result sheet grows and shrinks. */
+  .cmd-console {
+    --cmd-top-gap: max(env(safe-area-inset-top, 0px), clamp(1rem, 15svh, 8rem));
+    position: fixed;
+    inset-block-start: var(--cmd-top-gap);
+    inset-block-end: auto;
+    margin-block: 0;
+    max-block-size: calc(100dvh - var(--cmd-top-gap) - max(1rem, env(safe-area-inset-bottom, 0px)));
+    overflow: hidden;
+  }
+
+  .cmd-console[open] {
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+
+  .cmd-console__list {
+    min-block-size: 0;
+    max-block-size: min(360px, 55dvh);
+  }
+
+  @media (max-width: 640px) {
+    .cmd-console {
+      --cmd-top-gap: max(env(safe-area-inset-top, 0px), clamp(1rem, 8svh, 4rem));
+    }
+    .cmd-console__header {
+      gap: 0.5rem;
+      padding-inline: 0.65rem;
+    }
+    .cmd-console__row {
+      grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 4.5rem);
+      gap: 0.45rem;
+      padding-inline: 0.6rem;
+    }
+  }
+</style>

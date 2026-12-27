@@ -1,0 +1,350 @@
+/* A quiet reading register for the two human/documentary routes only. */
+@media screen {
+  .fieldbook-a .atlas-resume__layout {
+    display: block;
+  }
+
+  .fieldbook-a .resume-artifact {
+    display: grid;
+    grid-template-columns: minmax(8rem, 0.23fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: clamp(1.4rem, 5vw, 4rem);
+  }
+
+  .fieldbook-a .resume-header,
+  .fieldbook-a .reader-resume-body {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .fieldbook-a .atlas-resume__index {
+    grid-area: 1 / 1 / 3 / 2;
+    align-self: start;
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--field-blue);
+    gap: 0;
+    padding-top: 0.5rem;
+  }
+
+  .fieldbook-a .atlas-resume__index a {
+    padding-inline: 0.5rem;
+    min-height: 44px;
+  }
+
+  .fieldbook-a .atlas-resume__index a:is(:hover, :focus-visible),
+  .fieldbook-a .atlas-profile-links a:focus-visible {
+    color: var(--field-blue);
+    background: color-mix(in srgb, var(--field-blue) 7%, var(--field-paper));
+  }
+
+  .fieldbook-a .resume-section h2:target {
+    color: var(--field-blue);
+    text-decoration: underline;
+    text-decoration-color: var(--field-blue);
+    text-underline-offset: 0.32em;
+  }
+
+  /* The panel can unfold without losing its stable evidence locator. */
+  .fieldbook-a .atlas-resume .resume-proof-cue {
+    align-items: center;
+    min-height: 44px;
+    box-sizing: border-box;
+    white-space: normal;
+    scroll-margin-top: calc(var(--header-h) + 12px);
+    padding-block: 0.25rem;
+    margin-bottom: 0;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-cue[aria-expanded='true'] .field-folio {
+    visibility: visible;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-cue > span[aria-hidden='true'] {
+    flex: 0 0 1em;
+    text-align: center;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-cue[aria-expanded='true'] span[aria-hidden='true'] {
+    display: none;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-cue[aria-expanded='true']::after {
+    flex: 0 0 1em;
+    text-align: center;
+    margin-inline-start: 0;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-close {
+    min-height: 44px;
+    padding-inline: 0.8rem;
+    border-radius: 0;
+  }
+
+  .fieldbook-a .atlas-resume .resume-proof-close:is(:hover, :focus-visible),
+  .fieldbook-a .atlas-resume .resume-proof-cue:is(:hover, :focus-visible) {
+    color: var(--field-blue);
+    background-color: color-mix(in srgb, var(--field-blue) 7%, var(--field-paper));
+  }
+
+  /* Personal narrative and related reading share a folio rather than cards. */
+  .fieldbook-a .atlas-person-story .about-editorial__grid {
+    row-gap: 0;
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__beat,
+  .fieldbook-a .atlas-person-story .about-editorial__beat + .about-editorial__beat {
+    border-color: var(--field-blue);
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__notes {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__interests {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 0.4rem;
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__meta {
+    font-size: 0.76rem;
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__note {
+    padding-block: 0.75rem;
+  }
+
+  .fieldbook-a .atlas-person-story .about-editorial__note:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--field-blue) 6%, var(--field-paper));
+  }
+
+  @media (max-width: 60rem) {
+    .fieldbook-a .resume-artifact {
+      display: block;
+    }
+
+    .fieldbook-a .atlas-resume__index {
+      display: flex;
+      position: static;
+      margin: 0 0 0.25rem;
+      flex-wrap: wrap;
+      gap: 0 0.3rem;
+      padding: 0;
+      border-top: 0;
+      border-bottom: 1px solid var(--field-rule);
+      justify-content: space-between;
+    }
+
+    .fieldbook-a .atlas-resume__index a {
+      padding-inline: 0.2rem;
+      color: var(--field-blue);
+      font-size: 0.88rem;
+      text-decoration: underline;
+      text-underline-offset: 0.18em;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .fieldbook-a .atlas-resume__index {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .fieldbook-a .atlas-resume__index a {
+      grid-column: span 2;
+    }
+
+    .fieldbook-a .atlas-resume__index a:nth-last-child(-n + 2) {
+      grid-column: span 3;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .fieldbook-a .atlas-person-story .about-editorial__notes,
+    .fieldbook-a .atlas-person-story .about-editorial__interests {
+      grid-column: auto;
+      grid-row: auto;
+    }
+
+    .fieldbook-a .atlas-person-story .about-editorial__notes {
+      margin-bottom: 1rem;
+    }
+  }
+  /* The closing beat begins in the last reading section: avoid a stranded
+     tail of short rows before the authored signature. */
+  .fieldbook-a .atlas-person-toolkit .about-editorial__reference {
+    gap: clamp(1.1rem, 3vw, 2rem);
+  }
+
+  .fieldbook-a .atlas-person-toolkit .about-editorial__reference li {
+    display: inline;
+    border: 0;
+    padding: 0;
+    line-height: 1.6;
+    overflow-wrap: break-word;
+  }
+
+  .fieldbook-a .atlas-person-toolkit .about-editorial__reference li + li::before {
+    content: ' · ';
+    color: var(--field-blue);
+  }
+
+  .fieldbook-a .atlas-resume.resume-evidence {
+    padding-bottom: 2rem;
+  }
+
+  @media (max-width: 640px) {
+    .fieldbook-a .atlas-person-toolkit .about-editorial__reference {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* Imprint: the person, not the section heading, becomes the cover line. */
+@media screen {
+  .fieldbook-a .atlas-about-hero.about-hero--editorial {
+    grid-template-columns: minmax(0, 1.2fr) minmax(12rem, 0.8fr);
+    align-items: center;
+    padding-block: clamp(2.4rem, 6vw, 5.5rem);
+  }
+  .fieldbook-a .atlas-about-hero.about-hero--editorial h1 {
+    font: 650 clamp(1.35rem, 2vw, 2rem)/1.05 var(--display);
+    letter-spacing: -0.035em;
+    margin: 0 0 clamp(1rem, 2.4vw, 2rem);
+  }
+  .fieldbook-a .atlas-about-hero.about-hero--editorial .about-hero__intro {
+    max-width: 19ch;
+    margin-bottom: 1.25rem;
+    font: 650 clamp(2.05rem, 3.75vw, 3.85rem)/1.045 var(--display);
+    letter-spacing: -0.05em;
+  }
+  .atlas-about-hero .about-hero__name {
+    display: block;
+    margin-bottom: 0.6rem;
+    font: 500 clamp(1.1rem, 1.4vw, 1.22rem)/1.3 var(--body);
+    letter-spacing: -0.02em;
+    color: var(--field-blue);
+  }
+  .fieldbook-a .atlas-about-hero.about-hero--editorial .about-hero__personal {
+    max-width: 44ch;
+    font-size: clamp(1.06rem, 1.35vw, 1.22rem);
+  }
+  .fieldbook-a .atlas-about-hero.about-hero--editorial .chip-snapshot-wrap {
+    width: min(100%, 24rem);
+  }
+  .atlas-about-hero.about-hero--editorial .chip-snapshot {
+    padding: 0.7rem 0.7rem 0.9rem;
+    border: 1px solid #c4c2bc;
+    border-radius: 0;
+    box-shadow:
+      2px 3px 0 #e3ded3,
+      7px 11px 19px rgb(24 40 68 / 23%);
+  }
+  .atlas-about-hero.about-hero--editorial .chip-snapshot__window {
+    border-width: 1px;
+  }
+  .atlas-about-hero.about-hero--editorial .chip-snapshot__tape {
+    border-color: rgb(32 44 78 / 24%);
+    border-radius: 0;
+  }
+  .fieldbook-a .atlas-person-story .about-editorial__grid {
+    gap: 0 clamp(2rem, 6vw, 6rem);
+  }
+  .fieldbook-a .atlas-person-story .about-editorial__beat {
+    max-width: 48ch;
+    border-left-width: 1px;
+    padding-inline-start: 1rem;
+  }
+  .fieldbook-a .atlas-person-story .about-editorial__beat p:not(.about-editorial__time) {
+    font-size: clamp(1.05rem, 1.32vw, 1.2rem);
+    line-height: 1.55;
+  }
+  .fieldbook-a .atlas-resume.resume-evidence .resume-header {
+    border-bottom-width: 2px;
+  }
+  .fieldbook-a .atlas-resume.resume-evidence .resume-header h1 {
+    color: var(--field-deep);
+  }
+  /* Keep the PDF with the document's right edge and address, rather than
+     floating it at the end of the name column. */
+  @media (min-width: 42rem) {
+    .fieldbook-a .atlas-resume.resume-evidence .resume-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+    .fieldbook-a .atlas-resume.resume-evidence .resume-header > div {
+      display: contents;
+    }
+    .fieldbook-a .atlas-resume.resume-evidence .field-resume-top {
+      grid-column: 1/-1;
+      margin: 0;
+    }
+    .fieldbook-a .atlas-resume.resume-evidence .resume-header address {
+      grid-column: 2;
+      grid-row: 2/4;
+    }
+    .fieldbook-a .atlas-resume.resume-evidence .resume-header h1,
+    .fieldbook-a .atlas-resume.resume-evidence .resume-header__positioning {
+      grid-column: 1;
+    }
+  }
+  .fieldbook-a .atlas-resume .atlas-resume__index {
+    border-top-width: 2px;
+  }
+  /* Tablet still has room for the portrait and notes in the same scene.
+     Stack only when the actual two-column measure becomes too narrow. */
+  @media (min-width: 661px) and (max-width: 800px) {
+    .fieldbook-a .atlas-about-hero.about-hero--editorial.page-shell {
+      grid-template-columns: minmax(0, 1.25fr) minmax(10rem, 0.75fr);
+      gap: clamp(1.5rem, 4vw, 2.5rem);
+      padding-block: clamp(1.8rem, 4vw, 2.6rem);
+    }
+    .fieldbook-a .atlas-about-hero.about-hero--editorial .chip-snapshot-wrap {
+      width: min(100%, 17rem);
+      margin-inline: 0;
+    }
+    /* Keep the decorative arrow out of the reading line on the narrower tablet. */
+    .fieldbook-a .atlas-about-hero .chip-snapshot__doodle {
+      top: 0.6rem;
+      left: -1.9rem;
+      width: 2.7rem;
+    }
+  }
+  @media (min-width: 721px) and (max-width: 900px) {
+    .fieldbook-a .atlas-person-story .about-editorial__grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      column-gap: 2rem;
+    }
+    .fieldbook-a .atlas-person-story .about-editorial__interests ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 660px) {
+    .fieldbook-a .atlas-about-hero.about-hero--editorial {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.6rem;
+      padding-block: 1.45rem 1.2rem;
+    }
+    .fieldbook-a .atlas-about-hero.about-hero--editorial h1 {
+      margin-bottom: 0.9rem;
+    }
+    .fieldbook-a .atlas-about-hero.about-hero--editorial .about-hero__intro {
+      max-width: 21ch;
+      margin-bottom: 0.85rem;
+    }
+    .fieldbook-a .atlas-about-hero.about-hero--editorial .chip-snapshot-wrap {
+      width: min(100%, 13.5rem);
+      margin-inline: auto 0.5rem;
+    }
+  }
+}

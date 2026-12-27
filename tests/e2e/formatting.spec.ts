@@ -143,8 +143,13 @@ test('trace inspector connectors terminate at the next stage', async ({ page }) 
 });
 
 test('project diagrams fit inside their containers without horizontal cutoff', async ({ page }) => {
-  for (const route of ['/', '/work/', ...diagramProjects.map((slug) => `/work/${slug}/`)]) {
+  for (const route of [
+    '/',
+    '/work/?view=cards',
+    ...diagramProjects.map((slug) => `/work/${slug}/`),
+  ]) {
     await page.goto(route);
+    if (route === '/work/riscv-simulator/') await page.locator('#riscv-encoding summary').click();
     for (const width of [320, 390, 768, 1024, 1100, 1101, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       const dimensions = await page.locator('.project-visual__root').evaluateAll((figures) =>
@@ -236,29 +241,54 @@ test('mobile case and next-project headings do not split words', async ({ page }
 });
 
 test('shared formatting regressions stay fixed', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/work/?view=cards');
+    await page.evaluate(() => document.fonts.ready);
+    const frames = await page
+      .locator('.project-card__stage .project-visual__root')
+      .evaluateAll((figures) =>
+        figures.map((figure) => {
+          const stage = figure.closest('.project-card__stage')!;
+          const caption = figure.querySelector('figcaption')!;
+          const stageStyle = getComputedStyle(stage);
+          const figureStyle = getComputedStyle(figure);
+          // The declared paper inset and frame borders are intentional; no
+          // remaining unexplained gap may accumulate under the diagram.
+          return {
+            stage: stage.getBoundingClientRect().bottom - figure.getBoundingClientRect().bottom,
+            stageExpected:
+              parseFloat(stageStyle.paddingBottom) + parseFloat(stageStyle.borderBottomWidth),
+            figure: figure.getBoundingClientRect().bottom - caption.getBoundingClientRect().bottom,
+            figureExpected:
+              parseFloat(figureStyle.paddingBottom) + parseFloat(figureStyle.borderBottomWidth),
+          };
+        }),
+      );
+    expect(frames).toHaveLength(5);
+    for (const frame of frames) {
+      expect(Math.abs(frame.stage - frame.stageExpected)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(frame.figure - frame.figureExpected)).toBeLessThanOrEqual(0.5);
+    }
+  }
   await page.setViewportSize({ width: 390, height: 900 });
-  await page.goto('/work/');
-  const stageGaps = await page.locator('.project-visual__root').evaluateAll((figures) =>
-    figures.map((figure) => {
-      const stage = figure.closest('.project-card__stage')!;
-      const caption = figure.querySelector('figcaption')!;
-      return stage.getBoundingClientRect().bottom - caption.getBoundingClientRect().bottom;
-    }),
-  );
-  expect(Math.max(...stageGaps)).toBeLessThanOrEqual(4);
 
   await page.goto('/work/chronos-dsp/');
-  await expect(page.locator('.next-project')).toHaveCSS('border-top-width', '4px');
+  // A clear ruled transition into the next case, using the selected Field Book design.
+  const nextProject = page.locator('.next-project');
+  await expect(nextProject).toHaveCSS('border-top-width', '2px');
+  await expect(nextProject).toHaveCSS('border-top-style', 'solid');
+  await expect(nextProject).toHaveCSS('border-top-color', 'rgb(36, 68, 196)');
   await expect(page.locator('.trace-inspector__stage-row--active')).toHaveCSS(
     'border-bottom-color',
-    'rgb(255, 133, 103)',
+    'rgb(225, 255, 117)',
   );
 
   await page.goto('/resume/');
   await expect(page.locator('.resume-toolkit p').first()).toHaveCSS('font-size', '15.2px');
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const cardOrder = await page.locator('.project-list .project-card').evaluateAll((cards) =>
     cards.map((card) => {
       const heading = card.querySelector('h3');
@@ -267,7 +297,8 @@ test('shared formatting regressions stay fixed', async ({ page }) => {
       return heading.getBoundingClientRect().top < stage.getBoundingClientRect().top;
     }),
   );
-  expect(cardOrder).toEqual([true, true, true, true, true, true]);
+  expect(cardOrder).toHaveLength(9);
+  expect(cardOrder.every(Boolean)).toBe(true);
 
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/missing-record/');
@@ -489,10 +520,9 @@ test('signal toy remains positioned without JavaScript and readable on mobile', 
   await expect(page.locator('[data-toy-echo]')).toHaveText('365 units');
   await expect(page.locator('.toy-sticker')).toHaveText('channel sketch');
   await expect(page.locator('.signal-toy__interactive-note')).toBeHidden();
-  await expect(page.locator('.signal-toy__readouts noscript')).toBeVisible();
-  expect(await page.locator('.signal-toy__readouts noscript').textContent()).toBe(
-    'Fixed direct and reflected path lengths.',
-  );
+  const staticNote = page.locator('[data-toy-static-note]');
+  await expect(staticNote).toBeVisible();
+  await expect(staticNote).toHaveText('Fixed direct and reflected path lengths.');
   await expect(page.locator('.signal-toy__handle-label').first()).toHaveText('TX / SOURCE');
 
   await page.goto('/work/life-os/');

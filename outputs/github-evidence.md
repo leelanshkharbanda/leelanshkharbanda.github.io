@@ -4,7 +4,7 @@ Access date: 2026-11-25. Profile: https://github.com/leelanshkharbanda
 
 ## Public profile facts
 
-The GitHub profile README describes Leelansh as an ECE undergraduate at IIIT Delhi working on signal processing, computer architecture, hardware-counter telemetry, and local-first tools. It publishes `leelansh24319@iiitd.ac.in` and `https://linkedin.com/in/leelansh-kharbanda`. The local résumé corroborates the institute/program and supplies verified team sizes: Modulation Studio (2), Life OS (3), HPC_Boost (2), RISC-V (4), and AP_Project (2). The current GitHub account is `leelanshkharbanda`; older `breaking-byts` links are stale. Home address, date of birth, school results, and CGPA are unnecessary for the portfolio and will not be published.
+The GitHub profile README describes Leelansh as an ECE undergraduate at IIIT Delhi working on signal processing, computer architecture, hardware-counter telemetry, and local-first tools. It publishes `leelansh24319@iiitd.ac.in`. The LinkedIn address in the earlier README was stale; the owner supplied the current canonical address, `https://www.linkedin.com/in/leelansh-kharbanda-63a97a235/`. The local résumé corroborates the institute/program and supplies verified team sizes: Modulation Studio (2), Life OS (3), HPC_Boost (2), RISC-V (4), and AP_Project (2). The current GitHub account is `leelanshkharbanda`; older `breaking-byts` links are stale. Home address, date of birth, school results, and CGPA are unnecessary for the portfolio and will not be published.
 
 ## Original-repository inventory (individual and team work)
 

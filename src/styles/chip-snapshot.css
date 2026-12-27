@@ -1,0 +1,256 @@
+.about-hero {
+  position: relative;
+}
+
+.about-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* About page Tasveer instant-photo chip snapshot                             */
+
+.chip-snapshot-wrap {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  padding: 1.25rem 0.5rem 0.5rem;
+  max-width: 390px;
+  justify-self: end;
+}
+
+.chip-snapshot__tape {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  z-index: 4;
+  width: 92px;
+  height: 26px;
+  border: 1.5px solid rgb(29 30 25 / 32%);
+  border-radius: 2px;
+  background: rgb(255 220 99 / 84%);
+  transform: translateX(-52%) rotate(-4deg);
+  pointer-events: none;
+}
+
+.chip-snapshot__doodle {
+  position: absolute;
+  top: 2.2rem;
+  left: -2.6rem;
+  z-index: 3;
+  width: 58px;
+  pointer-events: none;
+}
+
+.chip-snapshot {
+  position: relative;
+  margin: 0;
+  width: min(100%, 348px);
+  padding: 0.85rem 0.85rem 0.95rem;
+  border: 2.5px solid var(--ink);
+  border-radius: 0.35rem;
+  background: #fbf8f0;
+  box-shadow: 7px 7px 0 var(--ink);
+  transform: rotate(2.1deg);
+  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.4);
+}
+
+.chip-snapshot__window {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: #dfe6d5;
+}
+
+.chip-snapshot__art {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chip-snapshot__flash,
+.chip-snapshot__dev {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip-snapshot__flash {
+  background: #fffdf5;
+}
+
+.chip-snapshot__dev {
+  background: linear-gradient(155deg, #2d3028 0%, #6d6856 58%, #e4d8ba 100%);
+}
+
+.chip-snapshot-wrap.is-developing .chip-snapshot__flash {
+  animation: snap-flash 260ms ease-out forwards;
+}
+
+.chip-snapshot-wrap.is-developing .chip-snapshot__dev {
+  animation: snap-develop 780ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes snap-flash {
+  0% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes snap-develop {
+  0% {
+    opacity: 0.88;
+  }
+  38% {
+    opacity: 0.56;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.snap-mood,
+.snap-doodle {
+  opacity: 0;
+}
+
+.chip-snapshot-wrap[data-mood='curious'] .snap-mood--curious,
+.chip-snapshot-wrap[data-mood='happy'] .snap-mood--happy,
+.chip-snapshot-wrap[data-mood='wink'] .snap-mood--wink,
+.chip-snapshot-wrap[data-mood='spark'] .snap-mood--spark,
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-mood--sleepy,
+.chip-snapshot-wrap[data-mood='curious'] .snap-doodle--curious,
+.chip-snapshot-wrap[data-mood='happy'] .snap-doodle--happy,
+.chip-snapshot-wrap[data-mood='wink'] .snap-doodle--wink,
+.chip-snapshot-wrap[data-mood='spark'] .snap-doodle--spark,
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-doodle--sleepy {
+  opacity: 1;
+}
+
+.snap-pose {
+  transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.45);
+}
+
+.chip-snapshot-wrap[data-mood='happy'] .snap-pose {
+  transform: translate(174px, 186px) rotate(-3deg);
+}
+
+.chip-snapshot-wrap[data-mood='wink'] .snap-pose {
+  transform: translate(178px, 194px) rotate(4deg);
+}
+
+.chip-snapshot-wrap[data-mood='spark'] .snap-pose {
+  transform: translate(172px, 182px) rotate(-10deg) scale(1.03);
+}
+
+.chip-snapshot-wrap[data-mood='sleepy'] .snap-pose {
+  transform: translate(174px, 210px) rotate(-9deg);
+}
+
+.chip-snapshot__chin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding-inline: 0.15rem;
+}
+
+.chip-snapshot__meta {
+  display: grid;
+  gap: 0.12rem;
+}
+
+.chip-snapshot__label {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.chip-snapshot__label em {
+  position: relative;
+  font-style: italic;
+  background: linear-gradient(transparent 54%, var(--play-green) 54% 96%, transparent 96%);
+  padding-inline: 0.15rem;
+}
+
+.chip-snapshot__frame {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary);
+}
+
+.chip-snapshot__shutter {
+  display: grid;
+  place-items: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  padding: 0;
+  border: 2.25px solid var(--ink);
+  border-radius: 50%;
+  background: var(--play-coral);
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  cursor: pointer;
+  transition:
+    transform 130ms ease,
+    box-shadow 130ms ease,
+    background-color 150ms ease;
+}
+
+.chip-snapshot__shutter span {
+  width: 1.15rem;
+  height: 1.15rem;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.chip-snapshot__shutter:hover,
+.chip-snapshot__shutter:focus-visible {
+  background: var(--play-yellow);
+  transform: translate(1px, 1px);
+  box-shadow: 1.5px 1.5px 0 var(--ink);
+}
+
+.chip-snapshot__shutter:active {
+  transform: translate(2.5px, 2.5px);
+  box-shadow: none;
+}
+
+/* Responsive & Reduced Motion                                                */
+
+@media (prefers-reduced-motion: reduce) {
+  .chip-snapshot,
+  .chip-snapshot__flash,
+  .chip-snapshot__dev {
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .snap-pose {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+html[data-motion='reduced'] .chip-snapshot,
+html[data-motion='reduced'] .chip-snapshot__flash,
+html[data-motion='reduced'] .chip-snapshot__dev {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-motion='reduced'] .snap-pose {
+  transition: none !important;
+  animation: none !important;
+}

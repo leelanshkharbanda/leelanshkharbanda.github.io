@@ -1,0 +1,413 @@
+@layer reset, tokens, base, components, playground, dithering, utilities;
+
+/* About alone uses the background, toolkit, and society blocks. */
+@layer components {
+  .leadership-section {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .toolkit-section {
+    border-block: 1px solid var(--rule);
+    background: var(--paper);
+  }
+
+  .toolkit-section {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .about-story {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .about-story__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(18rem, 0.75fr);
+    gap: clamp(2rem, 7vw, 7rem);
+  }
+
+  .about-principles {
+    align-self: start;
+    border-top: 4px solid var(--signal);
+    padding-top: 1.25rem;
+  }
+
+  .about-principles ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: principles;
+  }
+
+  .about-principles li {
+    position: relative;
+    padding: 1.25rem 0 1.25rem 3rem;
+    border-bottom: 1px solid var(--rule);
+    counter-increment: principles;
+  }
+
+  .about-principles li::before {
+    position: absolute;
+    top: 1.25rem;
+    left: 0;
+    color: var(--signal);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    content: '0' counter(principles);
+  }
+
+  .toolkit-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    border: 1px solid var(--rule);
+    background: var(--rule);
+  }
+
+  .toolkit-group {
+    min-width: 0;
+    padding: 1.5rem;
+    background: var(--paper);
+  }
+
+  .toolkit-group h3 {
+    font-size: 1.35rem;
+  }
+
+  .toolkit-group ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .toolkit-group li {
+    padding: 0.45rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--rule) 50%, transparent);
+    color: var(--secondary);
+    font-size: 0.95rem;
+  }
+
+  .leadership-card {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto;
+    gap: 2rem;
+    align-items: start;
+    padding: 2rem;
+    border: 1px solid var(--ink);
+    border-top: 4px solid var(--signal);
+  }
+
+  .leadership-card h3 {
+    font-size: 1.8rem;
+  }
+
+  .leadership-card p {
+    color: var(--secondary);
+  }
+
+  @media (max-width: 1100px) {
+    .toolkit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .leadership-card {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .about-story__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .toolkit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .toolkit-group {
+      border: 1px solid CanvasText;
+    }
+  }
+}
+
+@layer playground {
+  .leadership-section {
+    padding-block: clamp(4rem, 8vw, 7rem);
+  }
+
+  .toolkit-section {
+    border-block: 2px solid var(--ink);
+    background: rgb(246 242 231 / 92%);
+  }
+
+  .about-hero__intro {
+    max-width: 57ch;
+    color: var(--secondary);
+    font-size: clamp(1.12rem, 1.5vw, 1.35rem);
+  }
+}
+
+@layer playground {
+  .about-hero h1 {
+    max-width: 12ch;
+    margin-bottom: 1.25rem;
+    font-size: clamp(3.3rem, 6vw, 6.2rem);
+    line-height: 0.9;
+  }
+  .about-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(20rem, 0.92fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+    padding-block: clamp(3.5rem, 7vw, 6.5rem);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .curiosity-map {
+    position: relative;
+    border: 2px solid var(--ink);
+    border-radius: 1.5rem;
+    background: var(--play-lilac);
+    box-shadow: 8px 8px 0 var(--ink);
+    transform: rotate(2deg);
+  }
+
+  .curiosity-map svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .curiosity-map__text {
+    fill: var(--ink);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+  }
+
+  .curiosity-map__note {
+    position: absolute;
+    right: 1rem;
+    bottom: 1rem;
+    border: 1.5px solid var(--ink);
+    border-radius: 0.35rem;
+    padding: 0.5rem 0.7rem;
+    background: var(--play-yellow);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    transform: rotate(-5deg);
+  }
+
+  .about-story__grid {
+    grid-template-columns: minmax(0, 1.2fr) minmax(17rem, 0.8fr);
+    gap: clamp(2rem, 6vw, 6rem);
+  }
+
+  .about-principles {
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    border-top: 2px solid var(--ink);
+    padding: 1.25rem;
+    background: var(--play-green);
+    box-shadow: 6px 6px 0 var(--ink);
+    transform: rotate(1deg);
+  }
+
+  .about-principles li {
+    padding-left: 2.6rem;
+  }
+
+  .about-principles li::before {
+    color: var(--ink);
+    font-weight: 650;
+  }
+
+  .about-threads {
+    padding-bottom: clamp(4rem, 8vw, 7rem);
+  }
+
+  .about-thread-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .about-thread {
+    display: flex;
+    min-width: 0;
+    min-height: 12rem;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background: var(--paper);
+    box-shadow: 5px 5px 0 var(--ink);
+    text-decoration: none;
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .about-thread:nth-child(1) {
+    background: var(--play-green);
+  }
+
+  .about-thread:nth-child(2) {
+    background: var(--play-yellow);
+  }
+
+  .about-thread:nth-child(3) {
+    background: var(--play-pink);
+  }
+
+  .about-thread:hover,
+  .about-thread:focus-visible {
+    box-shadow: 2px 2px 0 var(--ink);
+    color: var(--ink);
+    transform: translate(3px, 3px) rotate(-1deg);
+  }
+
+  .about-thread__meta {
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    line-height: 1.5;
+    text-transform: uppercase;
+  }
+
+  .about-thread strong {
+    display: block;
+    font-family: var(--display);
+    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+    line-height: 1;
+  }
+
+  .about-thread > span:last-child {
+    font-family: var(--mono);
+    font-size: 0.66rem;
+  }
+
+  .toolkit-grid {
+    gap: 1.25rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .toolkit-group {
+    border: 2px solid var(--ink);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    background: var(--paper);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .toolkit-group:nth-child(2) {
+    background: var(--play-lilac);
+    transform: rotate(0.6deg);
+  }
+
+  .toolkit-group:nth-child(3) {
+    background: var(--play-yellow);
+    transform: rotate(-0.6deg);
+  }
+
+  .toolkit-group:nth-child(4) {
+    background: var(--play-green);
+  }
+
+  .toolkit-group h3 {
+    font-size: 1.45rem;
+  }
+
+  .toolkit-group li {
+    border-bottom-color: rgb(29 30 25 / 28%);
+    color: var(--ink);
+    font-size: 0.88rem;
+  }
+
+  .leadership-card {
+    border: 2px solid var(--ink);
+    border-radius: 1.2rem;
+    border-top: 2px solid var(--ink);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--play-pink);
+    box-shadow: 7px 7px 0 var(--ink);
+  }
+
+  .leadership-card p {
+    color: var(--ink);
+  }
+
+  @media (max-width: 1100px) {
+    .about-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .toolkit-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .about-thread-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .about-thread {
+      min-height: 9rem;
+    }
+  }
+
+  @media (max-width: 900px) {
+    .about-story__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .about-hero {
+      padding-block: 3rem;
+    }
+
+    .toolkit-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-thread {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  html[data-motion='reduced'] .about-thread {
+    transform: none !important;
+    transition: none !important;
+  }
+
+  @media (forced-colors: active) {
+    .curiosity-map,
+    .about-thread,
+    .toolkit-group,
+    .about-principles {
+      border: 2px solid CanvasText;
+    }
+  }
+
+  @media print {
+    .curiosity-map {
+      display: none !important;
+    }
+
+    .toolkit-group,
+    .about-principles,
+    .about-thread {
+      box-shadow: none;
+      transform: none;
+    }
+  }
+}

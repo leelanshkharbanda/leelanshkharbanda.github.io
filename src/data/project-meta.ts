@@ -1,4 +1,12 @@
 import type { WorkCategory } from '../scripts/site-actions';
+import {
+  cmosEvidence,
+  delayDisplay,
+  fsmEvidence,
+  speakerEvidence,
+  eerDisplay,
+} from './course-evidence.ts';
+import { moeEvidence, decodeLatencyDisplay, decodeSpeedupDisplay } from './moe-evidence.ts';
 
 export type ProjectCategory = Exclude<WorkCategory, 'all'>;
 
@@ -8,11 +16,53 @@ export interface ProjectTechMeta {
   target: string;
   metric: string;
   stackCell: string;
+  /** Plain-language purpose for scanning the project index. */
+  indexDescriptor: string;
   heroSpecs: readonly { label: string; value: string }[];
 }
 
+const { conditions, tinyMoeProse } = moeEvidence;
+const { lru, specHybrid } = tinyMoeProse;
+
 export const projectTechMeta: Record<string, ProjectTechMeta> = {
+  'cmos-standard-cells': {
+    indexDescriptor: 'Cell design and layout',
+    category: 'vlsi',
+    categoryLabel: 'VLSI / ARCH',
+    target: `${cmosEvidence.processNm} nm CMOS`,
+    metric: `${delayDisplay(cmosEvidence.inverter.afterPs)} ps extracted inverter delay (sim)`,
+    stackCell: 'Virtuoso · Calibre · ELDO',
+    heroSpecs: [
+      { label: 'Cell family', value: 'Inverter · NAND3 · XOR' },
+      { label: 'Evidence', value: 'Layout checks + extracted simulation' },
+    ],
+  },
+  'fsm-encoding': {
+    indexDescriptor: 'RTL state encoding',
+    category: 'vlsi',
+    categoryLabel: 'VLSI / ARCH',
+    target: 'Five-state Mealy controller',
+    metric: `${fsmEvidence.gray.cells} vs ${fsmEvidence.oneHot.cells} generic cells`,
+    stackCell: 'Verilog · Icarus · Yosys',
+    heroSpecs: [
+      { label: 'Compared', value: 'Gray and one-hot RTL' },
+      { label: 'Evidence', value: 'Coverage + generic synthesis' },
+    ],
+  },
+  'speaker-verification': {
+    indexDescriptor: 'Speaker checks in noise',
+    category: 'dsp',
+    categoryLabel: 'DSP / ML',
+    target: 'Speaker-disjoint evaluation',
+    metric: `${eerDisplay(speakerEvidence.cleanEer)} clean dev EER`,
+    stackCell: 'PyTorch · GMM-UBM',
+    heroSpecs: [
+      { label: 'Signal', value: 'Phase-derived cepstral features' },
+      { label: 'Evidence', value: 'Clean and noisy development trials' },
+    ],
+  },
   kladde: {
+    indexDescriptor: 'Offline encrypted journal',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Android 17 · API 37',
@@ -27,20 +77,22 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'chronos-dsp': {
+    indexDescriptor: 'Wireless channel simulator',
     category: 'dsp',
     categoryLabel: 'DSP / RF',
     target: 'Elixir + Rust NIF',
-    metric: '459 + 41 + 6 tests',
+    metric: 'v3.2.0 released',
     stackCell: 'Elixir · Phoenix · Rust',
     heroSpecs: [
-      { label: 'Target', value: '2D RF Scene · Elixir + Rust NIF' },
+      { label: 'Target', value: '3D RF Scene · Elixir + Rust NIF' },
       { label: 'Execution', value: 'Dirty CPU NIF · xorshift64*' },
-      { label: 'Key Result', value: '459 Elixir + 41 prop + 6 Rust tests' },
+      { label: 'CI (Nov 25)', value: '459 Elixir + 41 prop + 6 Rust tests' },
       { label: 'Stack', value: 'Elixir · Phoenix · LiveView · Rust' },
-      { label: 'Release', value: 'v0.3.0 · Solo' },
+      { label: 'Release', value: 'v3.2.0 · Solo' },
     ],
   },
   'life-os': {
+    indexDescriptor: 'Local information retrieval',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Tauri 2 Desktop',
@@ -55,6 +107,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   'modulation-studio': {
+    indexDescriptor: 'Browser modulation lab',
     category: 'dsp',
     categoryLabel: 'DSP / RF',
     target: 'Browser Canvas 2D',
@@ -63,54 +116,67 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     heroSpecs: [
       { label: 'Target', value: 'Browser DSP · Zero Backend' },
       { label: 'Schemes', value: 'AM/FM/PM · BPSK/QPSK/16-QAM' },
-      { label: 'Key Result', value: '66 Vitest tests · Live on Pages' },
+      { label: 'CI (Nov 25)', value: '66 Vitest tests passed' },
       { label: 'Stack', value: 'JavaScript · Canvas 2D · FFT' },
       { label: 'Credit', value: 'Team project · 2 people' },
     ],
   },
   'hpc-boost': {
+    indexDescriptor: 'CPU malware detection',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'x86-64 KVM PMU',
-    metric: '0.889 F1 · 4 PMUs',
+    metric: '0.889 F1 · 45 binaries',
     stackCell: 'Python · XGBoost',
     heroSpecs: [
       { label: 'Target', value: 'x86-64 KVM · 4 PMU Counters' },
-      { label: 'Dataset', value: '45 binaries · 225 runs · 715 sets' },
+      { label: 'Earlier study', value: '45 binaries · 225 runs · 715 sets' },
       { label: 'Key Result', value: '0.889 F1 · 0.886 bal. accuracy' },
       { label: 'Stack', value: 'Python · PMU · XGBoost' },
       { label: 'Status', value: 'Research · Measured traces' },
     ],
   },
   'moe-memory-wall': {
+    indexDescriptor: 'GPU expert prefetch',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
-    target: 'H100 80 GB Sim',
-    metric: '1.27× vs LRU (sim)',
+    target: `${conditions.gpu} ${conditions.memoryGB} GB Sim`,
+    metric: `${decodeSpeedupDisplay(specHybrid.speedup)} vs LRU (sim)`,
     stackCell: 'C++ · LLMSimulator',
     heroSpecs: [
-      { label: 'Target', value: '80 GB H100 Sim · C=64 HBM' },
-      { label: 'Latency', value: '16.65 vs 21.18 ms/tok (sim)' },
-      { label: 'Key Result', value: '1.27× TinyMoE-prose decode (sim)' },
+      {
+        label: 'Target',
+        value: `${conditions.memoryGB} GB ${conditions.gpu} Sim · C=${conditions.cacheExperts} HBM`,
+      },
+      {
+        label: 'Latency',
+        value: `${decodeLatencyDisplay(specHybrid.totalMs)} vs ${decodeLatencyDisplay(lru.totalMs)} ms/tok (sim)`,
+      },
+      {
+        label: 'Key Result',
+        value: `${decodeSpeedupDisplay(specHybrid.speedup)} ${tinyMoeProse.workload.replace(' ', '-')} decode (sim)`,
+      },
       { label: 'Stack', value: 'C++ · Python · LLMSimulator' },
       { label: 'Credit', value: 'Group coursework · Simulation' },
     ],
   },
   'riscv-simulator': {
+    indexDescriptor: 'CPU instruction simulator',
     category: 'vlsi',
     categoryLabel: 'VLSI / ARCH',
     target: 'RV32I Subset',
-    metric: '32 regs · 64 KB mem',
+    metric: '32 regs · 32 words',
     stackCell: 'Python · RV32I ISA',
     heroSpecs: [
       { label: 'Target', value: 'RV32I Subset · 32-bit Words' },
-      { label: 'Model', value: '32 Registers · 64 KB Memory' },
+      { label: 'Model', value: '32 Registers · 128 KiB allocated' },
       { label: 'Key Result', value: 'Two-pass assembler + trace' },
       { label: 'Stack', value: 'Python · R/I/S/B/J encoding' },
       { label: 'Credit', value: 'Team project · 4 people' },
     ],
   },
   'university-erp': {
+    indexDescriptor: 'Campus admin system',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Java 17 + MySQL 8',
@@ -125,6 +191,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
     ],
   },
   tasveer: {
+    indexDescriptor: 'Media society archive',
     category: 'systems',
     categoryLabel: 'SYSTEMS',
     target: 'Static · Pages',
@@ -135,7 +202,7 @@ export const projectTechMeta: Record<string, ProjectTechMeta> = {
       { label: 'Structure', value: 'THE ROLL · THE CREW' },
       { label: 'Key Result', value: 'Live IIITD media society archive' },
       { label: 'Stack', value: 'HTML · CSS · JavaScript · GSAP' },
-      { label: 'Role', value: 'Event lead & coordinator' },
+      { label: 'Role', value: 'Coordinator · former event lead' },
     ],
   },
 };

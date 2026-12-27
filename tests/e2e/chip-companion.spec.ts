@@ -77,6 +77,45 @@ test('chip companion eyes track pointer, settle with no idle loop, and react to 
   await expect(chip).toHaveAttribute('data-mood', 'curious');
 });
 
+test('chip responds on pointer-down, commits on release, and recovers interrupted presses', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const chip = page.locator('[data-chip-companion]');
+  const trigger = page.locator('[data-chip-trigger]');
+  const box = await trigger.boundingBox();
+  expect(box).not.toBeNull();
+  const x = box!.x + box!.width / 2;
+  const y = box!.y + box!.height / 2;
+  const displacement = () =>
+    chip.evaluate((el) => Number.parseFloat(el.style.getPropertyValue('--chip-press')));
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect.poll(displacement).toBeGreaterThan(3);
+  await expect(chip).toHaveAttribute('data-mood', 'curious');
+  await page.mouse.up();
+  await expect(chip).toHaveAttribute('data-mood', 'happy');
+
+  // Leaving the button while held must not activate it on release.
+  await page.mouse.down();
+  await expect.poll(displacement).toBeGreaterThan(2);
+  await page.mouse.move(2, 2);
+  await page.mouse.up();
+  await expect(chip).toHaveAttribute('data-mood', 'happy');
+
+  await page.mouse.move(x, y);
+  for (let i = 0; i < 5; i++) await page.mouse.click(x, y);
+  await expect(chip).toHaveAttribute('data-mood', 'happy');
+  await expect.poll(async () => Math.abs(await displacement())).toBeLessThan(0.1);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.mouse.down();
+  await expect.poll(displacement).toBe(0);
+  await page.mouse.up();
+  await expect(chip).toHaveAttribute('data-mood', 'wink');
+});
+
 test('chip companion respects OS and site reduced-motion settings', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');

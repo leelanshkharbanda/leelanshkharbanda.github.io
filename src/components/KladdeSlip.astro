@@ -1,246 +1,76 @@
 ---
-// Compact full-width latest-release slip for Kladde on Home.
-// Uses no .project-card selectors so existing grid/card contracts stay untouched.
+import { getProjectDatum } from '../data/curation';
 ---
 
-<a class="kladde-slip" href="/work/kladde/" data-kladde-slip>
-  <span class="kladde-slip__art" aria-hidden="true">
-    <span class="kladde-slip__page kladde-slip__page--back"></span>
-    <span class="kladde-slip__page kladde-slip__page--mid"></span>
-    <span class="kladde-slip__cover">
-      <img src="/kladde.png" width="128" height="128" alt="" loading="lazy" decoding="async" />
+<a
+  id="kladde-release"
+  class="release-note"
+  href="/work/kladde/?from=home&at=kladde-release"
+  data-kladde-slip
+>
+  <img src="/kladde.png" width="64" height="64" alt="" loading="lazy" decoding="async" />
+  <span class="release-note__body">
+    <span class="release-note__source">
+      <span class="field-folio">{getProjectDatum('kladde')}</span>
+      Software release · Android
     </span>
-  </span>
-  <span class="kladde-slip__body">
-    <span class="kladde-slip__meta">
-      <span class="kladde-slip__badge">Latest release</span>
-      <span>Android · Offline</span>
+    <strong class="release-note__title">
+      Kladde <span aria-hidden="true">→</span>
+    </strong>
+    <span class="release-note__copy">
+      A private, offline journal for text, photos and voice notes.
     </span>
-    <span class="kladde-slip__title">Kladde</span>
-    <span class="kladde-slip__copy">
-      A private offline Android journal for text notes, photos, and voice notes.
-    </span>
-  </span>
-  <span class="kladde-slip__cta" aria-hidden="true">
-    Open <span class="kladde-slip__arrow">→</span>
   </span>
 </a>
 
 <style>
-  .kladde-slip {
-    position: relative;
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+  :global(html:has(#kladde-release:target)) {
+    scroll-behavior: auto;
+  }
+  .release-note {
+    display: flex;
     align-items: center;
-    gap: clamp(1rem, 2.5vw, 2rem);
-    margin-top: clamp(1.75rem, 3vw, 2.5rem);
-    padding: 0.95rem clamp(1.1rem, 2.4vw, 1.85rem);
-    border: 2px solid var(--ink);
-    border-left: 14px solid #e6642b;
-    border-radius: 0.45rem 1rem 1rem 0.45rem;
-    background: linear-gradient(
-      96deg,
-      color-mix(in srgb, #ff8567 16%, #fbf8f0) 0%,
-      #fbf8f0 48%,
-      color-mix(in srgb, #ffdc63 14%, #fbf8f0) 100%
-    );
-    box-shadow: 5px 5px 0 var(--ink);
-    color: var(--ink);
+    gap: clamp(0.9rem, 2vw, 1.6rem);
+    margin-block: clamp(1.5rem, 3vw, 2.75rem);
+    padding-block: clamp(1rem, 2vw, 1.5rem);
+    border-block: 1px solid var(--field-rule);
+    color: var(--field-ink);
     text-decoration: none;
-    transition:
-      transform 220ms cubic-bezier(0.175, 0.885, 0.12, 1.35),
-      box-shadow 220ms ease;
   }
-
-  .kladde-slip::after {
-    position: absolute;
-    right: 1.5rem;
-    top: -10px;
-    width: 18px;
-    height: 18px;
-    border: 2px solid var(--ink);
-    border-top: 0;
-    background: #e6642b;
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
-    pointer-events: none;
-    transition: transform 240ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
-    content: '';
+  .release-note img {
+    flex: none;
+    width: clamp(3.25rem, 6vw, 4rem);
+    height: auto;
+    border-radius: 20%;
   }
-
-  .kladde-slip:is(:hover, :focus-visible) {
-    transform: translate(-2px, -3px);
-    box-shadow: 8px 8px 0 var(--ink);
-  }
-
-  .kladde-slip:focus-visible {
-    outline: 3px solid var(--ink);
-    outline-offset: 4px;
-  }
-
-  .kladde-slip__art {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 72px;
-    height: 72px;
-    flex-shrink: 0;
-  }
-
-  .kladde-slip__page,
-  .kladde-slip__cover {
-    position: absolute;
-    inset: 4px;
-    border: 2px solid var(--ink);
-    border-radius: 0.6rem;
-    transform-origin: 18% 85%;
-    transition: transform 320ms cubic-bezier(0.175, 0.885, 0.12, 1.45);
-  }
-
-  .kladde-slip__page--back {
-    background: #ffdc63;
-    transform: rotate(-4deg) translate(2px, 2px);
-  }
-
-  .kladde-slip__page--mid {
-    background: #fbf8f0;
-    transform: rotate(-1deg) translate(1px, 1px);
-  }
-
-  .kladde-slip__cover {
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    background: #e6642b;
-    box-shadow: 2px 2px 0 var(--ink);
-  }
-
-  .kladde-slip__cover img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .kladde-slip:is(:hover, :focus-visible) .kladde-slip__page--back {
-    transform: rotate(15deg) translate(9px, -3px);
-  }
-
-  .kladde-slip:is(:hover, :focus-visible) .kladde-slip__page--mid {
-    transform: rotate(7deg) translate(5px, -2px);
-  }
-
-  .kladde-slip:is(:hover, :focus-visible) .kladde-slip__cover {
-    transform: rotate(-5deg) translate(-2px, -2px);
-  }
-
-  .kladde-slip:is(:hover, :focus-visible)::after {
-    transform: translateY(3px);
-  }
-
-  .kladde-slip__body {
-    display: flex;
+  .release-note__body {
     min-width: 0;
-    flex-direction: column;
-    gap: 0.22rem;
+    display: grid;
+    justify-items: start;
+    gap: 0.2rem;
   }
-
-  .kladde-slip__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.45rem 0.7rem;
-    font-family: var(--mono);
-    font-size: 0.64rem;
-    font-weight: 600;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--secondary);
-  }
-
-  .kladde-slip__badge {
-    padding: 0.16rem 0.48rem;
-    border: 1.5px solid var(--ink);
-    border-radius: 999px;
-    background: var(--play-yellow);
-    color: var(--ink);
-    font-weight: 700;
-  }
-
-  .kladde-slip__title {
-    font-family: var(--display);
-    font-size: clamp(1.35rem, 2.2vw, 1.85rem);
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-  }
-
-  .kladde-slip__copy {
-    max-width: 56ch;
-    font-size: 0.96rem;
-    line-height: 1.4;
-    color: var(--secondary);
-  }
-
-  .kladde-slip__cta {
+  .release-note__source {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.45rem 0.85rem;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    background: var(--paper);
-    box-shadow: 2px 2px 0 var(--ink);
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    white-space: nowrap;
-    transition: background-color 160ms ease;
+    gap: 0.55rem;
+    font: 600 0.85rem/1.3 var(--body);
+    color: var(--field-deep);
   }
-
-  .kladde-slip:is(:hover, :focus-visible) .kladde-slip__cta {
-    background: var(--play-green);
+  .release-note__title {
+    color: var(--field-blue);
+    font: 700 clamp(1.45rem, 2.25vw, 2rem)/1.2 var(--display);
+    letter-spacing: -0.035em;
   }
-
-  .kladde-slip__arrow {
-    display: inline-block;
-    transition: transform 200ms cubic-bezier(0.175, 0.885, 0.12, 1.5);
+  .release-note__copy {
+    font: 400 1rem/1.45 var(--body);
+    color: var(--secondary);
   }
-
-  .kladde-slip:is(:hover, :focus-visible) .kladde-slip__arrow {
-    transform: translateX(3px);
+  .release-note:is(:hover, :focus-visible) .release-note__title {
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
   }
-
-  @media (max-width: 680px) {
-    .kladde-slip {
-      grid-template-columns: auto minmax(0, 1fr);
-    }
-
-    .kladde-slip__cta {
-      grid-column: 1 / -1;
-      justify-self: start;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .kladde-slip,
-    .kladde-slip::after,
-    .kladde-slip__page,
-    .kladde-slip__cover,
-    .kladde-slip__cta,
-    .kladde-slip__arrow {
-      transition: none !important;
-      transform: none !important;
-    }
-  }
-
-  html[data-motion='reduced'] .kladde-slip,
-  html[data-motion='reduced'] .kladde-slip::after,
-  html[data-motion='reduced'] .kladde-slip__page,
-  html[data-motion='reduced'] .kladde-slip__cover,
-  html[data-motion='reduced'] .kladde-slip__cta,
-  html[data-motion='reduced'] .kladde-slip__arrow {
-    transition: none !important;
-    transform: none !important;
+  .release-note:focus-visible {
+    outline: 2px solid var(--field-blue);
+    outline-offset: 3px;
   }
 </style>

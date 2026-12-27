@@ -38,7 +38,8 @@ test('prose surfaces use a stable paper background', async ({ page }) => {
     await page.goto(surface.route);
     await expect(page.locator(surface.selector)).toHaveCSS(
       'background-color',
-      'rgb(246, 242, 231)',
+      // The inviting cover uses lighter folio stock; reading pages keep the original paper.
+      surface.route === '/' ? 'rgb(251, 249, 239)' : 'rgb(246, 242, 231)',
     );
   }
 });
@@ -58,7 +59,8 @@ test('print media removes dither paper surfaces', async ({ page }) => {
 test('résumé text stays readable with the dither field visible', async ({ page }) => {
   await page.goto('/resume/');
   await page.evaluate(() => document.fonts.ready);
-  await expect(page.locator('[data-dither-field]')).toHaveAttribute('data-ready', 'true');
+  await expect(page.locator('[data-dither-field]')).toHaveAttribute('data-motion', 'static');
+  await expect(page.locator('[data-dither-field]')).toHaveCSS('opacity', '0');
 
   const resume = page.locator('.resume-page');
   const withDither = await resume.screenshot();

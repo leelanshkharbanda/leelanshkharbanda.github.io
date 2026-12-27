@@ -2,25 +2,51 @@
 import '../styles/global.css';
 import '../styles/playground.css';
 import '../styles/dithering.css';
+import '../styles/blue-atlas.css';
+import '../styles/fieldbook-a.css';
 import { ClientRouter } from 'astro:transitions';
 import CommandConsole from '../components/CommandConsole.astro';
 import Footer from '../components/Footer.astro';
 import DiagramInspector from '../components/DiagramInspector.astro';
 import Header from '../components/Header.astro';
 import { site } from '../data/site';
+import { homepageProjects, resumeProjects } from '../data/curation';
+import { workCategories, workReturnTargets, workViewPolicy } from '../scripts/work-return';
+import caseReturnBootstrap from '../scripts/case-return-bootstrap.js?raw';
 
 interface Props {
   title: string;
   description: string;
   noindex?: boolean;
-  viewTransitions?: boolean;
+  socialImage?: string;
+  socialImageAlt?: string;
 }
 
-const { title, description, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  noindex = false,
+  socialImage: socialImagePath = '/og.png?v=2',
+  socialImageAlt = 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch',
+} = Astro.props;
 const origin = Astro.site!;
 const canonical = new URL(Astro.url.pathname, origin);
-const socialImage = new URL('/og.png?v=2', origin);
+const socialImage = new URL(socialImagePath, origin);
 const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
+const caseReturnConfig = {
+  home: homepageProjects,
+  resume: ['hpc-boost', ...resumeProjects],
+  bench: ['cmos-standard-cells', 'fsm-encoding', 'speaker-verification'],
+  categories: workCategories,
+  workTargets: Object.values(workReturnTargets),
+  view: workViewPolicy,
+};
+const earlyCaseReturn =
+  '(()=>{' +
+  caseReturnBootstrap +
+  'mountCaseReturn(' +
+  JSON.stringify(caseReturnConfig) +
+  ');})();';
 const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -69,13 +95,15 @@ const structuredData = {
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Leelansh Kharbanda — ECE undergrad at IIIT Delhi" />
+    <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={socialImage} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
-    <ClientRouter />
+    <ClientRouter fallback="swap" />
+    <script is:inline set:html={earlyCaseReturn} />
     <script is:inline>
       (() => {
         const applyMotion = (doc) => {
@@ -99,22 +127,65 @@ const structuredData = {
         window.addEventListener('resize', syncScrollbarWidth, { passive: true });
         document.addEventListener('astro:before-swap', (event) => {
           applyMotion(event.newDocument);
-          if (
-            (document.documentElement.dataset.motion === 'reduced' ||
-              matchMedia('(prefers-reduced-motion: reduce)').matches) &&
-            event.viewTransition
-          ) {
+          // Let the router resolve a real cross-route fragment in place, not
+          // smooth-scroll from the top of the newly swapped document. History
+          // traversal keeps the browser/router's saved scroll position.
+          const crossingRoute =
+            event.from.pathname !== event.to.pathname || event.from.search !== event.to.search;
+          if (event.navigationType !== 'traverse' && crossingRoute && event.to.hash) {
+            try {
+              const target = event.newDocument.getElementById(
+                decodeURIComponent(event.to.hash.slice(1)),
+              );
+              if (target) event.newDocument.documentElement.setAttribute('data-route-anchor', '');
+            } catch {
+              // A malformed fragment remains ordinary browser navigation.
+            }
+          }
+          const reduced =
+            document.documentElement.dataset.motion === 'reduced' ||
+            matchMedia('(prefers-reduced-motion: reduce)').matches;
+          // An exact return is actionable as soon as its destination exists.
+          // Native snapshot overlays otherwise swallow early taps over the new page.
+          if (event.viewTransition) {
+            event.viewTransition.ready.catch((reason) => {
+              if (reason?.name !== 'AbortError') throw reason;
+            });
             event.viewTransition.skipTransition();
+          }
+          // A real folio carries from each question into its evidence. Emphasize
+          // that existing locator, without moving the page or capturing input.
+          const source = event.sourceElement;
+          if (
+            !reduced &&
+            event.navigationType !== 'traverse' &&
+            source instanceof Element &&
+            !source.matches(':focus-visible') &&
+            ((source.closest('#opening-note') && event.to.hash === '#course-evidence') ||
+              (source.closest('[data-work-discovery]') && event.to.hash === '#prefetch-comparison'))
+          ) {
+            event.newDocument
+              .querySelector(event.to.hash + ' .proof-page-mark .field-folio')
+              ?.setAttribute('data-folio-arrival', '');
           }
         });
         document.addEventListener('astro:after-swap', () => {
           applyMotion(document);
           syncScrollbarWidth();
         });
+        document.addEventListener('astro:page-load', () => {
+          const root = document.documentElement;
+          if (root.hasAttribute('data-route-anchor')) {
+            requestAnimationFrame(() => root.removeAttribute('data-route-anchor'));
+          }
+        });
       })();
     </script>
   </head>
-  <body>
+  <body
+    class="blue-atlas fieldbook-a"
+    data-dither-visible={Astro.url.pathname === '/' ? 'true' : undefined}
+  >
     <a class="skip-link" href="#main-content">
       Skip to content
     </a>
@@ -139,8 +210,6 @@ const structuredData = {
       import '../scripts/header-nav';
       import '../scripts/command-console';
       import '../scripts/closing-instrument';
-      import '../scripts/work-index';
-      import '../scripts/home-hero';
       import '../scripts/diagrams';
       import { initDiagramInspector } from '../scripts/diagram-inspector';
 

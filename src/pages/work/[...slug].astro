@@ -1,12 +1,23 @@
 ---
+import '../../styles/case-route.css';
+import '../../styles/trace-inspector.css';
+import '../../styles/case-field-sheets.css';
 import type { CollectionEntry } from 'astro:content';
 import { getCollection, getEntry, render } from 'astro:content';
+import PrefetchComparison from '../../components/PrefetchComparison.astro';
+import CaseSourceLinks from '../../components/CaseSourceLinks.astro';
+import ProofPageMark from '../../components/ProofPageMark.astro';
+import CourseEvidence from '../../components/CourseEvidence.astro';
+import RvBranchTrace from '../../components/RvBranchTrace.astro';
 import KladdeVisual from '../../components/KladdeVisual.astro';
+import ArchiveExhibit from '../../components/ArchiveExhibit.astro';
 import ProjectVisual from '../../components/ProjectVisual.astro';
-import TraceInspector from '../../components/react/TraceInspector.tsx';
+import TraceInspector from '../../components/TraceInspector.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { archiveProjects, featuredProjects } from '../../data/curation';
+import { getProjectDatum, resumeProjects } from '../../data/curation';
 import { projectTechMeta } from '../../data/project-meta';
+import { getRelatedProject } from '../../data/related-projects';
+import { getProjectSocialMetadata } from '../../data/project-social';
 import { SIGNAL_STAGES, formatSignalMetric } from '../../lib/signal-model';
 import { roleLabels, statusLabels } from '../../data/site';
 
@@ -25,73 +36,181 @@ interface Props {
 const { project } = Astro.props;
 const { data } = project;
 const { Content, headings } = await render(project);
-const order = [...featuredProjects, ...archiveProjects];
-const currentIndex = order.indexOf(project.id as (typeof order)[number]);
-const nextSlug = order[(currentIndex + 1) % order.length];
-const nextProject = await getEntry('projects', nextSlug);
+const relation = getRelatedProject(project.id);
+const nextProject = await getEntry('projects', relation.slug);
 const credit = data.creditLabel
   ? data.creditLabel
   : data.teamSize
     ? `${roleLabels[data.role]} · ${data.teamSize} people`
     : roleLabels[data.role];
 const description = data.metaDescription;
-const pageTitle = data.title.includes(':') ? data.title.split(':')[0] : data.title;
-const projectDatum = `P-${String(Math.max(0, currentIndex) + 1).padStart(2, '0')}`;
+const titleBreak = data.title.indexOf(':');
+const pageTitle = titleBreak >= 0 ? data.title.slice(0, titleBreak) : data.title;
+const projectDatum = getProjectDatum(project.id);
+const social = getProjectSocialMetadata(project.id);
 const evidenceIds = data.results.map((_, index) => `E-${String(index + 1).padStart(2, '0')}`);
 const meta = projectTechMeta[project.id];
+const proofFirst = project.id === 'chronos-dsp' || Boolean(data.evidenceNote);
+// On this case, the comparison answers the opening question before its architecture schematic.
+const comparisonFirst = project.id === 'moe-memory-wall';
+const evidenceFirst = proofFirst || comparisonFirst;
+const heroSpecs = meta?.heroSpecs.filter((spec) => spec.label !== 'Credit') ?? [];
+const heroCredit = meta?.heroSpecs.find((spec) => spec.label === 'Credit')?.value ?? credit;
+const resumeLinked =
+  project.id === 'hpc-boost' || resumeProjects.some((slug) => slug === project.id);
+const primaryEvidence =
+  project.id === 'moe-memory-wall'
+    ? { href: '#prefetch-comparison', text: 'Compare prefetch policies' }
+    : project.id === 'chronos-dsp'
+      ? { href: '#trace-title', text: 'Explore the signal path' }
+      : project.id === 'riscv-simulator'
+        ? { href: '#riscv-branch-trace', text: 'Compare branch paths' }
+        : data.evidenceNote
+          ? { href: '#course-evidence', text: 'See the lab results' }
+          : data.results.length > 0
+            ? { href: '#ledger-title', text: 'View results & sources' }
+            : null;
+const hasReferences =
+  !comparisonFirst &&
+  ((!evidenceFirst && heroSpecs.length > 0) ||
+    data.links.length > 0 ||
+    (data.results.length > 0 && primaryEvidence?.href !== '#ledger-title'));
 const tocLinks = [
+  ...(data.evidenceNote ? [{ slug: 'course-evidence', text: 'Lab results' }] : []),
+  ...(project.id === 'moe-memory-wall'
+    ? [{ slug: 'prefetch-comparison', text: 'Compare policies' }]
+    : []),
   ...(project.id === 'chronos-dsp' ? [{ slug: 'trace-title', text: 'Signal path' }] : []),
+  ...(project.id === 'riscv-simulator'
+    ? [
+        { slug: 'riscv-branch-trace', text: 'Branch paths' },
+        { slug: 'riscv-encoding', text: 'Encoding diagram' },
+      ]
+    : []),
   ...(data.results.length > 0 ? [{ slug: 'ledger-title', text: 'Results & links' }] : []),
   ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text })),
 ];
 ---
 
-<BaseLayout title={pageTitle} description={description} viewTransitions>
-  <article class={`case-study case-study--${data.depth}`}>
-    <header class="case-hero page-shell">
-      <a class="back-link" href="/work/">
-        <span class="back-link__arrow" aria-hidden="true">
-          ←
-        </span>{' '}
-        Back to work
-      </a>
-      <p class="eyebrow">
-        {projectDatum} · {statusLabels[data.status]}
-      </p>
-      <h1 data-hero-split>{data.title}</h1>
-      <p class="case-hero__summary">{data.summary}</p>
-
-      <dl class="spec-strip">
-        <div>
-          <dt>Team</dt>
-          <dd>{credit}</dd>
+<BaseLayout
+  title={pageTitle}
+  description={description}
+  socialImage={social.image}
+  socialImageAlt={social.alt}
+>
+  <article
+    class:list={[`case-study case-study--${data.depth}`, { 'case-study--proof-first': proofFirst }]}
+  >
+    <header class="case-hero page-shell" id="case-overview">
+      <div class="field-case-masthead">
+        <div class="field-case-register">
+          <p class="eyebrow">
+            <span class="field-folio">{projectDatum}</span> {statusLabels[data.status]}
+          </p>
+          <p class="case-hero__credit">{heroCredit}</p>
         </div>
-        {meta?.heroSpecs.map((spec) => (
-          <div>
-            <dt>{spec.label}</dt>
-            <dd>{spec.value}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <div class="case-links">
-        {data.links.map((link) => (
-          <a
-            class="button button--secondary"
-            href={link.url}
-            target="_blank"
-            rel="noreferrer noopener"
-          >
-            {link.label} <span aria-hidden="true">↗</span>
-          </a>
-        ))}
+        <a class="back-link" data-work-return href="/work/">
+          <span class="back-link__arrow" aria-hidden="true">
+            ←
+          </span>{' '}
+          <span data-back-label>Back to work</span>
+        </a>
       </div>
+      <script is:inline>
+        if (document.readyState === 'loading')
+          window.__portfolioCaseReturn?.(document, new URL(location.href));
+      </script>
+      {project.id === 'kladde' && (
+        <noscript>
+          <a class="quiet-link" href="/#kladde-release">
+            Back to the Kladde release
+          </a>
+        </noscript>
+      )}
+      {resumeLinked && (
+        <noscript>
+          <a class="quiet-link" href={`/resume/#resume-project-${project.id}`}>
+            Back to résumé
+          </a>
+        </noscript>
+      )}
+      <h1 data-hero-split>
+        {titleBreak >= 0 ? (
+          <>
+            {data.title.slice(0, titleBreak + 1)}
+            <span class="case-heading-subtitle">{data.title.slice(titleBreak + 1)}</span>
+          </>
+        ) : (
+          data.title
+        )}
+      </h1>
+      <p class="case-hero__summary">{data.summary}</p>
+      {primaryEvidence && (
+        <div class="case-hero__actions">
+          <div class="case-primary-action">
+            <a class="button button--primary" href={primaryEvidence.href}>
+              {primaryEvidence.text} <span aria-hidden="true">↓</span>
+            </a>
+            {proofFirst && (
+              <a href="#overview" class="arrow-link case-story-link">
+                Read the project <span aria-hidden="true">↓</span>
+              </a>
+            )}
+          </div>
+          {comparisonFirst && (
+            <a class="arrow-link case-ledger-jump" href="#ledger-title">
+              Results &amp; sources <span aria-hidden="true">↓</span>
+            </a>
+          )}
+        </div>
+      )}
     </header>
+    {hasReferences && (
+      <section class="page-shell case-reference" aria-label="Project reference">
+        {!evidenceFirst && heroSpecs.length > 0 && (
+          <dl class="spec-strip">
+            {heroSpecs.map((spec) => (
+              <div>
+                <dt>{spec.label}</dt>
+                <dd>{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        <CaseSourceLinks
+          links={data.links}
+          showLedger={data.results.length > 0 && primaryEvidence?.href !== '#ledger-title'}
+          inlineArrow
+        />
+      </section>
+    )}
 
     <div class="page-shell case-body">
+      {(project.id === 'university-erp' || project.id === 'tasveer') && (
+        <ArchiveExhibit projectId={project.id} variant="hero" />
+      )}
       {project.id === 'kladde' && <KladdeVisual variant="hero" caption={data.diagramCaption} />}
 
-      {data.diagram !== 'none' && (
+      {project.id === 'riscv-simulator' && (
+        <>
+          <RvBranchTrace projectTitle={pageTitle} credit={heroCredit} />
+          <details class="rv-diagram-disclosure" id="riscv-encoding">
+            <summary>Instruction encoding and state diagram</summary>
+            <ProjectVisual
+              id={`case-${project.id}`}
+              diagram={data.diagram}
+              alt={data.diagramAlt}
+              caption={data.diagramCaption}
+              variant="hero"
+              transitionName={`project-${project.id}`}
+              projectTitle={pageTitle}
+              credit={credit}
+            />
+          </details>
+        </>
+      )}
+
+      {data.diagram !== 'none' && project.id !== 'riscv-simulator' && !evidenceFirst && (
         <ProjectVisual
           id={`case-${project.id}`}
           diagram={data.diagram}
@@ -104,6 +223,18 @@ const tocLinks = [
         />
       )}
 
+      {comparisonFirst && (
+        <>
+          <PrefetchComparison projectTitle={pageTitle} credit={heroCredit} />
+          <div class="case-source-rail">
+            <p class="datum-label">Supporting material</p>
+            <CaseSourceLinks links={data.links} showLedger={false} />
+          </div>
+        </>
+      )}
+      {data.evidenceNote && (
+        <CourseEvidence slug={project.id} projectTitle={pageTitle} credit={heroCredit} />
+      )}
       {project.id === 'chronos-dsp' && (
         <section class="trace-section case-breakout" aria-labelledby="trace-title">
           <div class="trace-section__heading">
@@ -114,10 +245,9 @@ const tocLinks = [
               output.
             </p>
           </div>
+          <ProofPageMark slug={project.id} title={pageTitle} credit={heroCredit} />
           <div class="trace-inspector-shell">
-            <!-- html-validate-disable void-style -->
-            <TraceInspector client:idle />
-            <!-- html-validate-enable void-style -->
+            <TraceInspector />
           </div>
           <details class="trace-static-details">
             <summary>Stage table</summary>
@@ -154,32 +284,95 @@ const tocLinks = [
         </section>
       )}
 
+      {evidenceFirst && heroSpecs.length > 0 && (
+        <section class="case-proof-facts" aria-labelledby="proof-facts-title">
+          <h2 class="datum-label" id="proof-facts-title">
+            Project details
+          </h2>
+          <dl class="spec-strip">
+            {heroSpecs.map((spec) => (
+              <div>
+                <dt>{spec.label}</dt>
+                <dd>{spec.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
+      {evidenceFirst && data.diagram !== 'none' && (
+        <ProjectVisual
+          id={`case-${project.id}`}
+          diagram={data.diagram}
+          alt={data.diagramAlt}
+          caption={data.diagramCaption}
+          variant="hero"
+          transitionName={`project-${project.id}`}
+          projectTitle={pageTitle}
+          credit={credit}
+        />
+      )}
+
       {data.results.length > 0 && (
         <section class="evidence-ledger case-breakout" aria-labelledby="ledger-title">
           <div class="evidence-ledger__heading">
-            <p class="datum-label">HIGHLIGHTS</p>
             <h2 id="ledger-title">Results &amp; links</h2>
+            {primaryEvidence?.href === '#ledger-title' && (
+              <a class="ledger-return" href="/work/" data-proof-return>
+                <span aria-hidden="true">←</span>
+                <span data-back-label>Projects</span>
+              </a>
+            )}
+            <p class="datum-label">
+              {projectDatum} · {heroCredit}
+            </p>
           </div>
-          <section class="table-scroll" tabindex="0" aria-label="Project results">
-            <table>
-              <thead>
-                <tr>
-                  <th scope="col">Item</th>
-                  <th scope="col">Result</th>
-                  <th scope="col">Notes</th>
-                  <th scope="col">Link</th>
+          <script is:inline>
+            if (document.readyState === 'loading')
+              window.__portfolioCaseReturn?.(document, new URL(location.href));
+          </script>
+          <section class="table-scroll" aria-label="Project results">
+            <!-- [html-validate-disable no-redundant-role -- Explicit roles retain native table semantics in a responsive evidence register.] -->
+            <table role="table" aria-labelledby="ledger-title">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">
+                    Item
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Result
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Notes
+                  </th>
+                  <th scope="col" role="columnheader">
+                    Link
+                  </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {data.results.map((result, index) => (
-                  <tr>
-                    <th scope="row">
+                  <tr role="row">
+                    <th scope="row" role="rowheader">
                       <span class="evidence-id">{evidenceIds[index]}</span>
                       {result.claim}
+                      <small class="evidence-kind">
+                        {
+                          {
+                            artifact: 'Artifact',
+                            simulation: 'Simulation',
+                            measured: 'Measured',
+                            mixed: 'Mixed evidence',
+                          }[result.evidenceClass]
+                        }
+                      </small>
                     </th>
-                    <td data-label="Result">{result.value}</td>
-                    <td data-label="Notes">{result.method}</td>
-                    <td data-label="Link">
+                    <td role="cell" data-label="Result">
+                      {result.value}
+                    </td>
+                    <td role="cell" data-label="Notes">
+                      {result.method}
+                    </td>
+                    <td role="cell" data-label="Link">
                       <a href={result.source} target="_blank" rel="noreferrer noopener">
                         {evidenceIds[index]} · Source <span aria-hidden="true">↗</span>
                       </a>
@@ -188,6 +381,7 @@ const tocLinks = [
                 ))}
               </tbody>
             </table>
+            <!-- [html-validate-enable no-redundant-role] -->
           </section>
         </section>
       )}
@@ -207,20 +401,76 @@ const tocLinks = [
         )}
         <div class="prose">
           <Content />
+          {data.evidenceNote && (
+            <p class="course-provenance">
+              <strong>Source note.</strong> {data.evidenceNote}
+            </p>
+          )}
         </div>
       </div>
     </div>
 
     {nextProject && (
-      <nav class="next-project" aria-label="Next project">
+      <nav class="next-project" aria-label="Related work">
         <div class="page-shell next-project__inner">
-          <p class="datum-label">NEXT PROJECT</p>
-          <a href={`/work/${nextProject.id}/`}>
+          <p class="datum-label">RELATED WORK · {getProjectDatum(nextProject.id)}</p>
+          <a
+            class="next-project__related"
+            data-related-project
+            href={`/work/${nextProject.id}/`}
+            aria-describedby="related-project-reason"
+          >
             <span>{nextProject.data.title}</span>
             <span aria-hidden="true">→</span>
+          </a>
+          <p class="next-project__reason" id="related-project-reason">
+            {relation.reason}
+          </p>
+          <a class="next-project__browse" href="/work/">
+            Browse all projects <span aria-hidden="true">→</span>
           </a>
         </div>
       </nav>
     )}
+    <script is:inline>
+      if (document.readyState === 'loading')
+        window.__portfolioCaseReturn?.(document, new URL(location.href));
+    </script>
   </article>
 </BaseLayout>
+
+<style>
+  .rv-diagram-disclosure {
+    border-block: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .rv-diagram-disclosure summary {
+    padding: 0.9rem 0;
+    min-height: 44px;
+    font-family: var(--display);
+    font-weight: 650;
+    font-size: 1.15rem;
+    cursor: pointer;
+  }
+  .rv-diagram-disclosure[open] summary {
+    border-bottom: 1px solid var(--rule);
+  }
+  .rv-diagram-disclosure[open] :global(.project-visual__root) {
+    margin-block: 1rem;
+  }
+
+  .evidence-kind {
+    display: block;
+    color: var(--secondary);
+    font: 500 0.74rem/1.4 var(--mono);
+    margin-top: 0.3rem;
+  }
+  .course-provenance {
+    border-inline-start: 2px solid var(--rule);
+    padding-inline-start: 0.85rem;
+    color: var(--secondary);
+  }
+</style>
+<script>
+  import '../../scripts/home-hero';
+</script>

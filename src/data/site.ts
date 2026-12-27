@@ -1,15 +1,16 @@
 export const site = {
   name: 'Leelansh Kharbanda',
   initials: 'LK',
-  positioning: 'ECE undergrad digging into CPUs, memory systems, and software.',
-  introduction: 'Computer architecture, hardware counters, and local desktop apps.',
+  positioning:
+    'ECE undergraduate working across digital circuits, computer architecture, and software.',
+  introduction: 'Digital VLSI, hardware–software co-design, and signal processing.',
   education: 'B.Tech ECE · IIIT Delhi',
   email: 'leelansh24319@iiitd.ac.in',
   github: 'https://github.com/leelanshkharbanda',
-  linkedin: 'https://linkedin.com/in/leelansh-kharbanda',
+  linkedin: 'https://www.linkedin.com/in/leelansh-kharbanda-63a97a235/',
   themes: [
     'Computer architecture',
-    'Hardware telemetry',
+    'Digital VLSI & RTL',
     'Local-first software',
     'Signal processing',
   ],

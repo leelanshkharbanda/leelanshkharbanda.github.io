@@ -7,7 +7,7 @@ test('diagram inspector preserves geometry, focus, zoom, and cleanup', async ({ 
     page.locator('.case-body > .project-visual__root button[data-diagram-inspect]'),
   ).toHaveCount(0);
 
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const trigger = page
     .locator('#project-chronos-dsp')
     .getByRole('button', { name: /Inspect/ })
@@ -83,7 +83,7 @@ test('diagram inspector preserves geometry, focus, zoom, and cleanup', async ({ 
 });
 
 test('diagram inspector clamps zoom and keeps focus inside the dialog', async ({ page }) => {
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   await page
     .locator('#project-chronos-dsp')
     .getByRole('button', { name: /Inspect/ })
@@ -111,7 +111,7 @@ test('diagram inspector retains credit and fits long titles at 200% mobile text'
 }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   for (const slug of ['life-os', 'moe-memory-wall', 'hpc-boost']) {
-    await page.goto('/work/');
+    await page.goto('/work/?view=cards');
     await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
     const card = page.locator(`#project-${slug}`);
     const expectedTitle = (await card.locator('h3').textContent())!.split(':')[0]!.trim();
@@ -154,9 +154,15 @@ test('diagram inspector retains credit and fits long titles at 200% mobile text'
   }
 });
 
-test('diagram inspector works from home and work previews', async ({ page }) => {
-  for (const route of ['/', '/work/']) {
+test('diagram inspector works from Home discovery via Work Cards and direct Work Cards', async ({
+  page,
+}) => {
+  for (const route of ['/', '/work/?view=cards']) {
     await page.goto(route);
+    if (route === '/') {
+      await page.locator('[data-atlas-specimen="chronos-dsp"] [data-specimen-index]').click();
+      await page.locator('[data-view-btn="cards"]').click();
+    }
     const trigger = page.getByRole('button', { name: /Inspect/ }).first();
     await trigger.scrollIntoViewIfNeeded();
     await trigger.click();
@@ -176,7 +182,7 @@ test('diagram inspector opens and closes with touch input', async ({ browser }) 
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const trigger = page
     .locator('#project-modulation-studio')
     .getByRole('button', { name: /Inspect/ });
@@ -210,7 +216,7 @@ test('touch panning moves the enlarged diagram viewport', async ({ browser, brow
     isMobile: true,
   });
   const page = await context.newPage();
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   await page
     .locator('#project-chronos-dsp')
     .getByRole('button', { name: /Inspect/ })
@@ -239,9 +245,11 @@ test('touch panning moves the enlarged diagram viewport', async ({ browser, brow
 test('diagram inspector stays optional without JavaScript', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/work/');
-  await expect(page.locator('#project-chronos-dsp .project-visual__root svg')).toBeVisible();
-  await expect(page.getByRole('button', { name: /Inspect/ }).first()).toBeHidden();
+  await page.goto('/');
+  await page.locator('#atlas-entry-chronos-dsp').click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Chronos-DSP');
+  await expect(page.locator('.case-body > .project-visual__root svg')).toBeVisible();
+  await expect(page.getByRole('button', { name: /Inspect/ })).toHaveCount(0);
   await expect(page.locator('#diagram-inspector')).toBeHidden();
   await page.goto('/work/chronos-dsp/');
   await expect(page.locator('.case-body > .project-visual__root svg')).toBeVisible();
@@ -276,7 +284,7 @@ test('diagram stages and plots respond to hover without layout shifts', async ({
 
 test('diagram inspector respects reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/work/');
+  await page.goto('/work/?view=cards');
   const trigger = page.locator('#project-chronos-dsp').getByRole('button', { name: /Inspect/ });
   await trigger.scrollIntoViewIfNeeded();
   expect(

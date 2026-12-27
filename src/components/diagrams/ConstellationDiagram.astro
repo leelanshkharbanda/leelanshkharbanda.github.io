@@ -9,9 +9,11 @@ import {
 
 interface Props {
   arrowId: string;
+  preview?: boolean;
+  previewOnly?: boolean;
 }
 
-const { arrowId } = Astro.props;
+const { arrowId, preview = false, previewOnly = false } = Astro.props;
 
 const fullPlotSize = 240;
 const compactPlotSize = 236;
@@ -56,175 +58,381 @@ const plots: {
 
 const decisionTargets = (size: number) =>
   [-1, 1].flatMap((x) => [-1, 1].map((y) => projectConstellationPoint({ x, y }, size)));
+const idealRadius = (size: number) =>
+  Math.hypot(decisionTargets(size)[0]!.x - size / 2, decisionTargets(size)[0]!.y - size / 2);
+const grid = (size: number) =>
+  [0.17, 0.33, 0.67, 0.83]
+    .map((fraction) => `M${size * fraction} 0V${size}M0 ${size * fraction}H${size}`)
+    .join(' ');
 const fullDecisionTargets = decisionTargets(fullPlotSize);
 const compactDecisionTargets = decisionTargets(compactPlotSize);
+const wellId = `${arrowId}-well`;
+const accentId = `${arrowId}-accent`;
+const plateId = `${arrowId}-plate`;
+const previewPlots = plots.filter(({ id }) => id !== 'source');
+const previewPlotSize = 270;
+const previewPointPath = (points: readonly ConstellationPoint[]) =>
+  points
+    .map((point) => projectConstellationPoint(point, previewPlotSize))
+    .map(({ x, y }) => `M${x + 8} ${y}a8 8 0 1 0 -16 0a8 8 0 1 0 16 0`)
+    .join(' ');
 ---
 
 <g class="project-visual__constellation">
-  <g data-layout="full">
-    <text class="project-visual__body project-visual__constellation-title" x="40" y="24">
-      QPSK / SIGNAL PATH
-    </text>
-    <text
-      class="project-visual__micro project-visual__constellation-seed"
-      x="920"
-      y="24"
-      text-anchor="end"
-    >
-      FIXED SEED / 32 SYMBOLS
-    </text>
-    {plots.map((plot, idx) => (
-      <g
-        class="project-visual__plot"
-        data-stage={plot.id}
-        data-node={plot.id}
-        data-hnode={`n${idx + 1}`}
-        data-deps={idx === 0 ? 'n1 n2' : idx === 1 ? 'n1 n2 n3' : 'n2 n3'}
-        transform={`translate(${plot.x} 76)`}
+  <defs>
+    <linearGradient id={plateId} x2="1" y2="1">
+      <stop stop-color="#253c61" />
+      <stop offset="1" stop-color="#192743" />
+    </linearGradient>
+    <linearGradient id={wellId} x2="0" y2="1">
+      <stop stop-color="#101f35" />
+      <stop offset="1" stop-color="#223955" />
+    </linearGradient>
+    <linearGradient id={accentId} x2="0" y2="1">
+      <stop stop-color="#235b68" />
+      <stop offset="1" stop-color="#193747" />
+    </linearGradient>
+  </defs>
+  <rect width="960" height="370" fill={`url(#${plateId})`} aria-hidden="true" />
+  <path
+    d="M12 12 H948 V358 H12 Z"
+    fill="none"
+    stroke="#5a6e89"
+    stroke-opacity=".42"
+    aria-hidden="true"
+  />
+
+  {!previewOnly && (
+    <g data-layout="full" style={preview ? 'display:none' : undefined}>
+      <text class="project-visual__body project-visual__constellation-title" x="40" y="24">
+        QPSK / SIGNAL PATH
+      </text>
+      <text
+        class="project-visual__micro project-visual__constellation-seed"
+        x="920"
+        y="24"
+        text-anchor="end"
       >
-        <text class="project-visual__eyebrow project-visual__constellation-heading" x="0" y="-34">
-          {plot.label}
-        </text>
-        <rect
-          class="project-visual__plot-frame"
-          x="0"
-          y="0"
-          width={fullPlotSize}
-          height={fullPlotSize}
-          rx="2"
-        />
-        <path class="project-visual__axis" d="M 120 12 L 120 228 M 12 120 L 228 120" />
-        <path
-          class="project-visual__axis-tick"
-          d="M 80 116 L 80 124 M 160 116 L 160 124 M 116 80 L 124 80 M 116 160 L 124 160"
-        />
-        {plot.id === 'receiver' && (
-          <>
-            <path class="project-visual__decision" d="M 120 12 L 120 228 M 12 120 L 228 120" />
-            {fullDecisionTargets.map((target) => (
-              <circle class="project-visual__decision-target" cx={target.x} cy={target.y} r="10" />
-            ))}
-          </>
-        )}
-        <text
-          class="project-visual__micro project-visual__constellation-axis-label"
-          x="228"
-          y="112"
-          text-anchor="end"
+        FIXED SEED / 32 SYMBOLS
+      </text>
+      {plots.map((plot, idx) => (
+        <g
+          class="project-visual__plot"
+          data-stage={plot.id}
+          data-node={plot.id}
+          data-hnode={`n${idx + 1}`}
+          data-deps={idx === 0 ? 'n1 n2' : idx === 1 ? 'n1 n2 n3' : 'n2 n3'}
+          transform={`translate(${plot.x} 76)`}
         >
-          I
-        </text>
-        <text class="project-visual__micro project-visual__constellation-axis-label" x="128" y="20">
-          Q
-        </text>
-        {plot.points.map((point) => {
-          const projected = projectConstellationPoint(point, fullPlotSize);
-          return (
-            <circle
-              class={`project-visual__point project-visual__point--${plot.id}`}
-              cx={projected.x}
-              cy={projected.y}
-              r="5"
+          <text class="project-visual__eyebrow project-visual__constellation-heading" x="0" y="-34">
+            {plot.label}
+          </text>
+          <g
+            fill={
+              plot.id === 'channel'
+                ? '#2b2636'
+                : `url(#${plot.id === 'receiver' ? accentId : wellId})`
+            }
+          >
+            <rect
+              class="project-visual__plot-frame"
+              data-art-fill
+              x="0"
+              y="0"
+              width={fullPlotSize}
+              height={fullPlotSize}
+              rx="2"
             />
-          );
-        })}
-        <text class="project-visual__micro project-visual__constellation-detail" x="0" y="254">
-          {plot.detail}
-        </text>
-      </g>
-    ))}
-    <path
-      class="project-visual__connector"
-      d="M 280 196 L 358 196"
-      marker-end={`url(#${arrowId})`}
-      data-connector="source-channel"
-      data-from="source"
-      data-to="channel"
-      data-edge
-      data-deps="n1 n2"
-    />
-    <path
-      class="project-visual__connector"
-      d="M 600 196 L 678 196"
-      marker-end={`url(#${arrowId})`}
-      data-connector="channel-receiver"
-      data-from="channel"
-      data-to="receiver"
-      data-edge
-      data-deps="n2 n3"
-    />
-  </g>
-  <g data-layout="compact">
-    {plots.map((plot) => (
-      <g
-        class="project-visual__plot project-visual__plot--compact"
-        data-stage={plot.id}
-        data-node={plot.id}
-        transform={`translate(${plot.compactX} 104)`}
-      >
-        <text
-          class="project-visual__eyebrow project-visual__constellation-compact-heading"
-          x="125"
-          y="-32"
-          text-anchor="middle"
+          </g>
+          <path
+            d={grid(fullPlotSize)}
+            fill="none"
+            stroke="#6e829d"
+            stroke-width=".7"
+            opacity=".28"
+            aria-hidden="true"
+          />
+          <circle
+            cx={fullPlotSize / 2}
+            cy={fullPlotSize / 2}
+            r={idealRadius(fullPlotSize)}
+            fill="none"
+            stroke="var(--dark-secondary)"
+            stroke-width=".8"
+            stroke-dasharray="2 5"
+            opacity=".52"
+            aria-hidden="true"
+          />
+          <path
+            d={`M2 ${fullPlotSize - 2}V2H${fullPlotSize - 2}`}
+            fill="none"
+            stroke="#d2dfef"
+            stroke-opacity=".38"
+            stroke-width="1.2"
+            aria-hidden="true"
+          />
+          <path class="project-visual__axis" d="M 120 12 L 120 228 M 12 120 L 228 120" />
+          <path
+            class="project-visual__axis-tick"
+            d="M 80 116 L 80 124 M 160 116 L 160 124 M 116 80 L 124 80 M 116 160 L 124 160"
+          />
+          {plot.id === 'receiver' && (
+            <>
+              <path class="project-visual__decision" d="M 120 12 L 120 228 M 12 120 L 228 120" />
+              {fullDecisionTargets.map((target) => (
+                <circle
+                  class="project-visual__decision-target"
+                  cx={target.x}
+                  cy={target.y}
+                  r="10"
+                />
+              ))}
+            </>
+          )}
+          <text
+            class="project-visual__micro project-visual__constellation-axis-label"
+            x="228"
+            y="112"
+            text-anchor="end"
+          >
+            I
+          </text>
+          <text
+            class="project-visual__micro project-visual__constellation-axis-label"
+            x="128"
+            y="20"
+          >
+            Q
+          </text>
+          {plot.points.map((point) => {
+            const projected = projectConstellationPoint(point, fullPlotSize);
+            return (
+              <circle
+                class={`project-visual__point project-visual__point--${plot.id}`}
+                cx={projected.x}
+                cy={projected.y}
+                r="5"
+              />
+            );
+          })}
+          <text class="project-visual__micro project-visual__constellation-detail" x="0" y="254">
+            {plot.detail}
+          </text>
+        </g>
+      ))}
+      <path
+        class="project-visual__connector"
+        d="M 280 196 L 358 196"
+        marker-end={`url(#${arrowId})`}
+        data-connector="source-channel"
+        data-from="source"
+        data-to="channel"
+        data-edge
+        data-deps="n1 n2"
+      />
+      <path
+        class="project-visual__connector"
+        d="M 600 196 L 678 196"
+        marker-end={`url(#${arrowId})`}
+        data-connector="channel-receiver"
+        data-from="channel"
+        data-to="receiver"
+        data-edge
+        data-deps="n2 n3"
+      />
+    </g>
+  )}
+
+  {!preview && (
+    <g data-layout="compact">
+      {plots.map((plot) => (
+        <g
+          class="project-visual__plot project-visual__plot--compact"
+          data-stage={plot.id}
+          data-node={plot.id}
+          transform={`translate(${plot.compactX} 104)`}
         >
-          <tspan class="project-visual__constellation-stage-name">{plot.compactLabel}</tspan>
-        </text>
-        <rect
-          class="project-visual__plot-frame"
-          x="0"
-          y="0"
-          width="250"
-          height={compactPlotSize}
-          rx="2"
-        />
-        <path class="project-visual__axis" d="M 118 14 L 118 222 M 14 118 L 222 118" />
-        <path
-          class="project-visual__axis-tick"
-          d="M 78 114 L 78 122 M 158 114 L 158 122 M 114 78 L 122 78 M 114 158 L 122 158"
-        />
-        {plot.id === 'receiver' && (
-          <>
-            <path class="project-visual__decision" d="M 118 14 L 118 222 M 14 118 L 222 118" />
-            {compactDecisionTargets.map((target) => (
-              <circle class="project-visual__decision-target" cx={target.x} cy={target.y} r="13" />
-            ))}
-          </>
-        )}
-        {plot.points.map((point) => {
-          const projected = projectConstellationPoint(point, compactPlotSize);
-          return (
-            <circle
-              class={`project-visual__point project-visual__point--${plot.id}`}
-              cx={projected.x}
-              cy={projected.y}
-              r="6.5"
+          <text
+            class="project-visual__eyebrow project-visual__constellation-compact-heading"
+            x="125"
+            y="-32"
+            text-anchor="middle"
+          >
+            <tspan class="project-visual__constellation-stage-name">{plot.compactLabel}</tspan>
+          </text>
+          <g
+            fill={
+              plot.id === 'channel'
+                ? '#2b2636'
+                : `url(#${plot.id === 'receiver' ? accentId : wellId})`
+            }
+          >
+            <rect
+              class="project-visual__plot-frame"
+              data-art-fill
+              x="0"
+              y="0"
+              width="250"
+              height={compactPlotSize}
+              rx="2"
             />
-          );
-        })}
-      </g>
-    ))}
-    <line
-      class="project-visual__connector"
-      x1="287"
-      y1="222"
-      x2="353"
-      y2="222"
-      marker-end={`url(#${arrowId})`}
-      data-connector="compact-source-channel"
-      data-from="source"
-      data-to="channel"
-    />
-    <line
-      class="project-visual__connector"
-      x1="607"
-      y1="222"
-      x2="673"
-      y2="222"
-      marker-end={`url(#${arrowId})`}
-      data-connector="compact-channel-receiver"
-      data-from="channel"
-      data-to="receiver"
-    />
-  </g>
+          </g>
+          <path
+            d={grid(compactPlotSize)}
+            fill="none"
+            stroke="#6e829d"
+            stroke-width=".7"
+            opacity=".28"
+            aria-hidden="true"
+          />
+          <circle
+            cx={compactPlotSize / 2}
+            cy={compactPlotSize / 2}
+            r={idealRadius(compactPlotSize)}
+            fill="none"
+            stroke="var(--dark-secondary)"
+            stroke-width=".8"
+            stroke-dasharray="2 5"
+            opacity=".52"
+            aria-hidden="true"
+          />
+          <path
+            d={`M2 ${compactPlotSize - 2}V2H${compactPlotSize - 2}`}
+            fill="none"
+            stroke="#d2dfef"
+            stroke-opacity=".38"
+            stroke-width="1.2"
+            aria-hidden="true"
+          />
+          <path class="project-visual__axis" d="M 118 14 L 118 222 M 14 118 L 222 118" />
+          <path
+            class="project-visual__axis-tick"
+            d="M 78 114 L 78 122 M 158 114 L 158 122 M 114 78 L 122 78 M 114 158 L 122 158"
+          />
+          {plot.id === 'receiver' && (
+            <>
+              <path class="project-visual__decision" d="M 118 14 L 118 222 M 14 118 L 222 118" />
+              {compactDecisionTargets.map((target) => (
+                <circle
+                  class="project-visual__decision-target"
+                  cx={target.x}
+                  cy={target.y}
+                  r="13"
+                />
+              ))}
+            </>
+          )}
+          {plot.points.map((point) => {
+            const projected = projectConstellationPoint(point, compactPlotSize);
+            return (
+              <circle
+                class={`project-visual__point project-visual__point--${plot.id}`}
+                cx={projected.x}
+                cy={projected.y}
+                r="6.5"
+              />
+            );
+          })}
+        </g>
+      ))}
+      <line
+        class="project-visual__connector"
+        x1="287"
+        y1="222"
+        x2="353"
+        y2="222"
+        marker-end={`url(#${arrowId})`}
+        data-connector="compact-source-channel"
+        data-from="source"
+        data-to="channel"
+      />
+      <line
+        class="project-visual__connector"
+        x1="607"
+        y1="222"
+        x2="673"
+        y2="222"
+        marker-end={`url(#${arrowId})`}
+        data-connector="compact-channel-receiver"
+        data-from="channel"
+        data-to="receiver"
+      />
+    </g>
+  )}
+
+  {preview && (
+    <g data-layout="preview">
+      {previewPlots.map((plot, idx) => (
+        <g
+          class="project-visual__plot"
+          data-stage={plot.id}
+          transform={`translate(${28 + idx * 478} 0)`}
+        >
+          <rect
+            x="0"
+            y="69"
+            width="426"
+            height="285"
+            rx="4"
+            fill={
+              plot.id === 'channel'
+                ? '#352b3c'
+                : `url(#${plot.id === 'receiver' ? accentId : wellId})`
+            }
+            stroke="#60718e"
+            stroke-width="2"
+          />
+          <text
+            x="213"
+            y="48"
+            class="project-visual__eyebrow project-visual__constellation-compact-heading"
+            text-anchor="middle"
+          >
+            {plot.id === 'channel' ? 'IMPAIRED' : 'RECOVERED'}
+          </text>
+          <g transform="translate(78 78)">
+            <path
+              d={grid(previewPlotSize)}
+              fill="none"
+              stroke="#6e829d"
+              stroke-width="1.2"
+              stroke-opacity=".32"
+            />
+            <path
+              d={`M${previewPlotSize / 2} 0V${previewPlotSize}M0 ${previewPlotSize / 2}H${previewPlotSize}`}
+              fill="none"
+              stroke="#b9c9e1"
+              stroke-opacity=".7"
+              stroke-width="1.6"
+            />
+            <circle
+              cx={previewPlotSize / 2}
+              cy={previewPlotSize / 2}
+              r={idealRadius(previewPlotSize)}
+              fill="none"
+              stroke="#b9c9e1"
+              stroke-width="1.1"
+              stroke-dasharray="4 6"
+              opacity=".55"
+            />
+            <path
+              d={previewPointPath(plot.points)}
+              fill={
+                plot.id === 'channel' ? '#ff8567' : plot.id === 'receiver' ? '#75d6d2' : '#f5f7ff'
+              }
+              stroke="#192743"
+              stroke-width=".8"
+            />
+          </g>
+        </g>
+      ))}
+      <path
+        d="M458 200H500"
+        fill="none"
+        stroke="#b9c9e1"
+        stroke-width="3.5"
+        marker-end={`url(#${arrowId})`}
+      />
+    </g>
+  )}
 </g>

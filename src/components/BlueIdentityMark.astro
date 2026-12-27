@@ -1,0 +1,52 @@
+---
+import { blueMark } from '../data/blue-mark';
+
+// A decorative geometric LK wordmark, drawn for a cobalt masthead or spine.
+// Its containing identity link supplies the accessible name and focus outline.
+---
+
+<svg class="blue-identity-mark" viewBox={blueMark.viewBox} aria-hidden="true" focusable="false">
+  <path class="blue-identity-mark__letter" d={blueMark.letterPath} fill="currentColor" />
+  <path class="blue-identity-mark__terminal" d={blueMark.terminalPath} />
+</svg>
+
+<style>
+  .blue-identity-mark {
+    display: block;
+    flex: 0 0 auto;
+    width: var(--blue-mark-size, 56px);
+    height: auto;
+    color: var(--blue-mark-ink, var(--blue-paper, #fbf9ef));
+    transform-origin: center;
+    transition: none;
+  }
+
+  .blue-identity-mark__terminal {
+    fill: var(--blue-acid, #e1ff75);
+  }
+
+  /* Pointer entry only; focus, idle and release are immediate. */
+  @media (hover: hover) and (pointer: fine) {
+    :global(.identity-link:hover:not(:focus-visible)) .blue-identity-mark {
+      transform: translateY(-1px);
+      transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
+    }
+  }
+
+  :global(.identity-link:active:not(:focus-visible)) .blue-identity-mark {
+    transform: scale(0.97);
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blue-identity-mark {
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  :global(html[data-motion='reduced']) .blue-identity-mark {
+    transform: none !important;
+    transition: none !important;
+  }
+</style>

@@ -1,0 +1,505 @@
+/* Field Book • shared page, case and navigation rules. The illustrated cover loads only on Home. */
+@media screen {
+  .fieldbook-a {
+    --field-ink: #182844;
+    --field-blue: #2444c4;
+    --field-deep: #16309e;
+    --field-paper: #fbf9ef;
+    --field-rule: #a3b0cb;
+    --field-acid: #e1ff75;
+    --field-faint: #eaf0ff;
+    background: var(--field-paper);
+    color: var(--field-ink);
+  }
+  .fieldbook-a .field-folio {
+    display: inline-flex;
+    align-items: center;
+    min-height: 1.55em;
+    width: fit-content;
+    font: 650 0.73rem/1.25 var(--mono);
+    letter-spacing: 0.02em;
+    color: var(--field-blue);
+    white-space: nowrap;
+    border-inline-start: 3px solid var(--field-acid);
+    padding-inline-start: 0.4rem;
+  }
+  .fieldbook-a:not([data-dither-visible]) .dither-field {
+    opacity: 0;
+  }
+  .fieldbook-a .playground-cursor {
+    display: none;
+  }
+  .fieldbook-a .section-heading {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+    margin-bottom: clamp(1rem, 3vw, 2rem);
+    border-top: 1px solid var(--field-blue);
+  }
+  .fieldbook-a .section-heading > .datum-label {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-left: 3px solid var(--field-acid);
+    padding-inline-start: 0.35rem;
+    border-radius: 0;
+    box-shadow: none;
+    transform: none;
+    background: transparent;
+    color: var(--field-blue);
+    font: 650 0.75rem/1.3 var(--mono);
+  }
+  .fieldbook-a .section-heading h2 {
+    margin-bottom: 0.35rem;
+    color: var(--field-ink);
+    font: 700 clamp(1.85rem, 3.8vw, 3.6rem)/1.04 var(--display);
+    letter-spacing: -0.045em;
+  }
+  .fieldbook-a .section-heading h2::after {
+    display: none;
+  }
+  .fieldbook-a .arrow-link {
+    border-bottom-color: var(--field-blue);
+  }
+  .fieldbook-a .arrow-link:is(:hover, :focus-visible) {
+    color: var(--field-blue);
+  }
+
+  /* Work: the comparison is an actual secondary link *inside its project row*. */
+  .fieldbook-a .work-heading.playground-page-hero {
+    min-height: 0;
+    display: block;
+    padding-block: clamp(1.1rem, 2.6vw, 2.15rem) 1rem;
+    background: var(--field-paper);
+  }
+  .fieldbook-a .work-heading.playground-page-hero::before {
+    background: var(--field-paper);
+  }
+  .fieldbook-a .work-heading.playground-page-hero h1 {
+    margin: 0.28rem 0 0.35rem;
+  }
+  .fieldbook-a .work-heading .play-kicker {
+    color: var(--field-blue);
+  }
+  .fieldbook-a .work-heading .playground-page-hero__intro {
+    font-size: 1rem;
+    color: #485568;
+  }
+  .fieldbook-a .work-grid[data-view='index'] .work-index-header {
+    background: transparent;
+    color: var(--field-blue);
+    border-color: var(--field-blue);
+  }
+  .fieldbook-a .work-index__stack,
+  .fieldbook-a .work-index__credit {
+    font-family: var(--body);
+    font-size: 0.93rem;
+  }
+  .fieldbook-a .field-work-question {
+    grid-column: 1/-1;
+    justify-self: stretch;
+    width: auto;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--field-blue);
+    background: var(--field-faint);
+    border-block-end: 1px solid var(--field-rule);
+    padding: 0.45rem 1rem 0.45rem 5.8rem;
+  }
+  .fieldbook-a .field-work-question > span:last-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.85rem;
+  }
+  .fieldbook-a .field-work-question strong {
+    font: 650 0.94rem/1.25 var(--body);
+  }
+  .fieldbook-a .field-work-question strong + span {
+    font: 650 0.87rem/1.25 var(--body);
+    color: var(--field-deep);
+  }
+  .fieldbook-a .field-question-mark {
+    background: var(--field-acid);
+    color: var(--field-deep);
+    display: inline-grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    flex: none;
+    font-size: 1rem;
+  }
+  .fieldbook-a .field-work-question:is(:hover, :focus-visible) {
+    background: #dde4ff;
+  }
+  .fieldbook-a .work-grid[data-view='cards'] .field-work-question {
+    padding-inline: 0.7rem;
+    margin-block: 0.4rem;
+  }
+
+  /* Compact cobalt chapter cover, then the original paper evidence. */
+  .fieldbook-a .case-study .case-hero {
+    background: var(--field-deep);
+    border-bottom: 2px solid var(--field-acid);
+    padding-block: clamp(0.4rem, 0.8vw, 0.85rem) clamp(0.85rem, 1.75vw, 1.5rem);
+  }
+  .fieldbook-a .field-case-masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    min-height: 44px;
+    margin-bottom: clamp(0.55rem, 1vw, 0.9rem);
+    border-bottom: 1px solid #9cafef;
+  }
+  .fieldbook-a .field-case-register {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.9rem;
+    min-width: 0;
+  }
+  .fieldbook-a .field-case-masthead .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    color: var(--field-paper);
+    font: 650 0.81rem/1.2 var(--body);
+    text-transform: uppercase;
+    letter-spacing: 0.015em;
+  }
+  .fieldbook-a .field-case-masthead .back-link {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    color: var(--field-paper);
+    border: 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    font: 650 0.87rem/1.25 var(--body);
+  }
+  .fieldbook-a .case-study .case-hero h1 {
+    color: var(--field-paper);
+    font-size: clamp(2rem, 4.2vw, 4.05rem);
+    line-height: 1.06;
+    margin: 0 0 0.5rem;
+  }
+  .fieldbook-a .case-heading-subtitle {
+    display: block;
+    font-size: 0.66em;
+    font-weight: 650;
+    line-height: 1.14;
+    letter-spacing: -0.033em;
+    margin-top: 0.2em;
+  }
+  .fieldbook-a .case-study .case-hero__credit {
+    margin: 0;
+    font: 500 0.9rem/1.25 var(--body);
+    color: #dce4ff;
+    border-left: 1px solid #9cafef;
+    padding-left: 0.9rem;
+  }
+  .fieldbook-a .field-case-masthead .field-folio,
+  .fieldbook-a .case-study .case-hero__summary {
+    color: var(--field-paper);
+  }
+  .fieldbook-a .case-study .case-hero :is(.case-ledger-jump, .case-story-link, .quiet-link) {
+    color: var(--field-paper);
+    border-color: #9cafef;
+  }
+  .fieldbook-a .case-study .case-hero :focus-visible {
+    outline-color: var(--field-acid);
+  }
+  .fieldbook-a .case-study .case-primary-action {
+    gap: 0.35rem 0.85rem;
+  }
+  .fieldbook-a .case-study .case-primary-action .button {
+    box-shadow: none;
+  }
+  .fieldbook-a .case-study .case-primary-action .button:is(:hover, :focus-visible) {
+    background: var(--field-paper);
+    color: var(--field-deep);
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark {
+    background: var(--field-paper);
+    color: var(--field-ink);
+    border: 0;
+    border-top: 2px solid var(--field-blue);
+    border-bottom: 1px solid var(--field-rule);
+    padding-inline: clamp(0.55rem, 1.4vw, 1.1rem);
+    gap: 0.45rem;
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark__identity {
+    align-items: center;
+    color: var(--field-ink);
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark__identity > span {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.12rem 0.6rem;
+    align-items: center;
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark .proof-page-mark__identity small {
+    color: var(--field-blue);
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark__identity strong {
+    color: var(--field-ink);
+  }
+  .fieldbook-a .field-proof-credit {
+    grid-column: 2/-1;
+    color: #4a556c;
+    font: 600 0.82rem/1.25 var(--body);
+    overflow-wrap: anywhere;
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark .proof-page-mark__return {
+    color: var(--field-blue);
+    font: 650 0.96rem/1.25 var(--body);
+    min-height: 44px;
+    min-width: 44px;
+    text-decoration: underline;
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark a:is(:hover, :focus-visible, :active),
+  .fieldbook-a .case-study .case-body .proof-page-mark a:is(:hover, :focus-visible, :active) strong,
+  .fieldbook-a .case-study .case-body .proof-page-mark a:is(:hover, :focus-visible, :active) small {
+    color: var(--field-deep);
+    text-decoration: underline;
+  }
+  .fieldbook-a .case-study .case-body .proof-page-mark a:focus-visible {
+    outline-color: var(--field-blue);
+  }
+  .fieldbook-a .case-study .case-body .prefetch__intro {
+    background: var(--field-paper);
+  }
+  .fieldbook-a .case-study .case-body .course-evidence__header {
+    background: transparent;
+  }
+  .fieldbook-a .case-study .case-body .course-evidence__header h2,
+  .fieldbook-a .case-study .case-body .prefetch__intro h2,
+  .fieldbook-a .case-study .trace-section__heading h2 {
+    color: var(--field-ink);
+  }
+  .fieldbook-a .case-study .next-project {
+    background: var(--field-paper);
+    border-top: 2px solid var(--field-blue);
+    color: var(--field-ink);
+  }
+  .fieldbook-a .case-study .next-project .datum-label {
+    color: var(--field-blue);
+  }
+  .fieldbook-a .case-study .next-project .next-project__reason {
+    color: var(--field-ink);
+  }
+  .fieldbook-a .case-study .next-project :is(.next-project__related, .next-project__browse) {
+    color: var(--field-blue);
+  }
+  .fieldbook-a
+    .case-study
+    .next-project
+    :is(.next-project__related, .next-project__browse):is(:hover, :focus-visible, :active) {
+    color: var(--field-deep);
+    text-decoration: underline;
+    text-underline-offset: 0.12em;
+  }
+  .fieldbook-a
+    .case-study
+    .next-project
+    :is(.next-project__related, .next-project__browse):focus-visible {
+    outline-color: var(--field-blue);
+  }
+
+  /* Personal memento on paper; quieter reference document, no second cover. */
+  .fieldbook-a .atlas-about-hero.about-hero--editorial {
+    color: var(--field-ink);
+    padding-block: clamp(1.8rem, 4vw, 3.6rem);
+    gap: clamp(1rem, 5vw, 4rem);
+    grid-template-columns: minmax(0, 1.15fr) minmax(15rem, 0.65fr);
+    align-items: center;
+    border-bottom: 1px solid var(--field-blue);
+  }
+  .fieldbook-a .atlas-about-hero.about-hero::before {
+    background: var(--field-paper);
+  }
+  .fieldbook-a .atlas-about-hero h1 {
+    color: var(--field-blue);
+    font-size: clamp(2.8rem, 5.5vw, 5.2rem);
+    margin-bottom: 0.65rem;
+  }
+  .fieldbook-a .atlas-about-hero .atlas-person-label {
+    color: var(--field-blue);
+    margin-bottom: 0.65rem;
+  }
+  .fieldbook-a .atlas-about-hero .about-hero__intro {
+    color: var(--field-ink);
+    max-width: 34ch;
+    font-size: clamp(1.25rem, 2.25vw, 1.95rem);
+  }
+  .fieldbook-a .atlas-about-hero .about-hero__personal {
+    color: #485568;
+  }
+  .fieldbook-a .atlas-profile-links a {
+    color: var(--field-blue);
+    text-decoration-color: var(--field-blue);
+  }
+  .fieldbook-a .atlas-profile-links a:is(:hover, :focus-visible) {
+    color: var(--field-deep);
+    text-decoration-thickness: 2px;
+  }
+  .fieldbook-a .atlas-about-hero .chip-snapshot-wrap {
+    width: min(100%, 19.8rem);
+    justify-self: center;
+  }
+  .fieldbook-a .atlas-person-story,
+  .fieldbook-a .atlas-person-life,
+  .fieldbook-a .atlas-person-toolkit {
+    padding-block: clamp(1.8rem, 4.5vw, 3.8rem);
+  }
+  .fieldbook-a .atlas-person-story .about-editorial__notes {
+    border: 0;
+    border-top: 2px solid var(--field-blue);
+    background: transparent;
+    padding: 0.7rem 0;
+  }
+  .fieldbook-a .atlas-person-life .about-editorial__life {
+    border: 0;
+    border-top: 1px solid var(--field-rule);
+    border-bottom: 1px solid var(--field-rule);
+    padding-inline: 0;
+    background: transparent;
+  }
+  .fieldbook-a .atlas-resume.resume-evidence {
+    padding-block: clamp(1.25rem, 2.6vw, 2rem) 3rem;
+  }
+  .fieldbook-a .atlas-resume .resume-header {
+    gap: 0.65rem 1.3rem;
+    padding-bottom: 1rem;
+  }
+  .fieldbook-a .atlas-resume .resume-header h1 {
+    font-size: clamp(2.15rem, 4.1vw, 3.75rem);
+    line-height: 1.02;
+  }
+  .fieldbook-a .atlas-resume .resume-header__positioning {
+    font: 650 clamp(1.03rem, 1.5vw, 1.2rem)/1.28 var(--body);
+  }
+  .fieldbook-a .field-resume-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.65rem;
+  }
+  .fieldbook-a .field-resume-top .eyebrow {
+    margin: 0;
+  }
+  .fieldbook-a .field-pdf-action {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    min-height: 44px;
+    white-space: nowrap;
+    color: var(--field-deep);
+    background: var(--field-acid);
+    border: 1px solid var(--field-blue);
+    border-radius: 0;
+    transform: none;
+    box-shadow: none;
+    font: 650 0.88rem/1.25 var(--body);
+    padding: 0.5rem 0.8rem;
+  }
+  .fieldbook-a .field-pdf-action:is(:hover, :focus-visible) {
+    transform: none;
+    background: var(--field-deep);
+    color: white;
+  }
+  .fieldbook-a .atlas-resume .resume-section {
+    padding-block: 0.9rem;
+  }
+  .fieldbook-a .atlas-resume .resume-section h2 {
+    margin-bottom: 0.6rem;
+  }
+  .fieldbook-a .atlas-resume .resume-proof-cue {
+    gap: 0.3rem;
+    color: var(--field-blue);
+    font-family: var(--body);
+  }
+
+  @media (max-width: 800px) {
+    .fieldbook-a .atlas-about-hero.about-hero--editorial {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 1.4rem 1.1rem;
+      gap: 0.9rem;
+    }
+    .fieldbook-a .atlas-about-hero .chip-snapshot-wrap {
+      width: min(100%, 12.6rem);
+      margin-inline: auto 0.5rem;
+    }
+    .fieldbook-a .atlas-about-hero h1 {
+      font-size: 2.8rem;
+    }
+    .fieldbook-a .atlas-about-hero .atlas-person-label {
+      margin-bottom: 0.55rem;
+    }
+    .fieldbook-a .atlas-about-hero .about-hero__intro {
+      font-size: 1.28rem;
+      line-height: 1.27;
+      margin-bottom: 0.5rem;
+    }
+    .fieldbook-a .atlas-about-hero .about-hero__personal {
+      font-size: 0.99rem;
+    }
+    .fieldbook-a .atlas-profile-links {
+      margin-top: 0.4rem;
+    }
+    .fieldbook-a .field-work-question {
+      padding-inline: 0.75rem;
+    }
+    .fieldbook-a .case-study .case-body .proof-page-mark__identity > span {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.12rem;
+    }
+    .fieldbook-a .field-proof-credit {
+      grid-column: 1;
+      font-size: 0.72rem;
+    }
+    .fieldbook-a .case-study .case-body .proof-page-mark__identity strong {
+      font-size: 0.93rem;
+    }
+    .fieldbook-a .case-study .case-body .proof-page-mark__return {
+      max-width: 6.3rem;
+    }
+  }
+  @media (max-width: 960px) {
+    .fieldbook-a .case-study .case-hero h1 {
+      font-size: clamp(2rem, 4.8vw, 3.4rem);
+    }
+    .fieldbook-a .case-heading-subtitle {
+      font-size: 0.75em;
+    }
+  }
+  @media (max-width: 640px) {
+    .fieldbook-a .field-case-masthead {
+      align-items: start;
+      padding-bottom: 0.25rem;
+    }
+    .fieldbook-a .field-case-register {
+      display: grid;
+      gap: 0.2rem;
+    }
+    .fieldbook-a .case-study .case-hero__credit {
+      border: 0;
+      padding-left: 0;
+      font-size: 0.78rem;
+    }
+  }
+  @media (max-width: 370px) {
+    .fieldbook-a .field-resume-top {
+      flex-wrap: wrap;
+    }
+  }
+}

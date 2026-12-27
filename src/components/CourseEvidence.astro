@@ -1,0 +1,804 @@
+---
+import ProofPageMark from './ProofPageMark.astro';
+import {
+  cmosEvidence,
+  processCornerLabel,
+  delayDisplay,
+  fsmEvidence,
+  encodingReductionPercent,
+  speakerEvidence,
+  noiseSweepDescription,
+} from '../data/course-evidence';
+
+interface Props {
+  slug: string;
+  projectTitle: string;
+  credit: string;
+}
+
+const { slug, projectTitle, credit } = Astro.props;
+const isCells = slug === 'cmos-standard-cells';
+const isFsm = slug === 'fsm-encoding';
+const isSpeaker = slug === 'speaker-verification';
+const inverter = [
+  { label: 'Before extraction', value: cmosEvidence.inverter.beforePs, variant: 'reference' },
+  { label: 'After extraction', value: cmosEvidence.inverter.afterPs, variant: 'result' },
+];
+const xor = [
+  { label: 'Design target', value: cmosEvidence.xor.targetPs, variant: 'reference' },
+  { label: 'Worst post-layout', value: cmosEvidence.xor.worstPs, variant: 'result' },
+];
+const encodings = [
+  { label: 'Gray', ...fsmEvidence.gray },
+  { label: 'One-hot', ...fsmEvidence.oneHot },
+];
+const { cleanEer, noise } = speakerEvidence;
+const cellsPerTile = 7;
+const tileCount = Math.ceil(Math.max(...encodings.map(({ cells }) => cells)) / cellsPerTile);
+const chartX = (snr: number) => 58 + ((30 - snr) / 30) * 420;
+const chartY = (eer: number) => 220 - (eer / 50) * 190;
+const line = noise.map(({ snr, eer }) => `${chartX(snr)},${chartY(eer)}`).join(' ');
+const title = isCells
+  ? cmosEvidence.question
+  : isFsm
+    ? 'Same behavior, different logic'
+    : 'Clean speech is only the control';
+const scope = isCells
+  ? 'Extracted simulation, not measured silicon'
+  : isFsm
+    ? 'VLSI Design Flow / generic synthesis'
+    : 'Machine Learning / development evaluation';
+---
+
+{(isCells || isFsm || isSpeaker) && (
+  <figure
+    class:list={['course-evidence', 'case-breakout', { 'course-evidence--cells': isCells }]}
+    id="course-evidence"
+    aria-labelledby="course-evidence-title"
+  >
+    <ProofPageMark slug={slug} title={projectTitle} credit={credit} />
+    <header class="course-evidence__header">
+      <div>
+        <p class="course-evidence__scope">{scope}</p>
+        <h2 id="course-evidence-title">{title}</h2>
+      </div>
+    </header>
+
+    {isCells && (
+      <div class="extraction">
+        <div class="extraction__condition">
+          <span>{processCornerLabel}</span>
+          <span>
+            {cmosEvidence.voltageV} V / {cmosEvidence.temperatureC} °C
+          </span>
+        </div>
+        <div class="extraction__comparisons">
+          {[
+            {
+              label: '01 / Inverter',
+              metric: 'Average propagation delay',
+              rows: inverter,
+              max: cmosEvidence.inverter.targetPs,
+              middle: cmosEvidence.inverter.targetPs / 2,
+            },
+            {
+              label: '02 / XOR',
+              metric: 'Worst propagation delay',
+              rows: xor,
+              max: cmosEvidence.xor.targetPs,
+              middle: cmosEvidence.xor.targetPs / 2,
+            },
+          ].map((item) => (
+            <section class="extraction__pair" aria-label={item.label}>
+              <header>
+                <span class="course-evidence__subhead">{item.label}</span>
+                <p>{item.metric}</p>
+              </header>
+              <div class="extraction__axis" aria-hidden="true">
+                <span>0</span>
+                <span>{item.middle}</span>
+                <span>{item.max} ps</span>
+              </div>
+              {item.rows.map((row) => (
+                <div class="extraction__row">
+                  <div class="extraction__readout">
+                    <span>{row.label}</span>
+                    <strong>
+                      {delayDisplay(row.value)} <span>ps</span>
+                    </strong>
+                  </div>
+                  <div class="extraction__track" aria-hidden="true">
+                    <div
+                      class={`extraction__bar extraction__bar--${row.variant}`}
+                      style={`--bar-width: ${(row.value / item.max) * 100}%`}
+                    />
+                  </div>
+                </div>
+              ))}
+            </section>
+          ))}
+        </div>
+      </div>
+    )}
+
+    {isFsm && (
+      <div class="encoding">
+        <div class="encoding__summary">
+          <strong>{encodingReductionPercent}% fewer</strong>
+          <span>generic cells with Gray encoding, in this synthesis flow</span>
+        </div>
+        <div class="encoding__rows">
+          {encodings.map((row) => (
+            <div class="encoding__row">
+              <div class="encoding__label">
+                <strong>{row.label}</strong>
+                <span>{row.flipFlops} flip-flops</span>
+              </div>
+              <div class="encoding__tiles" style={`--tile-count: ${tileCount}`} aria-hidden="true">
+                {Array.from({ length: tileCount }, (_, index) => (
+                  <span
+                    class:list={[
+                      'encoding__tile',
+                      { 'encoding__tile--filled': (index + 1) * cellsPerTile <= row.cells },
+                    ]}
+                    style={`--tile-fill: ${Math.min(1, Math.max(0, row.cells / cellsPerTile - index)) * 100}%`}
+                  ></span>
+                ))}
+              </div>
+              <p class="encoding__total">
+                <strong>{row.cells}</strong> cells
+              </p>
+            </div>
+          ))}
+        </div>
+        <div class="encoding__key">
+          <span>
+            <i class="encoding__legend-tile" aria-hidden="true"></i> Each filled tile ={' '}
+            {cellsPerTile} generic cells
+          </span>
+          <span>
+            {fsmEvidence.combinations}/{fsmEvidence.combinations} state-input combinations exercised
+          </span>
+        </div>
+      </div>
+    )}
+
+    {isSpeaker && (
+      <div class="noise">
+        <div class="noise__control">
+          <div>
+            <p class="course-evidence__subhead">Clean control</p>
+            <strong class="noise__headline">
+              {cleanEer.toFixed(2)}
+              <span>%</span>
+            </strong>
+            <p>Raw equal error rate</p>
+          </div>
+          <small>{speakerEvidence.trials.toLocaleString('en-US')} development trials</small>
+        </div>
+        <section
+          class="noise__sweep"
+          aria-label="Equal error rate with additive white Gaussian noise"
+        >
+          <div class="noise__sweep-heading">
+            <span class="course-evidence__subhead">Noisy probes</span>
+            <span class="noise__plot-label">Raw EER (%)</span>
+            <span class="noise__compact-label">Raw EER / increase</span>
+          </div>
+          <svg
+            class="noise__plot"
+            viewBox="0 0 520 274"
+            role="img"
+            aria-labelledby="noise-plot-title noise-plot-desc"
+          >
+            <title id="noise-plot-title">Equal error rate increases as signal-to-noise ratio falls</title>
+            <desc id="noise-plot-desc">{noiseSweepDescription}</desc>
+            {[0, 10, 20, 30, 40, 50].map((tick) => (
+              <g>
+                <line class="noise__grid" x1="58" x2="478" y1={chartY(tick)} y2={chartY(tick)} />
+                <text class="noise__tick" x="48" y={chartY(tick) + 4} text-anchor="end">
+                  {tick}
+                </text>
+              </g>
+            ))}
+            {noise.map(({ snr: tick }) => (
+              <g>
+                <line class="noise__grid" x1={chartX(tick)} x2={chartX(tick)} y1="30" y2="220" />
+                <text class="noise__tick" x={chartX(tick)} y="241" text-anchor="middle">
+                  {tick}
+                </text>
+              </g>
+            ))}
+            <text class="noise__tick" x="268" y="267" text-anchor="middle">
+              Signal-to-noise ratio (dB)
+            </text>
+            <polyline class="noise__line" points={line} />
+            {noise.map((point) => (
+              <g>
+                <circle
+                  class="noise__point"
+                  cx={chartX(point.snr)}
+                  cy={chartY(point.eer)}
+                  r="4.8"
+                />
+                <text
+                  class="noise__value"
+                  x={chartX(point.snr)}
+                  y={chartY(point.eer) - 13}
+                  text-anchor="middle"
+                >
+                  {point.eer.toFixed(2)}%
+                </text>
+              </g>
+            ))}
+          </svg>
+          <div class="noise__compact">
+            {noise.map((point) => (
+              <div class="noise__compact-row">
+                <span>{point.snr} dB</span>
+                <div class="noise__compact-track" aria-hidden="true">
+                  <div style={`--bar-width: ${(point.eer / 50) * 100}%`}></div>
+                </div>
+                <div class="noise__compact-value">
+                  <strong>{point.eer.toFixed(2)}%</strong>
+                  <small>
+                    +{(point.eer - cleanEer).toFixed(2)} <span aria-hidden="true">pp</span>
+                    <span class="sr-only">percentage points above clean</span>
+                  </small>
+                </div>
+              </div>
+            ))}
+            <p>
+              Bar scale: 0–50% EER. Increases are calculated from clean in percentage points (pp).
+            </p>
+          </div>
+        </section>
+      </div>
+    )}
+
+    <figcaption class="course-evidence__caption">
+      {isCells && 'Each cell has its own scale: 0–60 ps for the inverter; 0–150 ps for the XOR.'}
+      {isFsm &&
+        'Cells are counted from generic synthesized netlists. These counts do not represent physical silicon area, timing, or power.'}
+      {isSpeaker &&
+        'Synthetic noise is added to the probe only. The same enrolled speech and models are retained. Raw equal error rate is not classification accuracy.'}
+    </figcaption>
+  </figure>
+)}
+
+<style>
+  .course-evidence {
+    container-type: inline-size;
+    min-width: 0;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .course-evidence__scope,
+  .course-evidence__subhead {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    letter-spacing: 0.025em;
+    text-transform: uppercase;
+  }
+
+  .course-evidence__scope {
+    margin: 0 0 0.55rem;
+    color: var(--case-deep);
+  }
+
+  .course-evidence__header h2 {
+    max-width: none;
+    margin: 0;
+    text-wrap: balance;
+    font-size: clamp(1.75rem, 4cqi, 3.25rem);
+  }
+
+  .course-evidence__subhead {
+    font-weight: 600;
+  }
+
+  /* A mounted instrument for real public evidence, not a fabricated device. */
+  :is(.extraction, .encoding, .noise) {
+    --ink: #f5f7ff;
+    --paper: #192743;
+    --secondary: #b9c9e1;
+    --rule: #60718e;
+    --plot-rule: var(--rule);
+    --trace: #56c5b2;
+    --signal: #ff9b82;
+    --case-deep: var(--ink);
+    color: var(--ink);
+    background: linear-gradient(145deg, #213354, var(--paper));
+    border: 1px solid var(--rule);
+    box-shadow: 0 3px #b2b7b3;
+  }
+
+  .extraction__condition {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.7rem clamp(1rem, 3cqi, 2rem);
+    border-bottom: 1px solid var(--rule);
+    background: #263658;
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .extraction__comparisons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .extraction__pair {
+    min-width: 0;
+    padding: clamp(1rem, 3cqi, 2rem);
+  }
+
+  .extraction__pair + .extraction__pair {
+    border-left: 1px solid var(--rule);
+  }
+
+  .extraction__pair header {
+    border-top: 2px solid var(--blue-acid);
+    padding-top: 0.5rem;
+  }
+
+  .extraction__pair header p {
+    margin: 0.3rem 0 1.25rem;
+    font: 650 clamp(1rem, 1.55vw, 1.4rem)/1.3 var(--display);
+  }
+
+  .extraction__axis {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--rule);
+    color: var(--secondary);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+  }
+
+  .extraction__row + .extraction__row {
+    margin-top: 1rem;
+  }
+
+  .extraction__readout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 0.65rem;
+    margin-bottom: 0.2rem;
+    font-size: 1rem;
+    line-height: 1.35;
+  }
+
+  .extraction__readout strong {
+    color: var(--case-deep);
+    font: 750 clamp(1.65rem, 2.65vw, 2.85rem)/1 var(--display);
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .extraction__readout strong span {
+    font: 600 0.85rem/1 var(--mono);
+  }
+
+  .extraction__track {
+    height: clamp(0.9rem, 1.5vw, 1.25rem);
+    border: 1px solid var(--rule);
+    background:
+      linear-gradient(to right, transparent 49.8%, var(--plot-rule) 50%, transparent 50.2%), #101c30;
+    box-shadow: inset 0 2px 2px #0005;
+  }
+
+  .extraction__bar {
+    width: var(--bar-width);
+    height: 100%;
+  }
+
+  .extraction__bar--reference {
+    border: 1px solid var(--secondary);
+    background: repeating-linear-gradient(135deg, transparent 0 5px, var(--secondary) 5px 6px);
+  }
+
+  .extraction__bar--result {
+    background: var(--trace);
+    border: 1px solid #a1d8d3;
+  }
+
+  :is(.extraction__bar--result, .encoding__tile--filled, .noise__compact-track div) {
+    box-shadow:
+      inset 0 2px #fff5,
+      inset 0 -2px #0004;
+  }
+
+  .encoding {
+    padding: clamp(1rem, 3cqi, 2rem);
+  }
+
+  .encoding__summary {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.9rem;
+    margin-bottom: 1.5rem;
+    border-top: 2px solid var(--blue-acid);
+    padding-top: 0.5rem;
+  }
+
+  .encoding__summary strong {
+    color: var(--trace);
+    font-family: var(--display);
+    font-size: clamp(2rem, 4cqi, 3.5rem);
+    line-height: 1;
+  }
+
+  .encoding__summary span {
+    font-size: 1.05rem;
+    max-width: 45ch;
+    line-height: 1.4;
+  }
+
+  .encoding__row {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(5.5rem, 1fr) minmax(0, 4fr) auto;
+    gap: 0.75rem clamp(0.65rem, 2cqi, 1.5rem);
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .encoding__label {
+    line-height: 1.3;
+  }
+
+  .encoding__label strong,
+  .encoding__label span {
+    display: block;
+  }
+
+  .encoding__label span {
+    color: var(--secondary);
+    font-size: 0.85rem;
+  }
+
+  .encoding__tiles {
+    display: grid;
+    grid-template-columns: repeat(var(--tile-count), minmax(0, 1fr));
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .encoding__tile {
+    min-width: 0;
+    height: clamp(1.25rem, 3cqi, 2.4rem);
+    border: 1px dashed var(--rule);
+    background: linear-gradient(to right, var(--trace) var(--tile-fill), #101c30 var(--tile-fill));
+  }
+
+  .encoding__tile--filled {
+    border-color: #a1d8d3;
+  }
+
+  .encoding__total {
+    margin: 0;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  .encoding__total strong {
+    color: var(--blue-acid);
+    font: 750 clamp(1.9rem, 3vw, 2.6rem)/1 var(--display);
+  }
+
+  .encoding__key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.85rem;
+    line-height: 1.4;
+    color: var(--secondary);
+  }
+
+  .encoding__legend-tile {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid var(--ink);
+    background: var(--trace);
+    vertical-align: -0.05rem;
+  }
+
+  .noise {
+    display: grid;
+    grid-template-columns: minmax(10.5rem, 0.6fr) minmax(0, 2fr);
+    border-top: 2px solid var(--blue-acid);
+  }
+
+  .noise__control {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    align-items: flex-start;
+    min-width: 0;
+    border-right: 1px solid var(--rule);
+    padding: clamp(1rem, 3cqi, 2rem);
+  }
+
+  .noise__control p {
+    margin: 0 0 0.55rem;
+  }
+
+  .noise__control small {
+    color: var(--secondary);
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  .noise__headline {
+    display: block;
+    margin: 0 0 0.4rem;
+    font-family: var(--display);
+    font-size: clamp(2.5rem, 5.2cqi, 4.5rem);
+    line-height: 1;
+    color: var(--blue-acid);
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+  }
+
+  .noise__headline span {
+    font-size: 0.55em;
+  }
+
+  .noise__sweep {
+    min-width: 0;
+    padding: clamp(1rem, 3cqi, 2rem);
+  }
+
+  .noise__sweep-heading {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.75rem;
+    align-items: baseline;
+  }
+
+  .noise__sweep-heading > span:not(.course-evidence__subhead) {
+    font-size: 0.85rem;
+    color: var(--secondary);
+  }
+
+  .noise__compact-label {
+    display: none;
+  }
+
+  .noise__plot {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    font-family: var(--mono);
+    margin-top: 0.5rem;
+    background: #101c30;
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+
+  .noise__grid {
+    stroke: var(--plot-rule);
+    stroke-width: 0.8;
+  }
+
+  .noise__tick {
+    fill: var(--secondary);
+    font-size: 11px;
+  }
+
+  .noise__line {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .noise__point {
+    fill: var(--paper);
+    stroke: var(--signal);
+    stroke-width: 2.8;
+  }
+
+  .noise__value {
+    font-size: 12px;
+    fill: var(--ink);
+    font-weight: 600;
+    paint-order: stroke;
+    stroke: #101c30;
+    stroke-width: 3px;
+  }
+
+  .noise__compact {
+    display: none;
+  }
+
+  @container (max-width: 700px) {
+    .noise {
+      grid-template-columns: 1fr;
+    }
+
+    .noise__control {
+      gap: 0.5rem 1rem;
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: end;
+      border-right: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .noise__plot,
+    .noise__plot-label {
+      display: none;
+    }
+
+    .noise__compact-label {
+      display: inline;
+    }
+
+    .noise__compact {
+      display: block;
+      margin-top: 0.8rem;
+    }
+
+    .noise__compact-row {
+      display: grid;
+      grid-template-columns: 3.2rem minmax(0, 1fr) 4.1rem;
+      align-items: center;
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      font-size: 0.9rem;
+      line-height: 1.3;
+    }
+
+    .noise__compact-value {
+      display: grid;
+      justify-items: end;
+      gap: 0.04rem;
+      line-height: 1.15;
+    }
+
+    .noise__compact-value small {
+      color: var(--secondary);
+      font-size: 0.75rem;
+      white-space: nowrap;
+    }
+
+    .noise__compact-row strong {
+      text-align: end;
+      white-space: nowrap;
+    }
+
+    .noise__compact-track {
+      height: 0.85rem;
+      border: 1px solid var(--rule);
+      background: #101c30;
+      box-shadow: inset 0 2px 2px #0005;
+    }
+
+    .noise__compact-track div {
+      height: 100%;
+      width: var(--bar-width);
+      border: 1px solid var(--signal);
+      background: var(--signal);
+    }
+
+    .noise__compact > p {
+      margin: 0.7rem 0 0;
+      font-size: 0.8rem;
+      color: var(--secondary);
+    }
+  }
+
+  @container (max-width: 465px) {
+    .course-evidence--cells .course-evidence__header {
+      padding: 0.75rem;
+    }
+
+    .course-evidence--cells .course-evidence__scope {
+      margin-bottom: 0.35rem;
+      font-size: 0.7rem;
+    }
+
+    .course-evidence--cells .course-evidence__header h2 {
+      font-size: 1.65rem;
+    }
+
+    .course-evidence--cells .course-evidence__caption {
+      padding: 0.65rem 0.75rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+    }
+
+    .extraction__condition {
+      padding: 0.5rem 0.75rem;
+    }
+
+    .extraction__pair {
+      padding: 0.8rem 0.75rem;
+    }
+
+    .extraction__pair header {
+      border-top: 2px solid var(--blue-acid);
+      padding-top: 0.5rem;
+    }
+
+    .extraction__pair header p {
+      margin: 0.2rem 0 0.6rem;
+    }
+
+    .extraction__axis {
+      margin-bottom: 0.4rem;
+      padding-bottom: 0.2rem;
+    }
+
+    .extraction__row + .extraction__row {
+      margin-top: 0.65rem;
+    }
+
+    .extraction__comparisons {
+      grid-template-columns: 1fr;
+    }
+
+    .extraction__pair + .extraction__pair {
+      border-left: 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .encoding__row {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .encoding__tiles {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .encoding__total {
+      grid-column: 2;
+      grid-row: 1;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .extraction__bar--result,
+    .encoding__tile--filled,
+    .encoding__legend-tile,
+    .noise__compact-track div {
+      background: CanvasText;
+      forced-color-adjust: none;
+      border-color: CanvasText;
+    }
+
+    .noise__grid {
+      stroke: GrayText;
+    }
+
+    .noise__point,
+    .noise__line {
+      stroke: CanvasText;
+    }
+
+    .noise__tick,
+    .noise__value {
+      fill: CanvasText;
+    }
+  }
+</style>

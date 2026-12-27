@@ -1,0 +1,249 @@
+---
+import ProjectSticker from './ProjectSticker.astro';
+import { getProjectDatum } from '../data/curation';
+import CourseSpecimen from './CourseSpecimen.astro';
+import { cmosEvidence, fsmEvidence, speakerEvidence } from '../data/course-evidence';
+const specimens = [
+  {
+    slug: 'cmos-standard-cells',
+    course: cmosEvidence.course,
+    title: 'After the layout',
+    question: cmosEvidence.question,
+  },
+  {
+    slug: 'fsm-encoding',
+    course: fsmEvidence.course,
+    title: 'One controller, two encodings',
+    question: 'How much logic changes?',
+  },
+  {
+    slug: 'speaker-verification',
+    course: speakerEvidence.course,
+    title: 'A voice in the noise',
+    question: 'What happens at 0 dB?',
+  },
+] as const;
+---
+
+<section class="bench evidence-sheet" aria-labelledby="bench-title">
+  <header class="sheet-header">
+    <h3 id="bench-title">From the lab bench</h3>
+    <span class="sheet-edition">Three questions / three results</span>
+  </header>
+  <ul class="sheet-specimens">
+    {specimens.map((item) => (
+      <li class="sheet-leaf">
+        <a
+          id={'bench-' + item.slug}
+          class="specimen"
+          href={'/work/' + item.slug + '/?from=home&at=' + item.slug + '#course-evidence'}
+        >
+          <div class="specimen-copy">
+            <div class="specimen-meta">
+              <ProjectSticker projectId={item.slug} size="mini" />
+              <small>
+                {getProjectDatum(item.slug)} · {item.course}
+              </small>
+            </div>
+            <strong class="specimen-title">{item.title}</strong>
+            <span class="specimen-question">
+              {item.question}
+              {'\u00a0'}
+              <span class="specimen-arrow" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </div>
+          <CourseSpecimen slug={item.slug} variant="home" />
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+<style>
+  .evidence-sheet {
+    --sheet-line: #9b9788;
+    --sheet-muted: #5c5a50;
+    --sheet-ink: #1d1e19;
+    --sheet-fill: #fffaf0;
+    margin-block: clamp(2rem, 4vw, 4.15rem);
+    color: var(--sheet-ink);
+  }
+  .sheet-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.7rem;
+    padding: 0.5rem 0 0.8rem;
+    border-top: 2px solid var(--ink);
+  }
+  .sheet-header h3 {
+    color: var(--ink);
+    margin: 0;
+    font: 650 clamp(1.45rem, 3vw, 2.25rem)/1.08 var(--display);
+    letter-spacing: -0.045em;
+  }
+  .sheet-edition {
+    font: 500 0.75rem/1.3 var(--mono);
+    color: var(--secondary);
+  }
+  .sheet-specimens {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+  .sheet-leaf {
+    min-width: 0;
+    --tag: #dfff68;
+  }
+  .specimen {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 1rem;
+    height: 100%;
+    padding: 0.9rem 1rem 1rem;
+    background: var(--sheet-fill);
+    border: 1.5px solid var(--sheet-ink);
+    border-top: 5px solid var(--tag);
+    color: var(--sheet-ink);
+    text-decoration: none;
+    box-shadow: 3px 3px 0 var(--sheet-ink);
+  }
+  .specimen-copy {
+    min-width: 0;
+  }
+  .specimen-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.6rem;
+  }
+  .specimen-meta small {
+    font: 650 0.71rem/1.25 var(--mono);
+    color: var(--sheet-muted);
+  }
+  .specimen-title {
+    display: block;
+    font: 650 clamp(1.18rem, 2.1vw, 1.75rem)/1.03 var(--display);
+    letter-spacing: -0.04em;
+    overflow-wrap: normal;
+  }
+  .specimen-question {
+    display: block;
+    margin-top: 0.32rem;
+    color: var(--sheet-muted);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .specimen-arrow {
+    font: 650 0.95em/1 var(--mono);
+    color: var(--field-blue);
+  }
+  .specimen:focus-visible {
+    outline: 3px solid var(--signal);
+    outline-offset: 3px;
+  }
+  .specimen:focus-visible .specimen-title {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .specimen {
+      transition: transform 120ms ease;
+    }
+    .specimen:hover {
+      transform: translate(-2px, -2px);
+    }
+    .specimen:hover .specimen-title {
+      text-decoration: underline;
+      text-underline-offset: 0.16em;
+    }
+  }
+
+  @media (max-width: 760px) {
+    :global(#selected-work > .section-heading) {
+      margin-bottom: 0.2rem;
+    }
+    .evidence-sheet {
+      margin-block-start: 0;
+    }
+    .sheet-header {
+      padding: 0.3rem 0 0.48rem;
+      margin: 0;
+    }
+    .sheet-edition {
+      display: none;
+    }
+    .sheet-specimens {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .specimen {
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 1fr);
+      grid-template-rows: 1fr;
+      align-items: start;
+      gap: 0.6rem;
+      padding: 0.42rem 0.5rem 0.45rem;
+      min-height: 100px;
+      border-top: 1.5px solid var(--sheet-ink);
+      border-left: 4px solid var(--tag);
+      box-shadow: none;
+    }
+    .sheet-leaf + .sheet-leaf .specimen {
+      border-top: 0;
+    }
+    .specimen-meta {
+      gap: 0.25rem;
+      margin-bottom: 0.32rem;
+    }
+    .specimen-meta :global(.proj-sticker) {
+      display: none;
+    }
+    .specimen-meta small {
+      font-size: 0.72rem;
+    }
+    .specimen-title {
+      font-size: 1.06rem;
+    }
+    .specimen-question {
+      font-size: 0.79rem;
+      line-height: 1.15;
+      margin-top: 0.2rem;
+    }
+    .specimen-copy {
+      padding-bottom: 0.55rem;
+    }
+  }
+  @media (max-width: 600px) {
+    :global(#selected-work > .section-heading) {
+      row-gap: 0.65rem;
+    }
+  }
+  @media (max-width: 359px) {
+    .specimen {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      gap: 0.4rem;
+      padding: 0.65rem;
+    }
+    .specimen-copy {
+      padding-bottom: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .specimen {
+      transition: none !important;
+      transform: none !important;
+    }
+  }
+  :global(html[data-motion='reduced']) .specimen {
+    transition: none !important;
+    transform: none !important;
+  }
+</style>

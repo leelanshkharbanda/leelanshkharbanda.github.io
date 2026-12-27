@@ -1,26 +1,32 @@
 ---
+import '../styles/blue-home.css';
+import '../styles/fieldbook-home.css';
+import '../styles/home-art.css';
 import { getEntry } from 'astro:content';
+import BenchNotes from '../components/BenchNotes.astro';
 import ChipCompanion from '../components/ChipCompanion.astro';
+import HeroBenchNote from '../components/HeroBenchNote.astro';
 import KladdeSlip from '../components/KladdeSlip.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import ProjectSticker from '../components/ProjectSticker.astro';
+import AtlasDiscovery from '../components/AtlasDiscovery.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SignalToy from '../components/SignalToy.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { archiveProjects, featuredProjects, homepageProjects } from '../data/curation';
-import { projectTechMeta } from '../data/project-meta';
+import { getProjectDatum, homepageProjects } from '../data/curation';
 import { requireProjectEntries } from '../data/projects';
 import { site } from '../data/site';
 
 const entries = await Promise.all(homepageProjects.map((slug) => getEntry('projects', slug)));
 const projects = requireProjectEntries(homepageProjects, entries);
-const totalCount = String(featuredProjects.length + archiveProjects.length).padStart(2, '0');
 const description =
-  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Computer architecture, hardware counters, and desktop apps.';
+  'Portfolio of Leelansh Kharbanda, ECE undergrad at IIIT Delhi. Digital circuits, computer architecture, and software, with interactive project notes.';
 ---
 
-<BaseLayout title={site.name} description={description} viewTransitions>
-  <section class="playground-hero page-shell" aria-labelledby="hero-title">
+<BaseLayout title={site.name} description={description}>
+  <section
+    class="playground-hero blue-hero home-art page-shell"
+    data-art-direction="macro"
+    aria-labelledby="hero-title"
+  >
     <div class="hero-copy">
       <p class="play-kicker">
         <span data-scramble data-scramble-text="B.Tech ECE · IIIT Delhi">
@@ -41,28 +47,25 @@ const description =
           >
             <path
               class="hero-swoop__lime"
-              d="M4 18 C 68 8, 162 22, 248 11 C 284 7, 314 10, 336 9"
+              d="M6 17 C 76 11, 155 17, 236 11 S 307 7, 334 10"
               stroke="var(--play-green)"
-              stroke-width="14"
-              stroke-linecap="round"
-            />
-            <path
-              class="hero-swoop__ink"
-              d="M8 22 C 88 14, 184 26, 276 16 C 304 13, 322 15, 333 14"
-              stroke="var(--ink)"
-              stroke-width="2.4"
+              stroke-width="12"
               stroke-linecap="round"
             />
           </svg>
         </span>
       </h1>
       <p class="hero-intro">
-        Lately I’ve been digging into what slows a CPU down. I also build desktop apps and help run
-        Tasveer, our campus media society.
+        Lately I’ve been laying out logic gates and simulating GPU memory stalls. I build software
+        too; there’s a{' '}
+        <a class="sketch-discovery" href="#channel-sketch">
+          channel sketch
+        </a>{' '}
+        below. I also help run Tasveer, our campus media society.
       </p>
       <div class="hero-actions">
         <a class="button button--primary" data-magnetic href="#selected-work">
-          <span>Projects</span>
+          <span>Selected work</span>
           <span class="arrow-slot" aria-hidden="true">
             <span class="arrow-slot__pair">
               <span>↓</span>
@@ -80,134 +83,76 @@ const description =
           </span>
         </a>
       </div>
+    </div>
+
+    <div class="blue-hero-proof">
+      <HeroBenchNote />
+    </div>
+
+    <div class="blue-chip-bench">
       <div class="hero-bridge" aria-hidden="true">
-        <svg viewBox="0 0 212 96" fill="none" focusable="false">
-          <g
-            class="hero-bridge__words"
-            stroke="var(--ink)"
-            stroke-width="3.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            {/* P */}
-            <path d="M18 76 C19 62 20 50 22 41 C31 37 40 41 39 50 C38 59 29 61 20 59" />
-            {/* o */}
-            <path d="M51 58 C44 59 42 70 49 72 C57 73 61 62 54 57 C52 56 50 56 49 58" />
-            {/* k */}
-            <path d="M67 44 L65 73 M79 56 L66 64 L78 73" />
-            {/* e */}
-            <path d="M87 65 C94 65 99 61 98 57 C96 52 87 54 86 63 C85 71 93 74 101 70" />
-            {/* m */}
-            <path d="M116 58 L115 73 M116 61 C120 55 126 56 126 63 L125 73 M126 61 C131 55 137 56 137 64 L136 73" />
-            {/* e */}
-            <path d="M145 64 C152 64 157 60 156 56 C154 51 145 53 144 62 C143 70 151 73 159 69" />
-          </g>
+        <span>Go on, poke.</span>
+        <svg viewBox="0 0 83 35" fill="none" focusable="false">
           <path
-            class="hero-bridge__line"
-            d="M36 30 C 78 6, 134 10, 192 38"
-            stroke="var(--ink)"
-            stroke-width="3.2"
-            stroke-linecap="round"
-          />
-          <path
-            class="hero-bridge__head"
-            d="M179 21 L 195 39 L 172 43"
-            stroke="var(--ink)"
-            stroke-width="3.2"
+            d="M3 4 C35 1 53 12 77 27 M63 26 L77 27 L72 15"
+            stroke="currentColor"
+            stroke-width="1.7"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
         </svg>
       </div>
+      <ChipCompanion />
     </div>
-
-    <ChipCompanion />
   </section>
 
-  <nav class="home-ledger page-shell" aria-label="Featured projects">
-    {projects.map((project, index) => {
-      const meta = projectTechMeta[project.id];
-      const shortTitle = project.data.title.split(':')[0];
-      const pipColors: Record<string, string> = {
-        'hpc-boost': 'var(--play-coral)',
-        'life-os': 'var(--play-green)',
-        'chronos-dsp': 'var(--play-blue)',
-      };
-      const slipHooks: Record<string, string> = {
-        'hpc-boost': 'Can 4 CPU counters flag malware?',
-        'life-os': 'Local SQLite, ONNX & a bandit.',
-        'chronos-dsp': 'Room geometry to QPSK IQ & BER.',
-      };
-      const slipTilts: Record<string, string> = {
-        'hpc-boost': '-1.6deg',
-        'life-os': '1.2deg',
-        'chronos-dsp': '-1.1deg',
-      };
-      return (
-        <a
-          class="home-ledger__cell"
-          href={`/work/${project.id}/`}
-          style={`--pip-color: ${pipColors[project.id] ?? 'var(--play-yellow)'}; --slip-rot: ${slipTilts[project.id] ?? '0deg'}`}
-        >
-          <span class="home-ledger__pip" aria-hidden="true"></span>
-          <span class="home-ledger__idx">0{index + 1}</span>
-          <span class="home-ledger__domain">{meta?.categoryLabel ?? 'BUILD'}</span>
-          <strong class="home-ledger__title">{shortTitle}</strong>
-          <span class="home-ledger__slip" data-ledger-slip aria-hidden="true">
-            <span class="home-ledger__slip-sticker">
-              <ProjectSticker projectId={project.id} size="deck" />
-            </span>
-            <span class="home-ledger__slip-body">
-              <span class="home-ledger__slip-meta">{meta?.metric ?? meta?.categoryLabel}</span>
-              <span class="home-ledger__slip-hook">
-                {slipHooks[project.id] ?? project.data.summary}
-              </span>
-            </span>
-          </span>
-        </a>
-      );
-    })}
-    <a class="home-ledger__cell home-ledger__cell--all" href="/work/">
-      <span class="home-ledger__idx">{totalCount}</span>
-      <strong class="home-ledger__title">All Projects →</strong>
-    </a>
-  </nav>
-
-  <section id="selected-work" class="work-section page-shell" aria-labelledby="work-title">
-    <SectionHeading id="01" headingId="work-title" title="Projects" intro="A few recent builds." />
-    <div class="project-grid">
-      {projects.map((project, index) => (
-        <ProjectCard
-          project={project}
-          index={index}
-          variant={index === 0 ? 'lead' : 'standard'}
-          showVisual={true}
-        />
-      ))}
-    </div>
+  <section
+    id="selected-work"
+    class="work-section field-selected page-shell"
+    aria-labelledby="work-title"
+  >
+    <AtlasDiscovery projects={projects} />
+    <BenchNotes />
     <KladdeSlip />
-    <div class="section-actions">
-      <a class="arrow-link" href="/work/">
-        All projects <span aria-hidden="true">→</span>
-      </a>
-    </div>
   </section>
 
   <section class="sketch-band page-shell" aria-labelledby="sketch-band-title">
     <div class="sketch-band__inner">
       <div class="sketch-band__copy">
-        <p class="sketch-band__eyebrow">From Chronos-DSP</p>
+        <p class="sketch-band__eyebrow">
+          <span class="field-folio">{getProjectDatum('chronos-dsp')}</span> From Chronos-DSP
+        </p>
         <h2 id="sketch-band-title">Channel sketchpad</h2>
         <p>
-          A small browser toy from my wireless channel simulator. Drag TX and RX around, try a
-          preset, or send a pulse along both paths.
+          A small two-path sketch inspired by my wireless channel simulator, not simulator data or a
+          physical radio measurement.
         </p>
-        <a class="arrow-link" href="/work/chronos-dsp/">
+        <a
+          class="arrow-link"
+          data-sketch-related
+          href="/work/chronos-dsp/?from=home&at=channel-sketch"
+        >
           Read about Chronos-DSP <span aria-hidden="true">→</span>
         </a>
+        <p class="sketch-band__next">
+          <a
+            data-sketch-related
+            href="/work/riscv-simulator/?from=home&at=channel-sketch#riscv-branch-trace"
+          >
+            Follow a recorded RISC-V branch
+          </a>{' '}
+          or{' '}
+          <a
+            data-sketch-related
+            href="/work/moe-memory-wall/?from=home&at=channel-sketch#prefetch-comparison"
+          >
+            compare expert prefetch policies
+          </a>{' '}
+          in simulation.
+        </p>
       </div>
       <div class="sketch-band__toy">
-        <div class="hero-toy-wrap">
+        <div class="hero-toy-wrap" id="channel-sketch" tabindex="-1">
           <p class="toy-sticker">channel sketch</p>
           <SignalToy />
         </div>
@@ -221,10 +166,8 @@ const description =
       <div class="about-preview__body">
         <div>
           <p>
-            I’m studying ECE at IIIT Delhi (batch of 2028). Most of my recent builds test small
-            hardware questions with plain numbers, like checking whether a CPU needs more than four
-            performance counters to flag malware in HPC-Boost or simulating expert prefetching on an
-            80 GB GPU budget.
+            I’m in the ECE class of 2028 at IIIT Delhi. On the software side, I’ve worked on
+            local-first apps for desktop and Android.
           </p>
           <a class="arrow-link" href="/about/">
             More about me <span aria-hidden="true">→</span>
@@ -242,3 +185,24 @@ const description =
     </div>
   </section>
 </BaseLayout>
+
+<style>
+  .sketch-discovery,
+  .sketch-band__next a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .sketch-band__next {
+    margin: 0.9rem 0.25rem 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--secondary);
+  }
+</style>
+
+<script>
+  import '../scripts/home-hero';
+</script>

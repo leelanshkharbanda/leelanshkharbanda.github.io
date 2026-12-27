@@ -3,278 +3,472 @@ import '../../styles/diagrams/counter-ledger.css';
 
 interface Props {
   arrowId: string;
+  preview?: boolean;
+  previewOnly?: boolean;
 }
 
-const { arrowId } = Astro.props;
+const { arrowId, preview = false, previewOnly = false } = Astro.props;
 ---
 
 <g class="project-visual__counter-ledger">
-  <g data-layout="full">
-    <text class="project-visual__eyebrow" x="40" y="44">
-      V2 / FIXED-SUBSET EXPERIMENT LEDGER
-    </text>
-    <text class="project-visual__micro" x="920" y="44" text-anchor="end">
-      GROUP BY BINARY
-    </text>
+  <defs>
+    <linearGradient id={`${arrowId}-edge`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#60716c" />
+      <stop offset="0.38" stop-color="#29352f" />
+      <stop offset="1" stop-color="#0e1411" />
+    </linearGradient>
+  </defs>
+  {!previewOnly && (
+    <g data-layout="full" style={preview ? 'display:none' : undefined}>
+      <text class="project-visual__eyebrow" x="40" y="44">
+        V2 / FIXED-SUBSET EXPERIMENT LEDGER
+      </text>
+      <text class="project-visual__micro" x="920" y="44" text-anchor="end">
+        GROUP BY BINARY
+      </text>
 
-    <rect
-      class="counter-ledger__selection-boundary"
-      x="396"
-      y="68"
-      width="352"
-      height="142"
-      rx="2"
-    />
-    <rect class="counter-ledger__label-cutout" x="408" y="59" width="146" height="20" />
-    <text class="counter-ledger__boundary-label" x="416" y="73">
-      TRAIN / SELECT
-    </text>
-    <path class="counter-ledger__evaluation-rule" d="M 776 84 H 920" />
-    <text
-      class="counter-ledger__boundary-label counter-ledger__evaluation-label"
-      x="848"
-      y="74"
-      text-anchor="middle"
-    >
-      HELD OUT / EVALUATE
-    </text>
-    <path class="counter-ledger__split" d="M 760 84 V 210" />
-
-    {[
-      { x: 40, datum: '01', label: 'PMU TRACES', detail: 'grouped by binary' },
-      { x: 224, datum: '02', label: 'EVENT BUDGET', detail: 'choose 4 of 13' },
-      { x: 408, datum: '03', label: 'SUBSETS', detail: '715 candidates' },
-      { x: 592, datum: '04', label: 'FIXED SET', detail: 'training-picked' },
-      { x: 776, datum: '05', label: 'HELD OUT', detail: 'whole binaries' },
-    ].map((row, idx) => (
-      <g
-        class={`project-visual__ledger-row${
-          row.datum === '03' || row.datum === '04'
-            ? ' counter-ledger__train-step'
-            : row.datum === '05'
-              ? ' counter-ledger__evaluation-step'
-              : ''
-        }`}
-        data-hnode={`n${idx + 1}`}
-        data-deps={
-          idx === 0
-            ? 'n1 n2'
-            : idx === 1
-              ? 'n1 n2 n3'
-              : idx === 2
-                ? 'n2 n3 n4'
-                : idx === 3
-                  ? 'n3 n4 n5'
-                  : 'n4 n5 n6'
-        }
+      <rect
+        class="counter-ledger__selection-boundary"
+        x="396"
+        y="68"
+        width="352"
+        height="142"
+        rx="2"
+      />
+      <rect class="counter-ledger__label-cutout" x="408" y="59" width="146" height="20" />
+      <text class="counter-ledger__boundary-label" x="416" y="73">
+        TRAIN / SELECT
+      </text>
+      <path class="counter-ledger__evaluation-rule" d="M 776 84 H 920" />
+      <text
+        class="counter-ledger__boundary-label counter-ledger__evaluation-label"
+        x="848"
+        y="74"
+        text-anchor="middle"
       >
-        <rect
-          class="project-visual__stage-box"
-          x={row.x}
-          y="92"
-          width="144"
-          height="102"
-          rx="2"
-          data-node={`step-${row.datum}`}
-        />
-        <text class="project-visual__datum" x={row.x + 14} y="118">
-          {row.datum}
-        </text>
-        <text class="project-visual__stage-label" x={row.x + 14} y="150">
-          {row.label}
-        </text>
-        <text class="project-visual__micro" x={row.x + 14} y="174">
-          {row.detail}
-        </text>
+        HELD OUT / EVALUATE
+      </text>
+      <path class="counter-ledger__split" d="M 760 84 V 210" />
+
+      {[
+        { x: 40, datum: '01', value: '45', label: 'BINARIES', detail: '225 PMU runs' },
+        { x: 224, datum: '02', value: '4 / 13', label: 'EVENT BUDGET', detail: 'choose four' },
+        { x: 408, datum: '03', value: '715', label: 'CANDIDATES', detail: '4-event subsets' },
+        { x: 592, datum: '04', value: 'FIXED', label: 'COUNTER SET', detail: 'training-picked' },
+        { x: 776, datum: '05', value: 'WHOLE', label: 'BINARIES', detail: 'held out' },
+      ].map((row, idx) => (
+        <g
+          class={`project-visual__ledger-row${
+            row.datum === '03' || row.datum === '04'
+              ? ' counter-ledger__train-step'
+              : row.datum === '05'
+                ? ' counter-ledger__evaluation-step'
+                : ''
+          }`}
+          data-hnode={`n${idx + 1}`}
+          data-deps={
+            idx === 0
+              ? 'n1 n2'
+              : idx === 1
+                ? 'n1 n2 n3'
+                : idx === 2
+                  ? 'n2 n3 n4'
+                  : idx === 3
+                    ? 'n3 n4 n5'
+                    : 'n4 n5 n6'
+          }
+        >
+          <path
+            d={`M${row.x} 194h144V92l6 6v102H${row.x + 6}Z`}
+            fill={`url(#${arrowId}-edge)`}
+            opacity=".8"
+            aria-hidden="true"
+            pointer-events="none"
+          />
+          <rect
+            class="project-visual__stage-box"
+            x={row.x}
+            y="92"
+            width="144"
+            height="102"
+            rx="2"
+            data-node={`step-${row.datum}`}
+          />
+          <path
+            d={`M${row.x + 3} 191V95h138`}
+            fill="none"
+            stroke="#fff"
+            stroke-opacity=".12"
+            aria-hidden="true"
+            pointer-events="none"
+          />
+          <text class="project-visual__datum" x={row.x + 14} y="113">
+            {row.datum}
+          </text>
+          <text
+            class="project-visual__stage-label"
+            x={row.x + 14}
+            y="144"
+            style="font-size:25px;letter-spacing:-.6px"
+          >
+            {row.value}
+          </text>
+          <text
+            class="project-visual__micro"
+            x={row.x + 14}
+            y="164"
+            style="font-size:12px;font-weight:650;fill:var(--paper)"
+          >
+            {row.label}
+          </text>
+          <text class="project-visual__micro" x={row.x + 14} y="183">
+            {row.detail}
+          </text>
+        </g>
+      ))}
+
+      <path
+        class="project-visual__connector"
+        d="M 184 143 L 222 143"
+        marker-end={`url(#${arrowId})`}
+        data-connector="traces-budget"
+        data-from="step-01"
+        data-to="step-02"
+        data-edge
+        data-deps="n1 n2"
+      />
+      <path
+        class="project-visual__connector"
+        d="M 368 143 L 406 143"
+        marker-end={`url(#${arrowId})`}
+        data-connector="budget-subsets"
+        data-from="step-02"
+        data-to="step-03"
+        data-edge
+        data-deps="n2 n3"
+      />
+      <path
+        class="project-visual__connector"
+        d="M 552 143 L 590 143"
+        marker-end={`url(#${arrowId})`}
+        data-connector="subsets-fixed"
+        data-from="step-03"
+        data-to="step-04"
+        data-edge
+        data-deps="n3 n4"
+      />
+      <path
+        class="project-visual__connector"
+        d="M 736 143 L 774 143"
+        marker-end={`url(#${arrowId})`}
+        data-connector="fixed-heldout"
+        data-from="step-04"
+        data-to="step-05"
+        data-edge
+        data-deps="n4 n5"
+      />
+
+      <path
+        d="M40 366h440v-126l6 6v126H46Z"
+        fill={`url(#${arrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel"
+        x="40"
+        y="240"
+        width="440"
+        height="126"
+        rx="2"
+        data-node="selection"
+      />
+      <path
+        d="M43 363V243H477"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="project-visual__eyebrow" x="60" y="270">
+        FIXED SET · HELD-OUT RESULT
+      </text>
+      <text
+        class="project-visual__stage-label"
+        x="60"
+        y="312"
+        style="font-size:34px;letter-spacing:-1px"
+      >
+        0.889
+      </text>
+      <text
+        class="project-visual__body"
+        x="184"
+        y="307"
+        style="fill:var(--dark-trace);font-weight:650"
+      >
+        F1 · held-out binaries
+      </text>
+      <text class="project-visual__body" x="60" y="335" style="font-size:11px">
+        inner validation ranks 715; held-out never select
+      </text>
+      <text class="project-visual__micro" x="60" y="352">
+        NO RUN-LEVEL LEAKAGE
+      </text>
+
+      <path
+        class="project-visual__connector project-visual__connector--dashed counter-ledger__detail-link"
+        d="M 664 196 L 664 224 L 260 224 L 260 238"
+        marker-end={`url(#${arrowId})`}
+        data-connector="fixed-selection"
+        data-from="step-04"
+        data-to="selection"
+        data-edge
+        data-deps="n4"
+      />
+      <path
+        class="project-visual__connector project-visual__connector--dashed counter-ledger__result-link"
+        d="M 848 194 L 848 238"
+        marker-end={`url(#${arrowId})`}
+        data-connector="heldout-result"
+        data-from="step-05"
+        data-to="negative"
+        data-edge
+        data-deps="n5 n6"
+      />
+
+      <path
+        d="M500 366h420v-126l6 6v126H506Z"
+        fill={`url(#${arrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--negative counter-ledger__negative-panel"
+        x="500"
+        y="240"
+        width="420"
+        data-node="negative"
+        data-hnode="n6"
+        data-deps="n5 n6"
+        height="126"
+        rx="2"
+      />
+      <path
+        d="M503 363V243H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <text class="project-visual__eyebrow" x="520" y="270">
+        SEPARATE PER-BINARY ORACLE GATE
+      </text>
+      <text
+        class="project-visual__stage-label"
+        x="520"
+        y="312"
+        style="font-size:31px;letter-spacing:-1px;fill:var(--dark-signal)"
+      >
+        +0.0045
+      </text>
+      <text class="project-visual__body" x="667" y="307" style="font-size:12px;font-weight:650">
+        Δ BALANCED ACCURACY
+      </text>
+      <text class="project-visual__body" x="520" y="335" style="font-size:13px">
+        negative result · no learned routing layer
+      </text>
+      <text class="project-visual__micro" x="520" y="352">
+        HINDSIGHT ONLY · CORPUS-SPECIFIC
+      </text>
+    </g>
+  )}
+
+  {!preview && (
+    <g data-layout="compact">
+      <path
+        d="M40 278h560v-262l6 6v262H46Z"
+        fill={`url(#${arrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="counter-ledger__compact-train"
+        x="40"
+        y="16"
+        width="560"
+        height="262"
+        rx="2"
+        data-node="train"
+      />
+      <path
+        d="M43 275V19H597"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <path
+        d="M648 278h272v-262l6 6v262H654Z"
+        fill={`url(#${arrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="counter-ledger__compact-evaluate"
+        x="648"
+        y="16"
+        width="272"
+        height="262"
+        rx="2"
+        data-node="evaluate"
+      />
+      <path
+        d="M651 275V19H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <path
+        class="project-visual__connector counter-ledger__compact-flow"
+        d="M 602 245 H 644"
+        marker-end={`url(#${arrowId})`}
+        data-connector="compact-train-evaluate"
+        data-from="train"
+        data-to="evaluate"
+      />
+
+      <text class="counter-ledger__compact-lane" x="64" y="54">
+        TRAIN / SELECT
+      </text>
+      <text class="counter-ledger__compact-primary" x="64" y="120">
+        PMU · 45 binaries
+      </text>
+      <text class="counter-ledger__compact-primary" x="64" y="184">
+        715 subsets →
+      </text>
+      <text class="counter-ledger__compact-primary" x="64" y="248">
+        training-picked set
+      </text>
+
+      <text class="counter-ledger__compact-evaluate-label" x="684" y="54">
+        HELD OUT
+      </text>
+      <text class="counter-ledger__compact-evaluate-label" x="684" y="114">
+        EVALUATE
+      </text>
+      <text class="counter-ledger__compact-primary" x="684" y="180">
+        Whole
+      </text>
+      <text class="counter-ledger__compact-primary" x="684" y="244">
+        binaries
+      </text>
+
+      <path
+        class="project-visual__connector counter-ledger__compact-result"
+        d="M 784 280 V 286"
+        marker-end={`url(#${arrowId})`}
+        data-connector="compact-evaluate-negative"
+        data-from="evaluate"
+        data-to="negative"
+      />
+      <path
+        d="M40 394h880v-104l3 3v104H43Z"
+        fill={`url(#${arrowId}-edge)`}
+        opacity=".8"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect
+        class="project-visual__panel project-visual__panel--negative counter-ledger__compact-negative"
+        x="40"
+        y="290"
+        width="880"
+        data-node="negative"
+        height="104"
+        rx="2"
+      />
+      <path
+        d="M43 391V293H917"
+        fill="none"
+        stroke="#fff"
+        stroke-opacity=".12"
+        aria-hidden="true"
+        pointer-events="none"
+      />
+      <rect class="counter-ledger__compact-negative-accent" x="40" y="290" width="8" height="104" />
+      <text class="counter-ledger__compact-negative-label" x="68" y="326">
+        HINDSIGHT ORACLE: +0.0045 ΔBA
+      </text>
+      <text class="counter-ledger__compact-negative-title" x="68" y="384">
+        No learned routing layer.
+      </text>
+    </g>
+  )}
+
+  {preview && (
+    <g data-layout="preview">
+      <text x="48" y="65" style="font:700 65px var(--display)">
+        4 / 13
+      </text>
+      <text
+        x="912"
+        y="65"
+        text-anchor="end"
+        style="font:650 40px var(--mono);fill:var(--dark-secondary)"
+      >
+        PMU EVENT BUDGET
+      </text>
+      <g aria-hidden="true">
+        <rect x="44" y="91" width="872" height="134" rx="3" fill="#161e18" stroke="#48534b" />
+        {Array.from({ length: 13 }, (_, i) => (
+          <g>
+            <path
+              d={`M${56 + i * 66} 204h52V109l5 5v95h-52Z`}
+              fill={i < 4 ? '#a44d38' : '#111713'}
+            />
+            <rect
+              x={56 + i * 66}
+              y="109"
+              width="52"
+              height="95"
+              rx="2"
+              fill={i < 4 ? 'var(--dark-signal)' : '#303831'}
+              stroke={i < 4 ? '#ed9e81' : '#58645a'}
+            />
+            <path d={`M${59 + i * 66} 196V112h46`} stroke="#fff" stroke-opacity=".18" fill="none" />
+          </g>
+        ))}
       </g>
-    ))}
-
-    <path
-      class="project-visual__connector"
-      d="M 184 143 L 222 143"
-      marker-end={`url(#${arrowId})`}
-      data-connector="traces-budget"
-      data-from="step-01"
-      data-to="step-02"
-      data-edge
-      data-deps="n1 n2"
-    />
-    <path
-      class="project-visual__connector"
-      d="M 368 143 L 406 143"
-      marker-end={`url(#${arrowId})`}
-      data-connector="budget-subsets"
-      data-from="step-02"
-      data-to="step-03"
-      data-edge
-      data-deps="n2 n3"
-    />
-    <path
-      class="project-visual__connector"
-      d="M 552 143 L 590 143"
-      marker-end={`url(#${arrowId})`}
-      data-connector="subsets-fixed"
-      data-from="step-03"
-      data-to="step-04"
-      data-edge
-      data-deps="n3 n4"
-    />
-    <path
-      class="project-visual__connector"
-      d="M 736 143 L 774 143"
-      marker-end={`url(#${arrowId})`}
-      data-connector="fixed-heldout"
-      data-from="step-04"
-      data-to="step-05"
-      data-edge
-      data-deps="n4 n5"
-    />
-
-    <rect
-      class="project-visual__panel"
-      x="40"
-      y="240"
-      width="440"
-      height="126"
-      rx="2"
-      data-node="selection"
-    />
-    <text class="project-visual__eyebrow" x="60" y="270">
-      TRAINING-ONLY SELECTION
-    </text>
-    <text class="project-visual__body" x="60" y="300">
-      inner validation ranks 715 subsets
-    </text>
-    <text class="project-visual__body" x="60" y="330">
-      held-out binaries never choose the set
-    </text>
-    <text class="project-visual__micro" x="60" y="352">
-      NO RUN-LEVEL LEAKAGE
-    </text>
-
-    <path
-      class="project-visual__connector project-visual__connector--dashed counter-ledger__detail-link"
-      d="M 664 196 L 664 224 L 260 224 L 260 238"
-      marker-end={`url(#${arrowId})`}
-      data-connector="fixed-selection"
-      data-from="step-04"
-      data-to="selection"
-      data-edge
-      data-deps="n4"
-    />
-    <path
-      class="project-visual__connector counter-ledger__result-link"
-      d="M 848 194 L 848 238"
-      marker-end={`url(#${arrowId})`}
-      data-connector="heldout-result"
-      data-from="step-05"
-      data-to="negative"
-      data-edge
-      data-deps="n5 n6"
-    />
-
-    <rect
-      class="project-visual__panel project-visual__panel--negative counter-ledger__negative-panel"
-      x="500"
-      y="240"
-      width="420"
-      data-node="negative"
-      data-hnode="n6"
-      data-deps="n5 n6"
-      height="126"
-      rx="2"
-    />
-    <text class="project-visual__eyebrow" x="520" y="270">
-      PER-BINARY ORACLE GATE
-    </text>
-    <text class="project-visual__stage-label counter-ledger__negative-title" x="520" y="304">
-      NEGATIVE CONDITIONING RESULT
-    </text>
-    <text class="project-visual__body" x="520" y="334">
-      do not add a learned routing layer
-    </text>
-    <text class="project-visual__micro" x="520" y="356">
-      CORPUS-SPECIFIC DECISION
-    </text>
-  </g>
-
-  <g data-layout="compact">
-    <rect
-      class="counter-ledger__compact-train"
-      x="40"
-      y="16"
-      width="560"
-      height="262"
-      rx="2"
-      data-node="train"
-    />
-    <rect
-      class="counter-ledger__compact-evaluate"
-      x="648"
-      y="16"
-      width="272"
-      height="262"
-      rx="2"
-      data-node="evaluate"
-    />
-    <path
-      class="project-visual__connector counter-ledger__compact-flow"
-      d="M 602 245 H 644"
-      marker-end={`url(#${arrowId})`}
-      data-connector="compact-train-evaluate"
-      data-from="train"
-      data-to="evaluate"
-    />
-
-    <text class="counter-ledger__compact-lane" x="64" y="54">
-      TRAIN / SELECT
-    </text>
-    <text class="counter-ledger__compact-primary" x="64" y="120">
-      PMU → 715 subsets
-    </text>
-    <text class="counter-ledger__compact-primary" x="64" y="184">
-      Training-picked
-    </text>
-    <text class="counter-ledger__compact-primary" x="64" y="248">
-      fixed set
-    </text>
-
-    <text class="counter-ledger__compact-evaluate-label" x="684" y="54">
-      HELD OUT
-    </text>
-    <text class="counter-ledger__compact-evaluate-label" x="684" y="114">
-      EVALUATE
-    </text>
-    <text class="counter-ledger__compact-primary" x="684" y="180">
-      Whole
-    </text>
-    <text class="counter-ledger__compact-primary" x="684" y="244">
-      binaries
-    </text>
-
-    <path
-      class="project-visual__connector counter-ledger__compact-result"
-      d="M 784 280 V 286"
-      marker-end={`url(#${arrowId})`}
-      data-connector="compact-evaluate-negative"
-      data-from="evaluate"
-      data-to="negative"
-    />
-    <rect
-      class="project-visual__panel project-visual__panel--negative counter-ledger__compact-negative"
-      x="40"
-      y="290"
-      width="880"
-      data-node="negative"
-      height="104"
-      rx="2"
-    />
-    <rect class="counter-ledger__compact-negative-accent" x="40" y="290" width="8" height="104" />
-    <text class="counter-ledger__compact-negative-label" x="68" y="326">
-      NEGATIVE CONDITIONING RESULT
-    </text>
-    <text class="counter-ledger__compact-negative-title" x="68" y="384">
-      No learned routing layer.
-    </text>
-  </g>
+      <path d="M48 253H912" stroke="var(--dark-secondary)" stroke-opacity=".5" aria-hidden="true" />
+      <text x="48" y="289" style="font:650 38px var(--mono);fill:var(--dark-signal)">
+        TRAIN / SELECT
+      </text>
+      <text x="48" y="364" style="font:650 46px var(--display)">
+        715 candidates
+      </text>
+      <path
+        d="M430 330H515"
+        stroke="var(--dark-trace)"
+        stroke-width="3"
+        marker-end={`url(#${arrowId})`}
+        aria-hidden="true"
+      />
+      <text x="556" y="289" style="font:650 38px var(--mono);fill:var(--dark-trace)">
+        HELD OUT
+      </text>
+      <text x="556" y="364" style="font:650 46px var(--display)">
+        Whole binaries
+      </text>
+    </g>
+  )}
 </g>

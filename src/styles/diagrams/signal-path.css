@@ -1,9 +1,4 @@
-.project-visual__signal-path [data-layout='compact'] {
-  display: none;
-}
-
 .project-visual__signal-path .signal-path__scene-frame {
-  fill: #1d211d;
   stroke: var(--rule);
   stroke-width: 1;
 }
@@ -44,7 +39,7 @@
   stroke: var(--dark-secondary);
 }
 
-.project-visual__signal-path .signal-path__process-label {
+.project-visual__signal-path :is(.signal-path__process-label, .signal-path__footer-label) {
   font-size: 10px !important;
   letter-spacing: 0.08em;
 }
@@ -52,24 +47,6 @@
 .project-visual__signal-path .project-visual__stage-label {
   font-size: 16px !important;
   letter-spacing: 0.02em;
-}
-
-.project-visual__signal-path
-  :where(.project-visual__stage[data-stage='TS-02'])
-  .project-visual__stage-box {
-  fill: #22302e;
-  stroke: var(--dark-trace);
-}
-
-.project-visual__signal-path
-  :where(.project-visual__stage[data-stage='TS-04'])
-  .project-visual__stage-box {
-  stroke: var(--dark-signal);
-}
-
-.project-visual__signal-path .signal-path__footer-label {
-  font-size: 10px !important;
-  letter-spacing: 0.08em;
 }
 
 .project-visual__signal-path .signal-path__compact-title {
@@ -81,39 +58,24 @@
 
 .project-visual__signal-path .signal-path__compact-boundary {
   fill: var(--dark-secondary) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
   letter-spacing: 0.08em;
 }
 
 .project-visual__signal-path .signal-path__compact-card {
-  fill: #222620;
   stroke: var(--rule);
   stroke-width: 2.5;
 }
 
-.project-visual__signal-path
-  :where(.signal-path__compact-stage[data-stage='TS-02'])
-  .signal-path__compact-card {
-  fill: #22302e;
-  stroke: var(--dark-trace);
-}
-
-.project-visual__signal-path
-  :where(.signal-path__compact-stage[data-stage='TS-04'])
-  .signal-path__compact-card {
-  stroke: var(--dark-signal);
-}
-
 .project-visual__signal-path .signal-path__compact-number-ring {
-  fill: #1d211d;
   stroke: var(--rule);
   stroke-width: 2.5;
 }
 
 .project-visual__signal-path .signal-path__compact-number {
   fill: var(--dark-secondary) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   font-weight: 700;
 }
 
@@ -126,7 +88,7 @@
 
 .project-visual__signal-path .signal-path__compact-detail {
   fill: var(--dark-secondary) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
 }
 
 .project-visual__signal-path .signal-path__compact-connector {
@@ -138,16 +100,59 @@
 
 .project-visual__signal-path .signal-path__compact-footer {
   fill: var(--dark-secondary) !important;
-  font-size: 40px !important;
+  font-size: 42px !important;
   letter-spacing: 0.06em;
 }
 
-@container project-visual (max-width: 420px) {
-  .project-visual__signal-path [data-layout='full'] {
+.project-visual__root .signal-path__count {
+  font-size: 46px;
+  font-weight: 650;
+  fill: var(--dark-trace);
+}
+
+.project-visual__signal-path,
+.project-visual__constellation,
+.project-visual__local-system {
+  --paper: #f5f7ff;
+  --ink: #192743;
+  --dark-secondary: #b9c9e1;
+  --rule: #60718e;
+}
+
+[data-art-fill] {
+  fill: inherit;
+}
+
+.project-visual__signal-path
+  [data-stage='TS-02']
+  :is(.project-visual__stage-box, .signal-path__compact-card) {
+  stroke: var(--dark-trace);
+}
+
+.project-visual__signal-path
+  [data-stage='TS-04']
+  :is(.project-visual__stage-box, .signal-path__compact-card) {
+  stroke: var(--dark-signal);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-visual__signal-path .project-visual__stage:hover .project-visual__stage-box {
+    fill: #354e6c;
+  }
+}
+
+:is(.project-visual__signal-path, .project-visual__constellation, .project-visual__local-system)
+  [data-layout='compact'] {
+  display: none;
+}
+
+@container project-visual (max-width: 500px) {
+  :is(.project-visual__signal-path, .project-visual__constellation, .project-visual__local-system)
+    [data-layout='full'] {
     display: none;
   }
-
-  .project-visual__signal-path [data-layout='compact'] {
+  :is(.project-visual__signal-path, .project-visual__constellation, .project-visual__local-system)
+    [data-layout='compact'] {
     display: inline;
   }
 }

@@ -198,6 +198,8 @@ declare global {
   }
 }
 
+const visibleOnRoute = () => document.body.hasAttribute('data-dither-visible');
+
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 function isSaveDataActive(): boolean {
@@ -298,7 +300,12 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
   let tgtY = -10;
 
   const canAnimate = () =>
-    finePointer.matches && !isMotionReduced() && !isSaveDataActive() && !document.hidden && inView;
+    visibleOnRoute() &&
+    finePointer.matches &&
+    !isMotionReduced() &&
+    !isSaveDataActive() &&
+    !document.hidden &&
+    inView;
 
   const resize = () => {
     const cellSize = window.innerWidth < 640 ? 7 : 6;
@@ -386,14 +393,15 @@ function mountCanvas2DFallback(canvas: HTMLCanvasElement): DitherFieldController
   };
 
   const sync = () => {
-    const allowed = finePointer.matches && !isMotionReduced() && !isSaveDataActive();
+    const visible = visibleOnRoute();
+    const allowed = visible && finePointer.matches && !isMotionReduced() && !isSaveDataActive();
     canvas.dataset.motion = allowed ? 'animated' : 'static';
     document.documentElement.classList.toggle('has-dither-motion', allowed);
     window.cancelAnimationFrame(rafId);
     rafId = 0;
     lastDraw = 0;
     lastNow = 0;
-    renderFrame(elapsedSec, 0, false);
+    if (visible) renderFrame(elapsedSec, 0, false);
     if (allowed && !document.hidden && inView) {
       rafId = window.requestAnimationFrame(loop);
     }
@@ -585,7 +593,12 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   };
 
   const canAnimate = () =>
-    finePointer.matches && !isMotionReduced() && !isSaveDataActive() && !document.hidden && inView;
+    visibleOnRoute() &&
+    finePointer.matches &&
+    !isMotionReduced() &&
+    !isSaveDataActive() &&
+    !document.hidden &&
+    inView;
 
   const renderFrame = (timeSec: number, dt: number, updateFlow: boolean) => {
     const readTarget = targets[ping];
@@ -688,7 +701,8 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
   };
 
   const sync = () => {
-    const allowed = finePointer.matches && !isMotionReduced() && !isSaveDataActive();
+    const visible = visibleOnRoute();
+    const allowed = visible && finePointer.matches && !isMotionReduced() && !isSaveDataActive();
     canvas.dataset.motion = allowed ? 'animated' : 'static';
     document.documentElement.classList.toggle('has-dither-motion', allowed);
     window.cancelAnimationFrame(rafId);
@@ -697,7 +711,7 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     lastNow = 0;
     frameBudgetMs = BASE_FRAME_BUDGET_MS;
 
-    renderFrame(elapsedSec, 0, false);
+    if (visible) renderFrame(elapsedSec, 0, false);
 
     if (allowed && !document.hidden && inView) {
       rafId = window.requestAnimationFrame(loop);
@@ -825,7 +839,16 @@ function mountWebGL2Dither(canvas: HTMLCanvasElement): DitherFieldController {
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   };
 
-  window.addEventListener('pagehide', destroy, { signal: ac.signal });
+  window.addEventListener(
+    'pagehide',
+    (event) => {
+      if (event.persisted) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else destroy();
+    },
+    { signal: ac.signal },
+  );
 
   return {
     canvas,
@@ -844,11 +867,19 @@ function bootDitherField(): void {
     return;
   }
   existing?.destroy();
+  if (!visibleOnRoute()) {
+    canvas.dataset.motion = 'static';
+    window.__ditherFieldController = undefined;
+    return;
+  }
   window.__ditherFieldController = mountWebGL2Dither(canvas);
 }
 
 if (typeof window !== 'undefined') {
   document.addEventListener('astro:page-load', bootDitherField);
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) bootDitherField();
+  });
   if (document.readyState !== 'loading') {
     bootDitherField();
   }

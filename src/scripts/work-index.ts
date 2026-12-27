@@ -1,10 +1,32 @@
+import { cloneDiagram } from './clone-diagram';
 import { gsap } from 'gsap';
-import { Flip } from 'gsap/Flip';
 import { attachClipPill } from './header-nav';
 import { isMotionReduced, registerRouteLifecycle } from './motion-lifecycle';
 import type { WorkCategory } from './site-actions';
+import {
+  getSavedWorkView,
+  getWorkStateQuery,
+  readWorkState,
+  saveWorkView,
+  writeWorkState,
+  workReturnTargets,
+  workViewPolicy,
+} from './work-return';
 
-gsap.registerPlugin(Flip);
+let flip: typeof import('gsap/Flip').Flip | null = null;
+let flipLoading: Promise<void> | null = null;
+function prepareFlip(): void {
+  if (flip || flipLoading || isMotionReduced()) return;
+  flipLoading = import('gsap/Flip')
+    .then(({ Flip }) => {
+      gsap.registerPlugin(Flip);
+      flip = Flip;
+    })
+    .catch(() => {
+      // Missing animation never blocks the native state transition.
+      flipLoading = null;
+    });
+}
 
 registerRouteLifecycle((signal) => {
   const grid = document.querySelector<HTMLElement>('[data-work-grid]');
@@ -19,13 +41,80 @@ registerRouteLifecycle((signal) => {
   const featuredList = grid.querySelector<HTMLElement>('[data-featured-list]');
   const archiveList = grid.querySelector<HTMLElement>('[data-archive-list]');
   const status = document.querySelector<HTMLElement>('[data-work-status]');
+  const caseLinks = items.flatMap((item) => {
+    const path = `/work/${item.dataset.flipId}/`;
+    return [...item.querySelectorAll<HTMLAnchorElement>('a')].flatMap((link) =>
+      link.getAttribute('href') === path ? [{ link, path }] : [],
+    );
+  });
 
   const filterWrap = toolbar.querySelector<HTMLElement>('[data-filter-wrap]');
   const filterOverlay = toolbar.querySelector<HTMLElement>('[data-filter-overlay]');
 
   let activeCategory: WorkCategory = 'all';
-  let activeView: 'cards' | 'index' = 'cards';
+  let activeView: 'cards' | 'index' = 'index';
   let activeFlip: gsap.core.Timeline | null = null;
+  const leaf = document.querySelector<HTMLElement>('[data-work-leaf]');
+  const leafContent = leaf?.querySelector<HTMLElement>('[data-work-leaf-content]');
+  const leafTemplates = [
+    ...(leaf?.querySelectorAll<HTMLTemplateElement>('[data-leaf-template]') ?? []),
+  ];
+  const leafDesktop = window.matchMedia('(min-width: 1180px)');
+
+  const showLeaf = (item: HTMLElement | undefined) => {
+    const id = item?.dataset.flipId;
+    if (!leafDesktop.matches || !id || !leaf || !leafContent || id === leaf.dataset.leafProject)
+      return;
+    const source = leafTemplates.find((template) => template.dataset.leafTemplate === id);
+    if (!source) return;
+    leafContent.replaceChildren(source.content.cloneNode(true));
+    const plate = leafContent.querySelector<HTMLElement>('[data-leaf-plate]');
+    const original = item?.querySelector<SVGSVGElement>('.project-visual__root svg');
+    if (plate && original) {
+      const art = cloneDiagram(original, 'leaf');
+      if (art) {
+        if (art.querySelector('[data-layout="preview"]')) {
+          art
+            .querySelectorAll('[data-layout="full"], [data-layout="compact"]')
+            .forEach((detail) => detail.remove());
+        }
+        const caption = plate.querySelector('.project-visual__caption-text');
+        const cardCaption = original
+          .closest('figure')
+          ?.querySelector('.project-visual__caption-text');
+        if (caption && cardCaption) caption.textContent = cardCaption.textContent;
+        plate.prepend(art);
+        plate.hidden = false;
+      }
+    }
+    leaf.dataset.leafProject = id;
+    for (const candidate of items)
+      candidate.toggleAttribute('data-leaf-active', candidate === item);
+  };
+
+  const followRow = (event: Event) => {
+    if (!leafDesktop.matches || activeView !== 'index' || !(event.target instanceof Element))
+      return;
+    const row = event.target.closest('.work-item__row');
+    const item = row?.closest<HTMLElement>('[data-work-item]');
+    if (item && !item.classList.contains('is-hidden')) showLeaf(item);
+  };
+  grid.addEventListener('pointermove', followRow, { signal, passive: true });
+  grid.addEventListener('focusin', followRow, { signal });
+  leafDesktop.addEventListener(
+    'change',
+    () => {
+      if (activeView === 'index') {
+        const focused = document.activeElement?.closest<HTMLElement>('[data-work-item]');
+        showLeaf(
+          focused && !focused.classList.contains('is-hidden')
+            ? focused
+            : items.find((item) => !item.classList.contains('is-hidden')),
+        );
+      }
+    },
+    { signal },
+  );
 
   const syncRowTabindex = () => {
     const isIndex = activeView === 'index';
@@ -39,6 +128,15 @@ registerRouteLifecycle((signal) => {
         if (isIndex) el.setAttribute('tabindex', '-1');
         else el.removeAttribute('tabindex');
       }
+    }
+  };
+
+  const persistURLState = () => {
+    const url = new URL(window.location.href);
+    writeWorkState(url.searchParams, { category: activeCategory, view: activeView });
+    url.searchParams.delete('at');
+    if (url.href !== window.location.href) {
+      window.history.replaceState(window.history.state, '', url);
     }
   };
 
@@ -76,6 +174,25 @@ registerRouteLifecycle((signal) => {
     }
 
     syncRowTabindex();
+    if (
+      nextView === 'index' &&
+      !items.some(
+        (item) =>
+          item.dataset.flipId === leaf?.dataset.leafProject &&
+          !item.classList.contains('is-hidden'),
+      )
+    ) {
+      showLeaf(items.find((item) => !item.classList.contains('is-hidden')));
+    }
+
+    const state = { category: nextCategory, view: nextView };
+    const query = getWorkStateQuery(state);
+    const discovery = document.querySelector<HTMLAnchorElement>('[data-work-discovery]');
+    if (discovery)
+      discovery.href = `/work/moe-memory-wall/?${getWorkStateQuery(state, workReturnTargets.discovery)}#prefetch-comparison`;
+    for (const { link, path } of caseLinks) {
+      link.href = query ? `${path}?${query}` : path;
+    }
 
     if (status) {
       const visibleCount = featuredVisible + archiveVisible;
@@ -87,21 +204,42 @@ registerRouteLifecycle((signal) => {
     if (nextCategory === activeCategory && nextView === activeView) return;
 
     if (activeFlip) {
-      activeFlip.kill();
+      // Complete the old view morph so Flip restores its layout properties,
+      // even if a new input arrives before its animation has finished.
+      const interrupted = activeFlip;
+      interrupted.progress(1).kill();
       activeFlip = null;
     }
 
-    if (isMotionReduced()) {
+    // A domain change is a new lookup, not a rearrangement of the same rows.
+    // Commit it synchronously: outgoing titles must never overlap the new set.
+    if (nextCategory !== activeCategory) {
+      const toolbarBottom = toolbar.getBoundingClientRect().bottom;
+      const wasBelowStart = grid.getBoundingClientRect().top < toolbarBottom - 12;
+      grid.style.minHeight = '';
+      applyDOMState(nextCategory, nextView);
+      if (wasBelowStart) {
+        window.scrollTo({
+          top: Math.max(0, window.scrollY + grid.getBoundingClientRect().top - toolbarBottom - 12),
+          behavior: 'instant',
+        });
+      }
+      return;
+    }
+
+    if (isMotionReduced() || !flip) {
+      // Do not wait for an animation chunk before changing an ordinary view.
+      prepareFlip();
       applyDOMState(nextCategory, nextView);
       grid.style.minHeight = '';
       return;
     }
 
     grid.style.minHeight = `${grid.offsetHeight}px`;
-    const state = Flip.getState(items, { props: 'opacity' });
+    const state = flip.getState(items, { props: 'opacity' });
     applyDOMState(nextCategory, nextView);
 
-    activeFlip = Flip.from(state, {
+    activeFlip = flip.from(state, {
       targets: items,
       duration: 0.42,
       ease: 'power3.out',
@@ -144,16 +282,25 @@ registerRouteLifecycle((signal) => {
     );
   }
 
+  const prepareOnIntent = (event: Event) => {
+    if (
+      event.target instanceof Element &&
+      event.target.closest('[data-work-filter], [data-view-btn]')
+    ) {
+      prepareFlip();
+    }
+  };
+  // Actual movement, not incidental pointer-enter caused by a route paint.
+  toolbar.addEventListener('pointermove', prepareOnIntent, { signal });
+  toolbar.addEventListener('focusin', prepareOnIntent, { signal });
+
   for (const btn of filterButtons) {
     btn.addEventListener(
       'click',
       () => {
         const nextCat = (btn.dataset.workFilter ?? 'all') as WorkCategory;
         transitionTo(nextCat, activeView);
-        const url = new URL(window.location.href);
-        if (nextCat === 'all') url.searchParams.delete('category');
-        else url.searchParams.set('category', nextCat);
-        window.history.replaceState(window.history.state, '', url);
+        persistURLState();
       },
       { signal },
     );
@@ -165,6 +312,8 @@ registerRouteLifecycle((signal) => {
       () => {
         const nextView = (btn.dataset.viewBtn ?? 'cards') as 'cards' | 'index';
         transitionTo(activeCategory, nextView);
+        saveWorkView(nextView);
+        persistURLState();
       },
       { signal },
     );
@@ -175,6 +324,7 @@ registerRouteLifecycle((signal) => {
     (event) => {
       const cat = (event as CustomEvent<{ category?: WorkCategory }>).detail?.category ?? 'all';
       transitionTo(cat, activeView);
+      persistURLState();
     },
     { signal },
   );
@@ -197,12 +347,52 @@ registerRouteLifecycle((signal) => {
     { signal },
   );
 
-  const param = new URLSearchParams(window.location.search).get('category');
-  const initialCategory: WorkCategory =
-    param === 'vlsi' || param === 'dsp' || param === 'systems' ? param : 'all';
-  applyDOMState(initialCategory, 'cards');
+  const params = new URLSearchParams(window.location.search);
+  const resolvedView = grid.hasAttribute('data-work-view-resolved')
+    ? workViewPolicy.choices.find((view) => view === grid.dataset.view)
+    : undefined;
+  const initial = readWorkState(params, resolvedView ?? getSavedWorkView());
+  applyDOMState(initial.category, initial.view);
+
+  const returnAt = params.get('at');
+  const item = items.find((candidate) => candidate.dataset.flipId === returnAt);
+  const returnedItem = item && !item.classList.contains('is-hidden') ? item : null;
+  const activeFilter = filterButtons.find(
+    (button) => button.dataset.workFilter === initial.category,
+  );
+  const discovery = grid.querySelector<HTMLElement>('[data-work-discovery]');
+  const returnedControl =
+    returnAt === workReturnTargets.search
+      ? toolbar.querySelector<HTMLElement>('[data-open-cmd]')
+      : returnAt === workReturnTargets.discovery
+        ? discovery?.closest('.is-hidden')
+          ? activeFilter
+          : discovery
+        : item && !returnedItem
+          ? activeFilter
+          : null;
+  const restoreFrame =
+    returnedItem || returnedControl
+      ? window.requestAnimationFrame(() => {
+          // Measure after the swapped Work stylesheet and selected view have laid out.
+          const target = returnedItem
+            ? returnedItem.querySelector<HTMLElement>(
+                initial.view === 'index' ? '.work-item__row' : '.work-item__card h3 a',
+              )
+            : returnedControl;
+          if (signal.aborted || !target?.isConnected) return;
+          const inToolbar = toolbar.contains(target);
+          const position = returnedItem ?? (inToolbar ? toolbar : target);
+          const top = position.getBoundingClientRect().top + window.scrollY;
+          const stickyTop = Number.parseFloat(getComputedStyle(toolbar).top) || 0;
+          const offset = stickyTop + (inToolbar ? 0 : toolbar.getBoundingClientRect().height + 12);
+          window.scrollTo({ top: Math.max(0, top - offset), behavior: 'instant' });
+          target.focus({ preventScroll: true });
+        })
+      : null;
 
   return () => {
+    if (restoreFrame !== null) window.cancelAnimationFrame(restoreFrame);
     activeFlip?.kill();
     grid.style.minHeight = '';
     stopFilterClip?.();

@@ -77,6 +77,7 @@ registerRouteLifecycle((signal) => {
   osReduced.addEventListener('change', syncMotionButton, { signal });
   window.addEventListener('motion:change', syncMotionButton, { signal });
   syncMotionButton();
+  if (motionBtn) motionBtn.hidden = false;
 
   const copyBtn = footer.querySelector<HTMLButtonElement>('[data-copy-email]');
   const copyStatus = footer.querySelector<HTMLElement>('.copy-status');
@@ -108,17 +109,30 @@ registerRouteLifecycle((signal) => {
     { signal },
   );
 
+  if (copyBtn) copyBtn.hidden = false;
+
   const returnTop = footer.querySelector<HTMLAnchorElement>('[data-return-top]');
+  const scrollToTop = (instant: boolean) => {
+    window.scrollTo({
+      top: 0,
+      behavior: instant || isMotionReduced() ? 'instant' : 'smooth',
+    });
+    document.getElementById('main-content')?.focus({ preventScroll: true });
+  };
   returnTop?.addEventListener(
     'click',
     (event) => {
       event.preventDefault();
-      window.scrollTo({
-        top: 0,
-        behavior: isMotionReduced() ? 'auto' : 'smooth',
-      });
-      const main = document.getElementById('main-content');
-      main?.focus({ preventScroll: true });
+      scrollToTop(event.detail === 0);
+    },
+    { signal },
+  );
+  returnTop?.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      scrollToTop(true);
     },
     { signal },
   );

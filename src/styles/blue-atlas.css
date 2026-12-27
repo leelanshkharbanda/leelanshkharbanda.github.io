@@ -1,0 +1,22 @@
+/* Blue workshop folio: the ink and acid are identity, not chart semantics. */
+:root {
+  --blue-cobalt: #2444c4;
+  --blue-acid: #e1ff75;
+  --blue-paper: #fbf9ef;
+  --blue-ink: #182844;
+  --blue-rule: #a3b0cb;
+  --blue-soft: #eaf0ff;
+  --blue-deep: #16309e;
+  --atlas-blue: var(--blue-cobalt);
+  --atlas-acid: var(--blue-acid);
+  --atlas-ink: var(--blue-ink);
+  --atlas-paper: var(--blue-paper);
+}
+
+.blue-atlas {
+  color: var(--blue-ink);
+  background: var(--blue-paper);
+}
+.blue-atlas .dither-field {
+  opacity: 0.28;
+}
