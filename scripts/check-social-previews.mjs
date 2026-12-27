@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { projectOrder } from '../src/data/curation.ts';
-import { getProjectSocialMetadata } from '../src/data/project-social.ts';
+import { defaultSocialPreview, getProjectSocialMetadata } from '../src/data/project-social.ts';
 
 const origin = new URL(process.env.SITE_URL ?? 'https://leelanshkharbanda.github.io').origin;
 const dist = join(process.cwd(), 'dist');
-const defaultAlt = 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch';
+const defaultAlt = defaultSocialPreview.alt;
 
 function decode(value) {
   return value.replace(/&(?:amp|quot|apos|lt|gt|#x[0-9a-f]+|#\d+);/gi, (entity) => {
@@ -43,7 +43,7 @@ for (const { route, file, share } of routes) {
   const metaTags = readTags(html, 'meta');
   const meta = (key, value) => metaTags.find((tag) => tag[key] === value)?.content;
   const canonical = readTags(html, 'link').find((tag) => tag.rel === 'canonical')?.href;
-  const path = share?.image ?? '/og.png?v=2';
+  const path = share?.image ?? defaultSocialPreview.image;
   const url = new URL(path, origin).href;
   const alt = share?.alt ?? defaultAlt;
   assert.equal(canonical, origin + route, route + ' canonical');
@@ -54,7 +54,11 @@ for (const { route, file, share } of routes) {
   assert.equal(meta('property', 'og:image:height'), '630', route);
   assert.equal(meta('name', 'twitter:image'), url, route + ' twitter:image');
   assert.equal(meta('name', 'twitter:image:alt'), alt, route + ' twitter:image:alt');
-  await readFile(join(dist, path.split('?')[0]));
+  const image = await readFile(join(dist, path.split('?')[0]));
+  assert.equal(image.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', route + ' PNG signature');
+  assert.equal(image.readUInt32BE(16), 1200, route + ' actual image width');
+  assert.equal(image.readUInt32BE(20), 630, route + ' actual image height');
+  assert.ok(image.length <= 5_000_000, route + ' image must fit LinkedIn sharing limits');
 }
 
 const missing = await readFile(join(dist, '404.html'), 'utf8');
@@ -66,7 +70,7 @@ assert.equal(
 );
 assert.equal(missingValue('property', 'og:url'), undefined);
 assert.equal(missingValue('name', 'robots'), 'noindex');
-assert.equal(missingValue('property', 'og:image'), origin + '/og.png?v=2');
+assert.equal(missingValue('property', 'og:image'), origin + defaultSocialPreview.image);
 assert.equal(missingValue('property', 'og:image:alt'), defaultAlt);
 assert.equal(missingValue('name', 'twitter:image:alt'), defaultAlt);
 

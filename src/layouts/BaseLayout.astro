@@ -10,6 +10,7 @@ import Footer from '../components/Footer.astro';
 import DiagramInspector from '../components/DiagramInspector.astro';
 import Header from '../components/Header.astro';
 import { site } from '../data/site';
+import { defaultSocialPreview } from '../data/project-social';
 import { homepageProjects, resumeProjects } from '../data/curation';
 import { workCategories, workReturnTargets, workViewPolicy } from '../scripts/work-return';
 import caseReturnBootstrap from '../scripts/case-return-bootstrap.js?raw';
@@ -26,8 +27,8 @@ const {
   title,
   description,
   noindex = false,
-  socialImage: socialImagePath = '/og.png?v=2',
-  socialImageAlt = 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch',
+  socialImage: socialImagePath = defaultSocialPreview.image,
+  socialImageAlt = defaultSocialPreview.alt,
 } = Astro.props;
 const origin = Astro.site!;
 const canonical = new URL(Astro.url.pathname, origin);

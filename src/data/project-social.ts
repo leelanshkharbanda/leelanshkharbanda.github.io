@@ -8,6 +8,12 @@ import {
 } from './course-evidence.ts';
 import { moeEvidence, decodeSpeedupDisplay } from './moe-evidence.ts';
 
+/** Versioned portfolio share card, independent from each technical case's evidence card. */
+export const defaultSocialPreview = {
+  image: '/og-fieldbook-v3.png',
+  alt: 'Leelansh Kharbanda — cobalt and neon Field Book portfolio with the Desk Buddy chip mascot.',
+} as const;
+
 export interface ProjectSocialCard {
   badge: string;
   title: readonly [string, string];

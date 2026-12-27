@@ -282,8 +282,8 @@ test('indexable routes have unique metadata', async ({ page }) => {
     const social = caseSlug
       ? getProjectSocialMetadata(caseSlug)
       : {
-          image: '/og.png?v=2',
-          alt: 'Leelansh Kharbanda — ECE engineering portfolio with a channel sketch',
+          image: '/og-fieldbook-v3.png',
+          alt: 'Leelansh Kharbanda — cobalt and neon Field Book portfolio with the Desk Buddy chip mascot.',
         };
     const socialUrl = new URL(social.image, productionOrigin).href;
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', socialUrl);

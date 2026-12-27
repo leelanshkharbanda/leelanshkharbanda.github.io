@@ -133,6 +133,28 @@ function homepageImage() {
   </g>`);
 }
 
+// Current homepage identity. The transparent Desk Buddy is captured from
+// the approved live component, with no browser UI or private page content.
+function homepageFieldbookImage(chip) {
+  return svg(`<defs>
+    <linearGradient id="cobalt" x1="0" y1="0" x2="1" y2="0.24">
+      <stop offset="0%" stop-color="#2444c4"/><stop offset="44%" stop-color="#2444c4"/>
+      <stop offset="100%" stop-color="#1b36aa"/>
+    </linearGradient>
+    <radialGradient id="light" cx="77%" cy="43%" r="49%">
+      <stop offset="0%" stop-color="#4c64d1"/><stop offset="100%" stop-color="#4c64d1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#cobalt)"/>
+  <rect width="1200" height="630" fill="url(#light)"/>
+  ${identity(65, 54, 68)}
+  ${text('B.Tech ECE · IIIT Delhi', 153, 90, 31, PAPER, 390)}
+  ${text('Leelansh', 65, 256, 108, PAPER, 523)}
+  ${text('Kharbanda.', 65, 355, 108, PAPER, 523)}
+  <path d="M68 391 C178 382, 300 391, 425 382 S539 378, 580 382" stroke="${LIME}" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <image x="626" y="118" width="516" height="384.42" href="data:image/png;base64,${chip.toString('base64')}"/>`);
+}
+
 function favicon() {
   return svg(
     `<title>Leelansh Kharbanda</title><rect width="64" height="64" rx="10" fill="${BLUE}"/>${identity(4, 11.75, 57)}`,
@@ -146,13 +168,20 @@ function favicon() {
  * to the generated public file. Source-only mode is read-only and does not
  * depend on reproducing the same raster encoding on another platform.
  */
-async function emit(relativePath, source, rasterize = false, iconSize = null) {
+async function emit(
+  relativePath,
+  source,
+  rasterize = false,
+  iconSize = null,
+  renderOptions = pngOptions,
+) {
   const file = join(root, relativePath);
-  const recipe = rasterize ? '\n' + JSON.stringify(pngOptions) : '';
+  const recipe = rasterize ? '\n' + JSON.stringify(renderOptions) : '';
   const sourceSha256 = sha256(source + recipe + (iconSize ? '\n' + JSON.stringify(iconSize) : ''));
   const render = async () => {
     if (!rasterize) return Buffer.from(source);
-    const png = (size) => sharp(Buffer.from(source)).resize(size, size).png(pngOptions).toBuffer();
+    const png = (size) =>
+      sharp(Buffer.from(source)).resize(size, size).png(renderOptions).toBuffer();
     if (Array.isArray(iconSize)) {
       // Standard ICO directory, each entry points at a complete PNG. Keep
       // the default /favicon.ico available for browsers that do not use SVG.
@@ -174,7 +203,7 @@ async function emit(relativePath, source, rasterize = false, iconSize = null) {
       return Buffer.concat([header, ...frames]);
     }
     if (iconSize) return png(iconSize);
-    return sharp(Buffer.from(source)).png(pngOptions).toBuffer();
+    return sharp(Buffer.from(source)).png(renderOptions).toBuffer();
   };
   let buffer;
   if (checking) {
@@ -210,6 +239,11 @@ for (const slug of projectOrder) {
 }
 await emit('public/og.svg', homepageImage() + '\n');
 await emit('public/og.png', homepageImage(), true);
+const deskBuddy = await readFile(join(root, 'src/assets/social-desk-buddy.png'));
+await emit('public/og-fieldbook-v3.png', homepageFieldbookImage(deskBuddy), true, null, {
+  compressionLevel: 9,
+  palette: false,
+});
 const faviconSource = favicon() + '\n';
 await emit('public/favicon.svg', faviconSource);
 await emit('public/favicon-lk-v2.svg', faviconSource);

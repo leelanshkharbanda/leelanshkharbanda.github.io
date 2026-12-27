@@ -21,6 +21,10 @@
       "sourceSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba",
       "fileSha256": "86afd2e20266ff1f83553b560b49e05e6125b15c2ddf179a98bd006a91d271ba"
     },
+    "public/og-fieldbook-v3.png": {
+      "sourceSha256": "1719cd867bddfe8675b94b9f1f1a8f4fb97bd4ec8abd31d1b6920b5c4e97d20d",
+      "fileSha256": "3f98eaef9c89d86919b85a8f16cefa0316652008c6d41f3b1e1896823ad0c8bf"
+    },
     "public/og.png": {
       "sourceSha256": "923c52e38fea01472e6ccae77044a8d5776fb508a67b4df26019e8cd9b9fbff0",
       "fileSha256": "011cc5042e042505150fc2396f9a4bb8a9b58b02abf42aa765a64034fb7e95aa"
