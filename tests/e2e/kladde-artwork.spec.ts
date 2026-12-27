@@ -125,9 +125,11 @@ async function checkIllustratedKladde(figure: import('@playwright/test').Locator
   await expect(art).toBeVisible();
   await expect(art).toHaveAttribute('src', '/exhibits/kladde.svg');
   await expect(art).toHaveAccessibleName(
-    /illustrated amber Pocket Press notebook.*ivory pages.*violet bookmark.*private-vault seal/,
+    /Original full violet Pocket Press app icon beside Bop.*blue plush companion.*black beret.*ivory eyes/,
   );
-  await expect(figure.locator('figcaption')).toContainText('local-first encrypted records');
+  await expect(figure.locator('figcaption')).toContainText(
+    'Pocket Press + Bop · local-first encrypted records',
+  );
   expect(
     await art.evaluate(async (node) => {
       const image = node as HTMLImageElement;
@@ -147,6 +149,67 @@ async function checkIllustratedKladde(figure: import('@playwright/test').Locator
     }),
   ).toEqual({ dimensions: [960, 460], proportions: true, fits: true, overflow: 0 });
 }
+
+test('the gallery plate embeds both original uncropped Kladde artworks without distortion', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/exhibits/kladde.svg');
+  const assets = [
+    {
+      key: 'pocket-press',
+      sha: '156a152ba8086c53e77a1de733f1e37f7db8d9d2376c1146923998d495319f89',
+      dimensions: [512, 512],
+    },
+    {
+      key: 'bop',
+      sha: '2e2182cf4e0ae289c4e3962099befa17d513707c193a38b7139a6e2323ffa7d4',
+      dimensions: [320, 320],
+    },
+  ];
+  await expect(page.locator('svg image[data-source-art]')).toHaveCount(2);
+  for (const asset of assets) {
+    const original = page.locator(`image[data-source-art="${asset.key}"]`);
+    const href = await original.getAttribute('href');
+    expect(href).toMatch(/^data:image\/webp;base64,/);
+    expect(
+      createHash('sha256')
+        .update(Buffer.from(href!.split(',')[1]!, 'base64'))
+        .digest('hex'),
+    ).toBe(asset.sha);
+    expect(
+      await original.evaluate(async (node) => {
+        const svgImage = node as unknown as SVGImageElement;
+        const root = svgImage.ownerSVGElement!.getBoundingClientRect();
+        const rect = svgImage.getBoundingClientRect();
+        const source = new Image();
+        source.src = svgImage.href.baseVal;
+        await source.decode();
+        return {
+          dimensions: [source.naturalWidth, source.naturalHeight],
+          square: Math.abs(svgImage.width.baseVal.value - svgImage.height.baseVal.value) < 0.01,
+          entire:
+            rect.left >= root.left - 1 &&
+            rect.right <= root.right + 1 &&
+            rect.top >= root.top - 1 &&
+            rect.bottom <= root.bottom + 1,
+          contain:
+            svgImage.preserveAspectRatio.baseVal.meetOrSlice ===
+              SVGPreserveAspectRatio.SVG_MEETORSLICE_MEET &&
+            svgImage.preserveAspectRatio.baseVal.align !==
+              SVGPreserveAspectRatio.SVG_PRESERVEASPECTRATIO_NONE,
+          unclipped: !svgImage.closest('[clip-path], [mask]'),
+        };
+      }),
+    ).toEqual({
+      dimensions: asset.dimensions,
+      square: true,
+      entire: true,
+      contain: true,
+      unclipped: true,
+    });
+  }
+});
 
 test('Kladde Work card shows the complete authored illustration and real case destination at ordinary widths', async ({
   page,

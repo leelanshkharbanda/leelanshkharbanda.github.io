@@ -9,8 +9,8 @@ export const projectExhibits = {
     caption: 'One copy link into a bounded HBM cache · simulation.',
   },
   kladde: {
-    alt: 'An illustrated amber Pocket Press notebook with ivory pages, a violet bookmark and a private-vault seal.',
-    caption: 'Pocket journal · local-first encrypted records.',
+    alt: 'Original full violet Pocket Press app icon beside Bop, the blue plush companion with a black beret and ivory eyes, on a cream journal plate.',
+    caption: 'Pocket Press + Bop · local-first encrypted records.',
   },
   'life-os': {
     alt: 'Local record cards feed recall and selection of a next action; feedback returns to the action selector.',
